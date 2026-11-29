@@ -10,12 +10,12 @@ Mỗi lượt: nhánh `minhnhat/<tên>` → thiết kế ngắn → kế hoạch
 | 3 | Vườn hoa P2: 6 luống, trồng/tưới/bón, Hạt → Mầm → Nở (1 phút/giai đoạn, giờ thật), hái được Gold | "Chăm sóc khuôn viên" trong thiết kế PC; Thịnh yêu cầu thêm tính năng | Vừa | Chưa — cần bàn chi tiết |
 | 4 | Thay model nhân vật người chơi (Humanoid) | Đồ họa (Unity) | Vừa | Xong. PR #45 nhập Casual2, lượt B gỡ ngoại trang. [Kiểm chứng](../../Evidence/CampusGuardian/CHARACTER/README.md) |
 | 5 | Dò `Invalid AABB` và giảm tra cứu người chơi trong `Update` | Ổn định khi demo | Vừa | Đã dọn A–F, AABB chưa tái hiện. [Kiểm chứng](../../Evidence/CampusGuardian/PERF/README.md) |
-| 6 | Cho bản iPhone cấu hình địa chỉ backend (IP LAN) | Cloud trên mobile (hỗ trợ Thịnh) | Nhỏ | Chưa |
+| 6 | Cho bản iPhone cấu hình địa chỉ backend (IP LAN) | Cloud trên mobile (hỗ trợ Thịnh) | Nhỏ | Xong 29/11 (nhánh `minhnhat/backend-url`). [Kiểm chứng](../../Evidence/CampusGuardian/BACKEND-URL/README.md) |
 | 7 | Hồ sơ: README, plan.md (Android = hướng phát triển), báo cáo kỹ thuật, bảng test tổng Pass/Fail, kịch bản + video demo PC | Tránh trừ 20 điểm | Vừa | Tuần cuối |
 
 ## Cần báo Thịnh (không thuộc phạm vi Minh Nhật)
 - Màn quét AR hiện chữ "YOLOv8" nhưng dùng bộ đoán theo độ tương phản/cạnh (`IUHARVisionAnalyzer`), không gọi model; vật thể quét (balo/laptop/sách) lệch với backend (điện thoại/laptop/ghế). Thư viện `GuardianScanClient`/`GuardianScanService` đã sẵn để nối backend `/scan`.
-- iPhone đang gọi `127.0.0.1` nên không tới được backend (lượt 6 hỗ trợ).
+- iPhone: chạm dòng "Máy chủ" (góc dưới trái) → nhập IP LAN của laptop. Đã bật "Allow downloads over HTTP = Always Allowed" (lượt 6).
 - Scene AR `IUH_Campus_AR_Encounter.unity` không có trong Build Settings — xác nhận cách build iOS.
 
 ## Ghi chú

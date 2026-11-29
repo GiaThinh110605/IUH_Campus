@@ -15,11 +15,13 @@ namespace IUHCampus.Guardian.Backend
         private const int HttpGone = 410;
         private const int HttpTooManyRequests = 429;
         private const int HttpServerErrorMin = 500;
+        private const string InsecureHttpBlockedBody = "{\"error\":\"insecure_http_blocked\"}";
 
         private readonly GuardianBackendConfig config;
         private readonly IGuardianHttpTransport transport;
         public GuardianApiClient(GuardianBackendConfig config, IGuardianHttpTransport transport = null)
         { this.config = config; this.transport = transport ?? new UnityWebRequestTransport(); }
+        public string BaseUrl => config.BaseUrl;
 
         private async Awaitable<GuardianHttpResponse> Send(string path, string json, byte[] jpg, string target, CancellationToken token)
         {
@@ -30,6 +32,8 @@ namespace IUHCampus.Guardian.Backend
             { return new GuardianHttpResponse { NetworkError = true }; }
             catch (System.IO.IOException) { return new GuardianHttpResponse { NetworkError = true }; }
             catch (System.Net.WebException) { return new GuardianHttpResponse { NetworkError = true }; }
+            // Unity refuses plain HTTP to non-localhost hosts unless "Allow downloads over HTTP" is on.
+            catch (InvalidOperationException) { return new GuardianHttpResponse { NetworkError = true, Body = InsecureHttpBlockedBody }; }
         }
 
         private static GuardianRequestStatus Status(GuardianHttpResponse r)
@@ -49,7 +53,7 @@ namespace IUHCampus.Guardian.Backend
         {
             var r = await Send("/health", null, null, null, cancellationToken);
             var result = new HealthResult { Status = Status(r), HttpStatus = r.StatusCode };
-            if (result.Status != GuardianRequestStatus.Success) return result;
+            if (result.Status != GuardianRequestStatus.Success) { result.Error = Error(r.Body).error; return result; }
             try { var dto = JsonUtility.FromJson<HealthDto>(r.Body);
                 if (dto == null || (dto.status != "healthy" && dto.status != "degraded")) throw new ArgumentException();
                 result.ModelLoaded = dto.model_loaded;
