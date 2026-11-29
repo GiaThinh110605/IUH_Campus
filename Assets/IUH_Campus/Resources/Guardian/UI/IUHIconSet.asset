@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Guardian.IUHIconSet
   sword: {fileID: 21300000, guid: 0bd49a3b59795de4f83c9595ec1260da, type: 3}
   shield: {fileID: 21300000, guid: db7616e4cac00864280c5627c673cc67, type: 3}
-  energy: {fileID: 21300000, guid: 61d5d94a61b6d454c82b6e4ce2ac2930, type: 3}
   heal: {fileID: 21300000, guid: 66346145d6aa98a48a7f8fb33a346cc3, type: 3}
-  purify: {fileID: 21300000, guid: ea8230501d8fbdd4587aca10b650889a, type: 3}
   skill: {fileID: 21300000, guid: d6725a9122e9bdb43bd5bbd59207b92c, type: 3}
   coin: {fileID: 21300000, guid: 53093f7976fb91842a50cd9ef48ab627, type: 3}
   potion: {fileID: 21300000, guid: a17a18dc4c6d9f94092772c8707e833f, type: 3}

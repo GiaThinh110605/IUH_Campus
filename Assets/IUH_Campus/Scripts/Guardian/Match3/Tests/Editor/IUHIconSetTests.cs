@@ -37,7 +37,7 @@ namespace IUHCampus.Guardian.Match3.Tests
         }
 
         [Test]
-        public void Load_ReturnsAssetWithAll12SpritesAssigned()
+        public void Load_ReturnsAssetWithAll10SpritesAssigned()
         {
             Type iconSetType = GetIconSetType();
             MethodInfo loadMethod = iconSetType.GetMethod("Load", BindingFlags.Public | BindingFlags.Static);
@@ -48,7 +48,7 @@ namespace IUHCampus.Guardian.Match3.Tests
 
             string[] spriteFields =
             {
-                "sword", "shield", "energy", "heal", "purify", "skill",
+                "sword", "shield", "heal", "skill",
                 "coin", "potion", "crystal", "dataCore", "energyCore", "badge"
             };
 
@@ -59,6 +59,10 @@ namespace IUHCampus.Guardian.Match3.Tests
                 var sprite = field.GetValue(iconSet) as Sprite;
                 Assert.That(sprite, Is.Not.Null, $"Sprite field '{fieldName}' on IUHIconSet must not be null.");
             }
+
+            // Combat tiles use the team's gem sprites (29/11), so the unused game-icons tiles were removed.
+            foreach (string removed in new[] { "energy", "purify" })
+                Assert.That(iconSetType.GetField(removed, BindingFlags.Public | BindingFlags.Instance), Is.Null, $"'{removed}' is no longer part of IUHIconSet.");
         }
     }
 }
