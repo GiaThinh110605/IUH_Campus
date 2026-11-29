@@ -120,6 +120,9 @@ namespace IUHCampus.World
                     followComp.AvoidObstacles.Enabled = false;
                     followComp.Damping = new Vector3(0.02f, 0.02f, 0.02f);
                 }
+                // Avoidance is off, so keep the camera out of the floor when the player looks up.
+                if (vcam.GetComponent<IUHCampus.Core.IUHCameraGroundGuard>() == null)
+                    vcam.gameObject.AddComponent<IUHCampus.Core.IUHCameraGroundGuard>();
             }
 
             if (movement != null)

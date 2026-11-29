@@ -37,6 +37,16 @@ namespace IUHCampus.Combat
         public bool IsDead => m_IsDead;
         public bool IsStunned => m_IsStunned;
 
+        /// <summary>Set name, health and gold for a target created in code (e.g. sky raid drones). Call before Start.</summary>
+        public void Configure(string monsterName, int maxHp, int rewardGold)
+        {
+            m_MonsterName = monsterName;
+            m_MaxHp = Mathf.Max(1, maxHp);
+            m_CurrentHp = m_MaxHp;
+            m_RewardGold = Mathf.Max(0, rewardGold);
+            m_RewardItem = null;
+        }
+
         public event Action<int, int> OnHpChanged;
         public event Action OnDefeated;
 

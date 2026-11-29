@@ -1,0 +1,8 @@
+{
+    "name": "IUHCampus.Guardian.SkyRaid.Core",
+    "rootNamespace": "IUHCampus.Guardian.SkyRaid",
+    "references": [
+        "IUHCampus.Guardian.Story.Core"
+    ],
+    "noEngineReferences": true
+}

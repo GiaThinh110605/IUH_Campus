@@ -1,0 +1,13 @@
+{
+    "name": "IUHCampus.Guardian.SkyRaid.Tests",
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "references": [
+        "IUHCampus.Guardian.SkyRaid.Core",
+        "IUHCampus.Guardian.Story.Core"
+    ]
+}

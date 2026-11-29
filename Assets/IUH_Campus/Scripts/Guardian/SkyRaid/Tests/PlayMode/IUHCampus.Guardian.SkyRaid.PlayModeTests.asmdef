@@ -1,0 +1,10 @@
+{
+    "name": "IUHCampus.Guardian.SkyRaid.PlayModeTests",
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "references": [
+        "IUHCampus.Guardian.SkyRaid.Core",
+        "IUHCampus.Guardian.Story.Core"
+    ]
+}

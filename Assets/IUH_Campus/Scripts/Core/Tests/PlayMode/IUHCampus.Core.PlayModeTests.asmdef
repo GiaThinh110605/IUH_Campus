@@ -1,5 +1,8 @@
 {
     "name": "IUHCampus.Core.PlayModeTests",
+    "references": [
+        "Unity.Cinemachine"
+    ],
     "optionalUnityReferences": [
         "TestAssemblies"
     ]
