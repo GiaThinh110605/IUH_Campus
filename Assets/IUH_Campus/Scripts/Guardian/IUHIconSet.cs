@@ -18,12 +18,10 @@ namespace IUHCampus.Guardian
         private const string ResourcePath = "Guardian/UI/IUHIconSet";
         private static IUHIconSet s_Cached;
 
-        [Header("Combat & Upgrades")]
+        [Header("Skill & Upgrades")]
         public Sprite sword;
         public Sprite shield;
-        public Sprite energy;
         public Sprite heal;
-        public Sprite purify;
         public Sprite skill;
 
         [Header("Shop & Inventory")]
