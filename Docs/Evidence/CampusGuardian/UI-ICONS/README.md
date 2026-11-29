@@ -53,3 +53,18 @@
 - **Vị trí file test:** Đặt `IUHIconSetTests.cs` trong `Assets/IUH_Campus/Scripts/Guardian/Match3/Tests/Editor/` và `IUHIconSetPlayModeTests.cs` trong `Assets/IUH_Campus/Scripts/Guardian/Match3/Tests/PlayMode/`, dùng reflection `Assembly-CSharp` theo đúng quy ước các test hiện có (`UpgradeShopTabsTests.cs`) để không phải thêm `.asmdef` mới.
 - **PlayMode test `SkyRaidDirectorTests.Hud_ShowsTargetHealthAndFitsPanel`:** Flaky nhẹ ở lần chạy gộp (99% vs 100%), chạy lại đơn lẻ pass ngay; không liên quan tới thay đổi UI Icons.
 
+
+## Chỉnh sau khi người dùng xem (Claude Code, 2026-11-29)
+Người dùng thấy các khối game-icons trên bàn cờ "đẹp nhưng rối mắt", nên yêu cầu:
+
+- **Khối combat dùng lại bộ icon cũ** (`Textures/Guardian/gem_*.png`, gán sẵn trong scene).
+  - `Match3BoardView.cs` trả về nguyên như trên `main`.
+  - Test `Match3BoardView_UsesItsOwnGemSpritesForEachTileType` thay cho test cũ (đã thấy RED rồi GREEN).
+  - `IUHIconSet` vẫn dùng cho Shop và Kho đồ. Các field `energy` và `purify` (`electric.png`, `lotus.png`) hiện không còn chỗ nào dùng.
+- **Vẽ lại `gem_purify.png`:** ngôi sao 4 cánh hình dấu +, giữ nguyên nền tím và viền của bộ cũ. [Trước/sau](purify-gem-before-after.png)
+- **Dòng chú thích** (`Legend`): đổi "Pha lê" thành "Thanh tẩy". Màu ô Sét (cam) đã khớp với khối Năng lượng cũ.
+- **Nút Skill** (`BtnSkill`): đổi từ cam sang tím `(0.43, 0.16, 0.66)` để icon cam nổi lên.
+  - Diff scene chỉ có 2 dòng: `m_Text` của `Legend`, `m_Color` của `BtnSkill`.
+  - `Editor/IUHMatch3CombatBuilder.cs` cũng cập nhật cùng chữ và màu.
+- **Ảnh:** [bàn cờ](after2-match3-old-gems.png), [nút Skill đủ Nộ](after2-skill-charged-purple.png). Các ảnh `after-match3*.png`/`after-skill-*.png` ở trên là bản game-icons cũ, đã thay.
+- **Test:** EditMode 205/205, PlayMode 104/104, Console 0 lỗi, scene không dirty sau khi thoát Play.

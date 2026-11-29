@@ -124,12 +124,12 @@ namespace IUHCampus.Editor
             // Fighters stand left and right of the board, so the skill button sits on top of it.
             var (skillBtn, skillTxt) = CreateButton(arenaRoot.transform, "BtnSkill", "Nộ 0/100", new Vector2(0.5f, 0f), new Vector2(320, 60), defaultFont);
             skillBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 24f + boardH + 42f);
-            skillBtn.GetComponent<Image>().color = new Color(0.95f, 0.65f, 0.1f);
+            skillBtn.GetComponent<Image>().color = new Color(0.43f, 0.16f, 0.66f);
             skillTxt.fontSize = 20;
             skillTxt.fontStyle = FontStyle.Bold;
 
             Text legend = CreateText(arenaRoot.transform, "Legend",
-                "<color=#F87171>■</color> Kiếm: sát thương    <color=#38BDF8>■</color> Khiên: chặn đòn    <color=#FB923C>■</color> Sét: tích Nộ    <color=#4ADE80>■</color> Hồi: hồi HP    <color=#C084FC>■</color> Pha lê: giảm đòn quái",
+                "<color=#F87171>■</color> Kiếm: sát thương    <color=#38BDF8>■</color> Khiên: chặn đòn    <color=#FB923C>■</color> Sét: tích Nộ    <color=#4ADE80>■</color> Hồi: hồi HP    <color=#C084FC>■</color> Thanh tẩy: giảm đòn quái",
                 17, new Vector2(0.5f, 1f), new Vector2(1100, 30), defaultFont, new Color(0.85f, 0.88f, 1f));
             legend.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -168f);
             legend.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.7f);

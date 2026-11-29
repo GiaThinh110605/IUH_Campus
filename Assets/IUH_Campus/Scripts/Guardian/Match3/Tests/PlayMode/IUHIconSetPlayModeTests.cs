@@ -8,46 +8,41 @@ using Object = UnityEngine.Object;
 
 public sealed class IUHIconSetPlayModeTests
 {
+    // Playtest 29/11: the game-icons tiles were too busy on the board; combat keeps the team's own
+    // gem sprites (serialized on Match3BoardView), only the shop/inventory use IUHIconSet.
     [UnityTest]
-    public IEnumerator Match3BoardView_UsesSpritesFromIconSetForEachTileType()
+    public IEnumerator Match3BoardView_UsesItsOwnGemSpritesForEachTileType()
     {
-        var iconSetType = Type.GetType("IUHCampus.Guardian.IUHIconSet, Assembly-CSharp", false);
-        Assert.That(iconSetType, Is.Not.Null, "IUHIconSet must exist.");
-        object iconSet = iconSetType.GetMethod("Load", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
-        Assert.That(iconSet, Is.Not.Null, "IUHIconSet.Load() must not return null.");
-
         var boardViewType = Type.GetType("IUHCampus.Guardian.Match3.Match3BoardView, Assembly-CSharp", true);
         var tileTypeEnum = Type.GetType("IUHCampus.Guardian.Match3.TileType, IUHCampus.Guardian.Match3.Core", true);
         var getSprite = boardViewType.GetMethod("GetSpriteForType", BindingFlags.Public | BindingFlags.Instance);
         Assert.That(getSprite, Is.Not.Null);
 
         var go = new GameObject("BoardViewIconTest");
+        go.SetActive(false);
+        var gems = new System.Collections.Generic.List<Texture2D>();
         try
         {
             var boardView = go.AddComponent(boardViewType);
-            yield return null;
-
-            var pairs = new[]
+            foreach (var (enumName, fieldName) in new[]
             {
-                ("Sword", "sword"),
-                ("Shield", "shield"),
-                ("Energy", "energy"),
-                ("Heal", "heal"),
-                ("Purify", "purify")
-            };
-
-            foreach (var (enumName, fieldName) in pairs)
+                ("Sword", "m_SpriteSword"), ("Shield", "m_SpriteShield"), ("Energy", "m_SpriteEnergy"),
+                ("Heal", "m_SpriteHeal"), ("Purify", "m_SpritePurify")
+            })
             {
-                object tileTypeVal = Enum.Parse(tileTypeEnum, enumName);
-                var expected = iconSetType.GetField(fieldName, BindingFlags.Public | BindingFlags.Instance).GetValue(iconSet) as Sprite;
-                var actual = getSprite.Invoke(boardView, new[] { tileTypeVal }) as Sprite;
-                Assert.That(expected, Is.Not.Null, $"Expected iconSet.{fieldName} to be assigned.");
-                Assert.That(actual, Is.SameAs(expected), $"GetSpriteForType({enumName}) should return IUHIconSet.{fieldName}.");
+                var tex = new Texture2D(4, 4); gems.Add(tex);
+                var gem = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+                gem.name = "gem_" + enumName;
+                boardViewType.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(boardView, gem);
+                var actual = getSprite.Invoke(boardView, new[] { Enum.Parse(tileTypeEnum, enumName) }) as Sprite;
+                Assert.That(actual, Is.SameAs(gem), $"GetSpriteForType({enumName}) should return the board's own gem sprite.");
             }
+            yield return null;
         }
         finally
         {
             Object.DestroyImmediate(go);
+            foreach (var t in gems) Object.DestroyImmediate(t);
         }
     }
 
