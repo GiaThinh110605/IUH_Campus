@@ -27,6 +27,71 @@ namespace IUHCampus.Guardian.Story.Tests
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
         }
+        [Test] public void StoryScript_FourCheckInsIncludingCanteen()
+        {
+            Assert.NotNull(Script);
+            CollectionAssert.AreEqual(
+                new[] { "CHECKIN_SPOT_GATE", "CHECKIN_SPOT_FOUNTAIN", "CHECKIN_SPOT_CANTEEN", "CHECKIN_SPOT_FESTIVAL" },
+                Script.checkIns.Select(c => c.checkInObjectName).ToArray());
+        }
+
+        // Spots and monsters must be spread out: no two check-ins within 15 m, no two monsters within 10 m,
+        // and no monster within 8 m of a check-in.
+        [Test] public void StoryScript_CheckInsAndMonstersAreSpreadOut()
+        {
+            Assert.NotNull(Script);
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var byName = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                    .GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First().position);
+                var checkIns = Script.checkIns.Select(c => c.checkInObjectName).ToArray();
+                var monsters = Script.chapters.SelectMany(c => c.encounterObjectNames)
+                    .Concat(Script.aftershockZones.SelectMany(z => z.encounterObjectNames)).Distinct().ToArray();
+                float Flat(string a, string b) => Vector2.Distance(new Vector2(byName[a].x, byName[a].z), new Vector2(byName[b].x, byName[b].z));
+                foreach (var a in checkIns)
+                    foreach (var b in checkIns.Where(b => string.CompareOrdinal(a, b) < 0))
+                        Assert.GreaterOrEqual(Flat(a, b), 15f, $"{a} - {b}");
+                foreach (var a in monsters)
+                    foreach (var b in monsters.Where(b => string.CompareOrdinal(a, b) < 0))
+                        Assert.GreaterOrEqual(Flat(a, b), 10f, $"{a} - {b}");
+                foreach (var a in monsters)
+                    foreach (var b in checkIns)
+                        Assert.GreaterOrEqual(Flat(a, b), 8f, $"{a} - {b}");
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test] public void CheckInSpots_HaveNoGroundRingOrGroundLight()
+        {
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            try
+            {
+                foreach (var name in Script.checkIns.Select(c => c.checkInObjectName))
+                {
+                    var spot = scene.GetRootGameObjects().First(g => g.name == name).transform;
+                    foreach (var child in new[] { "HoloRing", "SpotLight" })
+                    {
+                        var c = spot.Find(child);
+                        Assert.IsTrue(c == null || !c.gameObject.activeSelf, $"{name}/{child} should be off");
+                    }
+                }
+            }
+            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        [Test] public void StoryBeaconMaterial_IsFaintTransparent()
+        {
+            var mat = Script.beaconMaterial;
+            Assert.NotNull(mat);
+            Assert.AreEqual("Transparent", mat.GetTag("RenderType", false));
+            Assert.LessOrEqual(mat.GetColor("_BaseColor").a, 0.25f);
+        }
+
         [Test] public void StoryScript_ChapterIdsUniqueAndEncounterNamesUnique()
         {
             Assert.NotNull(Script);
