@@ -42,4 +42,11 @@
 - **Ghi chú test batchmode:** Trong lượt chạy PlayMode với `-batchmode`, test `IUHCampus.Guardian.Visual.Tests.ActualPlayerStableGroundingPlayModeTests.ActualPlayerRunsThreeSecondsJumpsThreeTimesAndIgnoresHighPlanter` fail đúng nguyên nhân đã biết (`UnityTest yielded WaitForEndOfFrame, which is not evoked in batchmode`). Khi chạy lại riêng test này không có `-batchmode` (`-testFilter ActualPlayerStableGroundingPlayModeTests`), kết quả **1/1 Passed** → tổng cộng **76/76 PlayMode tests pass**.
 
 ## 3. Kiểm tra thủ công trong Editor
-- **Chưa kiểm thủ công** (và chưa chụp 4 ảnh `skip-hint.png`, `prologue-shop-line.png`, `f10-incident-glitch.png`, `boss-taunt.png`) do toàn bộ lượt làm việc thực hiện ở chế độ Unity đóng / chạy dòng lệnh theo yêu cầu, không điều khiển tương tác GUI Unity Editor.
+- Gemini (agent thực hiện) không điều khiển được Unity Editor nên không tự kiểm thủ công.
+- **Người dùng (Minh Nhật) đã chơi thử trong Editor ngày 2026-11-29 và xác nhận OK** (nút "Bỏ qua (Esc)", thoại mới, thoại GLITCH, F10/Shift+F10). Chưa có ảnh chụp minh họa.
+
+## 4. Kiểm chứng độc lập (Claude Code, 2026-11-29, HEAD `edd9612`, Unity đóng)
+- Đọc lại toàn bộ diff 3 commit: đúng phạm vi (chỉ `Scripts/Guardian/Story/` và `StoryScript_DemGlitch.asset`), không đổi định dạng lưu `v1`, GUID 3 file `.meta` mới không trùng trong project.
+- EditMode `-batchmode`: **160/160 Passed**, `error CS` = 0.
+- PlayMode `-batchmode`: **75/76** — test fail duy nhất là `ActualPlayerStableGroundingPlayModeTests.ActualPlayerRunsThreeSecondsJumpsThreeTimesAndIgnoresHighPlanter` (giới hạn `WaitForEndOfFrame` ở batchmode); `StoryVillainDialogueTests` Passed.
+- Chạy lại riêng test trên không `-batchmode`: **1/1 Passed** ⇒ PlayMode 76/76.
