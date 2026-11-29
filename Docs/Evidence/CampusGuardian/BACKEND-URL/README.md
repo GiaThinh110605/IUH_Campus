@@ -31,11 +31,20 @@ Trước lượt này, game luôn gọi `http://127.0.0.1:5001`, nên bản iPho
   - Server `/health` sau đó: `outbox_pending 0`, `outbox_failed 0`, tức là đã đồng bộ lên Adafruit.
 - Sau khi thử, địa chỉ trong Editor đã được trả về mặc định.
 
+## Lỗi người dùng phát hiện: mở F7 nhưng không bấm được gì
+- **Nguyên nhân:** canvas của dòng trạng thái và bảng không có `GraphicRaycaster`, nên cú bấm chuột/chạm không tới nút nào. Các test đầu tiên chỉ gọi thẳng hàm của bảng nên không phát hiện ra.
+- **Cách sửa:** `IUHBackendSettingsPanel.Create` tự thêm `GraphicRaycaster` (và tạo `EventSystem` nếu scene chưa có).
+- **Test mới:** `Buttons_ReceiveRealClicks` raycast vào nút "Lưu & kiểm tra" (đã thấy RED rồi GREEN).
+- **Chạy thật trong campus**, raycast qua toàn bộ EventSystem:
+  - Save, Default, Close và ô nhập đều nhận đúng cú bấm, không bị UI khác che.
+  - Bấm "Lưu & kiểm tra" với `192.168.1.83` → "Đã kết nối". [Ảnh](backend-url-click.png)
+  - "Mặc định" xóa địa chỉ đã lưu. "Đóng" tắt bảng và khóa lại chuột.
+
 ## Kiểm thử (chạy trong Editor qua MCP)
 | Bộ | Kết quả |
 |---|---|
 | EditMode | 193/193 |
-| PlayMode | 101/101 |
+| PlayMode | 101/101 → sau khi sửa lỗi bấm: 102/102 |
 
 Test mới:
 - `NormalizeUrl_*` (12 trường hợp)

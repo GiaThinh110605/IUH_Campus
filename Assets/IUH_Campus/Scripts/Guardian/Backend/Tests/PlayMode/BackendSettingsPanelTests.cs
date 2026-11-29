@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using IUHCampus.Guardian.Backend;
 using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -49,6 +51,24 @@ namespace IUHCampus.Guardian.Backend.PlayModeTests
             Assert.IsTrue(IsOpen);
             Call("Close");
             Assert.IsFalse(IsOpen);
+        }
+
+        // Playtest 29/11: F7 opened the panel but no button could be clicked (canvas had no GraphicRaycaster).
+        [UnityTest] public IEnumerator Buttons_ReceiveRealClicks()
+        {
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            Call("Open");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var save = canvas.transform.Find("BackendSettings/Dim/Box/Save") as RectTransform;
+            Assert.IsNotNull(save);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, save.TransformPoint(save.rect.center));
+            var raycaster = canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            Assert.IsNotNull(raycaster, "canvas cannot receive clicks");
+            var hits = new List<RaycastResult>();
+            raycaster.Raycast(new PointerEventData(null) { position = screen }, hits);
+            Assert.IsTrue(hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() != null, "click on 'Lưu & kiểm tra' reaches the button");
+            Assert.IsNotNull(Object.FindAnyObjectByType<EventSystem>(), "an EventSystem routes the click");
         }
 
         [UnityTest] public IEnumerator SavesShortLanAddressAsFullUrl()

@@ -34,6 +34,11 @@ namespace IUHCampus.Guardian
 
         public static IUHBackendSettingsPanel Create(Transform canvas, GuardianBackendService service)
         {
+            // Clicks and taps need a raycaster on the canvas and an EventSystem in the scene.
+            if (canvas.GetComponentInParent<Canvas>() is Canvas root && root.GetComponent<GraphicRaycaster>() == null)
+                root.gameObject.AddComponent<GraphicRaycaster>();
+            if (UnityEngine.EventSystems.EventSystem.current == null && FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+                new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
             var host = new GameObject("BackendSettings", typeof(RectTransform));
             host.transform.SetParent(canvas, false);
             Stretch((RectTransform)host.transform, Vector2.zero, Vector2.one);
