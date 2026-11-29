@@ -100,6 +100,9 @@ MonoBehaviour:
     purifiedLines:
     - "Nhà E sạch rồi! Khói dữ liệu đã tan. GLITCH đang chuyển sang Canteen."
     - "Mỗi trận thắng đều cho Vàng. Nhấn B mở Cửa hàng để nâng cấp trước khi đi tiếp."
+    villainLines:
+    - "Một mình ngươi mà đòi lấy lại cả IUH Core sao? Buồn cười thật."
+    villainDefeatedLines: []
   - id: canteen_garden
     title: "Ch\u01B0\u01A1ng 2 \u2014 Canteen & V\u01B0\u1EDDn"
     objective: "Thanh t\u1EA9y Canteen v\xE0 V\u01B0\u1EDDn"
@@ -112,6 +115,9 @@ MonoBehaviour:
     purifiedLines:
     - "Khói quanh vườn đã tan! Hoa vẫn cần được chăm — tưới các bồn hoa (E) để nhận thêm Vàng."
     - "Tín hiệu GLITCH dồn về sân chính."
+    villainLines:
+    - "Nhà E chỉ là khởi động. Canteen và khu vườn giờ đã là của ta."
+    villainDefeatedLines: []
   - id: main_plaza
     title: "Ch\u01B0\u01A1ng 3 \u2014 S\xE2n ch\xEDnh"
     objective: "Thanh t\u1EA9y S\xE2n ch\xEDnh"
@@ -125,6 +131,9 @@ MonoBehaviour:
     - "S\xE2n ch\xEDnh \u0111\xE3 an to\xE0n. L\xF5i c\u1EE7a GLITCH l\u1ED9 ra \u1EDF
       s\xE2n \u0111\u1EA5u ph\xEDa b\u1EAFc!"
     - "Trận cuối sẽ rất khó. Ghé Cửa hàng (B) nâng cấp hết mức có thể rồi hãy vào."
+    villainLines:
+    - "Sân chính là trái tim của Ngày hội. Ta sẽ không để ngươi lấy lại nó đâu!"
+    villainDefeatedLines: []
   - id: boss
     title: "Ch\u01B0\u01A1ng cu\u1ED1i \u2014 GLITCH"
     objective: "\u0110\xE1nh b\u1EA1i GLITCH \u1EDF s\xE2n \u0111\u1EA5u ph\xEDa
@@ -137,6 +146,11 @@ MonoBehaviour:
     purifiedLines:
     - "GLITCH \u0111\xE3 b\u1ECB x\xF3a. IUH Core \u0111ang kh\u1EDFi \u0111\u1ED9ng
       l\u1EA1i..."
+    villainLines:
+    - "Cuối cùng cũng đến đây, Guardian. Ta là Đại Ma Vương Hắc Ám — hình dạng cuối cùng của GLITCH."
+    - "Đánh bại ta đi... nếu bộ nâng cấp của ngươi đủ mạnh!"
+    villainDefeatedLines:
+    - "Không... thể nào... dữ liệu của ta... đang bị xóa..."
   endingLines:
   - "IUH Core \u0111\xE3 tr\u1EDF l\u1EA1i b\xECnh th\u01B0\u1EDDng. Ng\xE0y h\u1ED9i
     IUH \u0111\u01B0\u1EE3c c\u1EE9u r\u1ED3i!"
@@ -149,3 +163,6 @@ MonoBehaviour:
   fogMaterial: {fileID: 2100000, guid: 855f98e952b6c8d46bf7e4bfc7135129, type: 2}
   beaconMaterial: {fileID: 2100000, guid: 60419096a7fe39144bdf753e64533ea6, type: 2}
   festivalLedMaterialName: Festival LED
+  villainName: GLITCH
+  incidentVillainLines:
+  - "Cứ thử đi, Guardian. Mỗi thiết bị trong trường này giờ đều nghe lệnh ta."

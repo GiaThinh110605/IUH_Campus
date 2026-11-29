@@ -14,6 +14,7 @@ namespace IUHCampus.Guardian.Story
     public sealed class IUHStoryDirector : MonoBehaviour
     {
         const string ProgressKey = "IUH_Story_Progress";
+        static readonly Color VillainColor = new Color(1f, .25f, .35f);
         [SerializeField]
         IUHStoryScript m_StoryScript;
         [SerializeField]
@@ -78,6 +79,7 @@ namespace IUHCampus.Guardian.Story
                 crowd.SetDisaster(true);
                 night.ToNight(3);
                 yield return Say(m_StoryScript.incidentLines);
+                yield return SayVillain(m_StoryScript.incidentVillainLines);
                 progress.FinishIncident();
                 Save();
             }
@@ -156,6 +158,7 @@ namespace IUHCampus.Guardian.Story
             beacon.MoveTo(zone.transform.position);
             UpdateObjective(chapter);
             yield return Say(chapter.introLines);
+            yield return SayVillain(chapter.villainLines);
             var delay = new WaitForSeconds(.5f);
             while (progress.Phase == StoryPhase.Chapter && progress.ChapterIndex == index)
             {
@@ -175,6 +178,7 @@ namespace IUHCampus.Guardian.Story
             }
 
             zone.Purify();
+            yield return SayVillain(chapter.villainDefeatedLines);
             yield return Say(chapter.purifiedLines);
         }
 
@@ -278,6 +282,15 @@ namespace IUHCampus.Guardian.Story
         {
             bool done = false;
             ui.ShowLines("Core-Bot", lines, () => done = true);
+            yield return new WaitUntil(() => done);
+        }
+
+        IEnumerator SayVillain(IReadOnlyList<string> lines)
+        {
+            if (lines == null || lines.Count == 0)
+                yield break;
+            bool done = false;
+            ui.ShowLines(m_StoryScript.villainName, lines, () => done = true, VillainColor);
             yield return new WaitUntil(() => done);
         }
 

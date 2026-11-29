@@ -13,6 +13,7 @@ namespace IUHCampus.Guardian.Story
 {
     public sealed class IUHStoryDialogueUI : MonoBehaviour
     {
+        static readonly Color DefaultSpeakerColor = new Color(25f / 255, 242f / 255, 1);
         RectTransform safeRoot;
         Text speakerText;
         Text body;
@@ -50,7 +51,7 @@ namespace IUHCampus.Guardian.Story
             dialogue = panel.gameObject.AddComponent<Button>();
             dialogue.onClick.AddListener(Advance);
             speakerText = Label("Speaker", panel, 34, new Vector2(.03f, .70f), new Vector2(.97f, .98f));
-            speakerText.color = new Color(25f / 255, 242f / 255, 1);
+            speakerText.color = DefaultSpeakerColor;
             body = Label("Line", panel, 34, new Vector2(.03f, .06f), new Vector2(.97f, .70f));
             objective = Label("Objective", safeRoot, 30, new Vector2(.025f, .92f), new Vector2(.75f, .99f));
             caption = Label("Caption", safeRoot, 56, new Vector2(.1f, .36f), new Vector2(.9f, .64f));
@@ -112,12 +113,13 @@ namespace IUHCampus.Guardian.Story
             return button;
         }
 
-        public void ShowLines(string speaker, IReadOnlyList<string> text, Action onFinished)
+        public void ShowLines(string speaker, IReadOnlyList<string> text, Action onFinished, Color? speakerColor = null)
         {
             lines = text;
             index = 0;
             finished = onFinished;
             speakerText.text = speaker;
+            speakerText.color = speakerColor ?? DefaultSpeakerColor;
             if (lines == null || lines.Count == 0)
             {
                 Finish();

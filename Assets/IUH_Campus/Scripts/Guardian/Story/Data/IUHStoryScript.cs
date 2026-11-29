@@ -32,6 +32,8 @@ namespace IUHCampus.Guardian.Story
             public string[] introLines;
             public string[] encounterObjectNames;
             public string[] purifiedLines;
+            public string[] villainLines;
+            public string[] villainDefeatedLines;
         }
 
         [Serializable]
@@ -60,6 +62,8 @@ namespace IUHCampus.Guardian.Story
         public Material fogMaterial;
         public Material beaconMaterial;
         public string festivalLedMaterialName = "Festival LED";
+        public string villainName = "GLITCH";
+        public string[] incidentVillainLines;
 
         public IReadOnlyList<StoryChapterDef> ToChapterDefs() =>
             Array.ConvertAll(chapters, c => new StoryChapterDef(c.id, c.encounterObjectNames));
