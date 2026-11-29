@@ -23,6 +23,35 @@ namespace IUHCampus.Guardian.Backend
             : new BackendScanService(new GuardianApiClient(this));
         public string BaseUrl => PlayerPrefs.GetString(UrlPreference, baseUrl).TrimEnd('/');
 
+        public const int DefaultPort = 5001;
+        public static bool HasCustomUrl => PlayerPrefs.HasKey(UrlPreference);
+
+        public static void ResetBaseUrl()
+        {
+            PlayerPrefs.DeleteKey(UrlPreference);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Turns what a player types ("192.168.1.10", "192.168.1.10:8080", a full URL) into a backend URL.
+        /// No scheme means http; a bare host gets the backend port 5001.
+        /// </summary>
+        public static bool TryNormalizeUrl(string input, out string url)
+        {
+            url = null;
+            string text = input?.Trim();
+            if (string.IsNullOrEmpty(text) || text.IndexOf(' ') >= 0) return false;
+            bool hasScheme = text.Contains("://");
+            if (!hasScheme) text = "http://" + text;
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)) return false;
+            if ((uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) || string.IsNullOrEmpty(uri.Host)) return false;
+            bool explicitPort = !uri.IsDefaultPort || text.Substring(text.IndexOf("://", StringComparison.Ordinal) + 3).Contains(":");
+            int port = !hasScheme && !explicitPort ? DefaultPort : uri.Port;
+            var builder = new UriBuilder(uri.Scheme, uri.Host, port, uri.AbsolutePath.TrimEnd('/'));
+            url = builder.Uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+            return true;
+        }
+
         public static void SetBaseUrl(string value)
         {
             if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||

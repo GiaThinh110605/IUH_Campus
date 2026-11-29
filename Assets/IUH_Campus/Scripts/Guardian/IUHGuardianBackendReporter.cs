@@ -21,6 +21,8 @@ namespace IUHCampus.Guardian
         private readonly HashSet<string> m_AcceptedEvents = new HashSet<string>();
         private GuardianEventOutbox m_Outbox;
         private Text m_StatusText;
+        private IUHBackendSettingsPanel m_Settings;
+        public IUHBackendSettingsPanel Settings => m_Settings;
         private bool m_ErrorLogged;
 
         private void OnEnable()
@@ -95,7 +97,7 @@ namespace IUHCampus.Guardian
 
         private void RefreshStatus()
         {
-            m_StatusText.text = $"Máy chủ: chờ {m_Outbox.PendingCount} · đã nhận {m_AcceptedEvents.Count} · lỗi {m_Outbox.RejectedCount}";
+            m_StatusText.text = $"Máy chủ: chờ {m_Outbox.PendingCount} · đã nhận {m_AcceptedEvents.Count} · lỗi {m_Outbox.RejectedCount} · {SettingsHint}";
         }
 
         private void EnsureStatusOverlay()
@@ -111,7 +113,13 @@ namespace IUHCampus.Guardian
             scaler.referenceResolution = ReferenceResolution;
             scaler.matchWidthOrHeight = 0.5f;
             CreateStatusText(root.transform);
+            m_Settings = IUHBackendSettingsPanel.Create(root.transform, m_Service);
+            var button = m_StatusText.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(m_Settings.Open);
         }
+
+        private static string SettingsHint => Application.isMobilePlatform ? "chạm để đổi máy chủ" : "[F7] đổi máy chủ";
 
         private void CreateStatusText(Transform parent)
         {
@@ -121,7 +129,7 @@ namespace IUHCampus.Guardian
             m_StatusText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             m_StatusText.fontSize = Mathf.Min(m_FontSize, 16);
             m_StatusText.alignment = TextAnchor.LowerLeft;
-            m_StatusText.raycastTarget = false;
+            m_StatusText.raycastTarget = true; // tap to open the server address panel
             m_StatusText.text = "Máy chủ: đang khởi tạo";
             var rect = m_StatusText.rectTransform;
             Rect safeArea = Screen.safeArea;
