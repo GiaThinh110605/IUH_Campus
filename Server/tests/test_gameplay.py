@@ -142,3 +142,11 @@ def test_unknown_reward_is_rejected_and_transaction_rolls_back(app):
     assert app.test_client().post("/gameplay/events", json=body).status_code == 400
     assert app.extensions["event_store"].get(body["event_id"]) is None
     assert app.extensions["event_store"].summary()["campus_core_total"] == 0
+
+
+@pytest.mark.parametrize("site", ["stage", "canteen", "fountain", "gate", "library"])
+def test_sky_raid_win_is_accepted_for_every_raid_site(app, site):
+    body = dict(event(), quest_id="sky_raid", milestone_id="raid_" + site)
+    response = app.test_client().post("/gameplay/events", json=body)
+    assert response.status_code == 201, response.json
+    assert response.json["core_awarded"] == 10

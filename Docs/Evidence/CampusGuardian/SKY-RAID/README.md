@@ -34,6 +34,12 @@
 
 Mỗi địa điểm cách tòa nhà ít nhất 4 m (kiểm tra bằng collider) và cách nhau ít nhất 20 m. "Nhà E" trong spec được thay bằng "Thư viện", vì tâm Nhà E của project (18, -15) chỉ cách Sân khấu 10 m.
 
+## Backend
+- Rà soát cuối phát hiện server chỉ nhận `combat_won` có `milestone_id` nằm trong `Server/config/rewards.json`, nên `raid_*` sẽ bị từ chối với lỗi `invalid_milestone`.
+- Đã sửa bằng cách thêm `raid_stage`, `raid_canteen`, `raid_fountain`, `raid_gate`, `raid_library` (10 điểm Core, chỉ lần thắng đầu tiên mỗi phiên). Không thêm loại sự kiện mới.
+- Test `test_sky_raid_win_is_accepted_for_every_raid_site` (5 trường hợp) RED→GREEN. `pytest Server/tests` **139/139**.
+- **Cần build lại container `api`** (`docker compose -f Server/docker-compose.yml up -d --build`) để server nhận file thưởng mới.
+
 ## Chạy thật trong campus
 [raid-run.txt](raid-run.txt): đặt tiến trình `Completed`, gọi `TryStartRaid()`:
 - Lính tấn công **Đài phun nước** → hạ hết → trùm xuất hiện ở **Canteen** (khác chỗ) → hạ trùm → **Victory**.
