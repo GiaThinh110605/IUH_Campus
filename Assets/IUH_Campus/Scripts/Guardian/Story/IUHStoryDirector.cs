@@ -14,6 +14,8 @@ namespace IUHCampus.Guardian.Story
     public sealed class IUHStoryDirector : MonoBehaviour
     {
         const string ProgressKey = "IUH_Story_Progress";
+        static readonly Color VillainColor = new Color(1f, .25f, .35f);
+        static string pendingDemoCaption;
         [SerializeField]
         IUHStoryScript m_StoryScript;
         [SerializeField]
@@ -65,6 +67,12 @@ namespace IUHCampus.Guardian.Story
             {
                 StartCoroutine(Run());
             }
+
+            if (!string.IsNullOrEmpty(pendingDemoCaption))
+            {
+                ui.ShowCaption("DEMO: nhảy tới " + pendingDemoCaption, 3);
+                pendingDemoCaption = null;
+            }
         }
 
         IEnumerator Run()
@@ -78,6 +86,7 @@ namespace IUHCampus.Guardian.Story
                 crowd.SetDisaster(true);
                 night.ToNight(3);
                 yield return Say(m_StoryScript.incidentLines);
+                yield return SayVillain(m_StoryScript.incidentVillainLines);
                 progress.FinishIncident();
                 Save();
             }
@@ -156,6 +165,7 @@ namespace IUHCampus.Guardian.Story
             beacon.MoveTo(zone.transform.position);
             UpdateObjective(chapter);
             yield return Say(chapter.introLines);
+            yield return SayVillain(chapter.villainLines);
             var delay = new WaitForSeconds(.5f);
             while (progress.Phase == StoryPhase.Chapter && progress.ChapterIndex == index)
             {
@@ -175,6 +185,7 @@ namespace IUHCampus.Guardian.Story
             }
 
             zone.Purify();
+            yield return SayVillain(chapter.villainDefeatedLines);
             yield return Say(chapter.purifiedLines);
         }
 
@@ -281,6 +292,15 @@ namespace IUHCampus.Guardian.Story
             yield return new WaitUntil(() => done);
         }
 
+        IEnumerator SayVillain(IReadOnlyList<string> lines)
+        {
+            if (lines == null || lines.Count == 0)
+                yield break;
+            bool done = false;
+            ui.ShowLines(m_StoryScript.villainName, lines, () => done = true, VillainColor);
+            yield return new WaitUntil(() => done);
+        }
+
         void Save()
         {
             PlayerPrefs.SetString(ProgressKey, progress.Serialize());
@@ -295,15 +315,45 @@ namespace IUHCampus.Guardian.Story
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        void JumpCheckpoint(int delta)
+        {
+            if (m_StoryScript == null || progress == null)
+                return;
+            int chapterCount = m_StoryScript.chapters.Length;
+            int count = StoryCheckpoints.CheckpointCount(chapterCount);
+            int current = StoryCheckpoints.CheckpointOf(progress, chapterCount);
+            int next = (current + delta + count) % count;
+            var nextProgress = StoryCheckpoints.CreateAtCheckpoint(next, m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
+            var titles = System.Array.ConvertAll(m_StoryScript.chapters, c => c.title);
+            pendingDemoCaption = StoryCheckpoints.CheckpointLabel(next, chapterCount, titles);
+            PlayerPrefs.SetString(ProgressKey, nextProgress.Serialize());
+            PlayerPrefs.Save();
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         void Update()
         {
             if (!Application.isEditor && !Debug.isDebugBuild)
                 return;
+            bool resetPressed = false;
+            bool f10Pressed = false;
+            bool shiftHeld = false;
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame) ResetStory();
+            var keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                resetPressed = keyboard.f9Key.wasPressedThisFrame;
+                f10Pressed = keyboard.f10Key.wasPressedThisFrame;
+                shiftHeld = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (Input.GetKeyDown(KeyCode.F9)) ResetStory();
+            resetPressed = Input.GetKeyDown(KeyCode.F9);
+            f10Pressed = Input.GetKeyDown(KeyCode.F10);
+            shiftHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 #endif
+            if (resetPressed) ResetStory();
+            else if (f10Pressed) JumpCheckpoint(shiftHeld ? -1 : 1);
         }
     }
 }
