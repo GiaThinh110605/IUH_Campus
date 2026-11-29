@@ -106,7 +106,7 @@ namespace IUHCampus.Guardian.Story
             var button = rect.gameObject.AddComponent<Button>();
             button.onClick.AddListener(() => skip());
             var label = Label("Label", rect, 34, Vector2.zero, Vector2.one);
-            label.text = "Bỏ qua";
+            label.text = "Bỏ qua (Esc)";
             label.alignment = TextAnchor.MiddleCenter;
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(button.gameObject);
