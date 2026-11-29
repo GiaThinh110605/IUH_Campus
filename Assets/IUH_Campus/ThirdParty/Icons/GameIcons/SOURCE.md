@@ -18,6 +18,6 @@ Bộ 12 icon PNG 512×512 nền trong suốt tải từ [game-icons.net](https:/
 | `ribbon-medal.png` | Ribbon medal | https://game-icons.net/1x1/delapouite/ribbon-medal.html | Delapouite | CC BY 3.0 |
 
 Ghi chú:
-- Không chỉnh sửa màu sắc, không vẽ lại và không đổi tên file PNG gốc.
+- Người dùng chọn màu nền/hình và nền bo góc bằng công cụ Studio của game-icons.net lúc tải (khối combat và `skill.png` có nền màu, icon kho đồ nền trong suốt). Trong project không chỉnh sửa thêm.
 - Import settings Unity: Texture Type = `Sprite (2D and UI)`, Sprite Mode = `Single`, Alpha Is Transparency = `true`, Generate Mip Maps = `false`, Filter Mode = `Bilinear`, Max Size = `256`, Compression = `High Quality`, Wrap Mode = `Clamp`.
 
