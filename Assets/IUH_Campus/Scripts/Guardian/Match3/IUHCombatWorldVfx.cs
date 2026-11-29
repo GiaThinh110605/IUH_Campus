@@ -177,7 +177,8 @@ namespace IUHCampus.Guardian.Match3
             return found;
         }
 
-        private static bool IsEffectDecoration(Transform node, Transform root)
+        // Beacons, beams, holo rings and waypoint markers belong to the campus, not to the fighter's body.
+        public static bool IsEffectDecoration(Transform node, Transform root)
         {
             while (node != null && node != root)
             {
@@ -185,6 +186,8 @@ namespace IUHCampus.Guardian.Match3
                 if (name.IndexOf("Beacon", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("Pillar", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("Beam", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("Holo", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || name.IndexOf("Waypoint", System.StringComparison.OrdinalIgnoreCase) >= 0
                     || node.GetComponent<ParticleSystem>() != null) return true;
                 node = node.parent;
             }

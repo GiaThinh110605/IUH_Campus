@@ -32,6 +32,8 @@ namespace IUHCampus.Guardian.Match3
         [SerializeField, Range(0.2f, 0.8f)] private float m_FighterScreenHeight = 0.6f;
         [Tooltip("0 = fighters face each other in profile, 1 = they face the camera.")]
         [SerializeField, Range(0f, 1f)] private float m_FaceCamera = 0.35f;
+        [Tooltip("Both fighters are scaled so their body is this tall, so every battle is framed the same way.")]
+        [SerializeField, Min(0.5f)] private float m_FighterHeight = 1.8f;
 
         [Header("Music")]
         [SerializeField] private AudioClip m_CombatMusic;
@@ -120,6 +122,8 @@ namespace IUHCampus.Guardian.Match3
             DestroyProxies();
             m_PlayerProxy = player != null ? CreateProxy(player.gameObject, "Arena_Student") : null;
             m_MonsterProxy = CreateProxy(monster.gameObject, "Arena_Monster");
+            FitFighter(m_PlayerProxy);
+            FitFighter(m_MonsterProxy);
             PlaceFighters();
             onReady?.Invoke();
 
@@ -315,11 +319,11 @@ namespace IUHCampus.Guardian.Match3
             Vector3 forward = Vector3.Cross(right, Vector3.up);
             float ground = center.position.y;
 
-            Bounds monsterBounds = GetBounds(m_MonsterProxy.transform);
-            Bounds playerBounds = m_PlayerProxy != null ? GetBounds(m_PlayerProxy.transform) : new Bounds(Vector3.zero, new Vector3(0.6f, 1.8f, 0.6f));
+            Bounds monsterBounds = BodyBounds(m_MonsterProxy);
+            Bounds playerBounds = m_PlayerProxy != null ? BodyBounds(m_PlayerProxy) : new Bounds(Vector3.zero, new Vector3(0.6f, m_FighterHeight, 0.6f));
 
             float aspect = m_ArenaCamera != null ? Mathf.Max(0.5f, m_ArenaCamera.aspect) : 16f / 9f;
-            float tallest = Mathf.Max(1.8f, Mathf.Max(playerBounds.size.y, monsterBounds.size.y));
+            float tallest = Mathf.Max(m_FighterHeight, Mathf.Max(playerBounds.size.y, monsterBounds.size.y));
             float monsterRadius = Mathf.Max(monsterBounds.extents.x, monsterBounds.extents.z);
             float spanShare = 1f - 2f * m_FighterScreenX;
 
@@ -358,10 +362,41 @@ namespace IUHCampus.Guardian.Match3
         private static Vector3 StandOn(Transform proxy, Vector3 spot, float ground)
         {
             proxy.position = spot;
-            Bounds b = GetBounds(proxy);
+            Bounds b = BodyBounds(proxy.gameObject);
             proxy.position += Vector3.up * (ground - b.min.y);
             return proxy.position;
         }
+
+        /// <summary>
+        /// Hide campus-only decorations (beacon beams, holo rings, waypoint markers) and scale the proxy so its body is
+        /// <see cref="m_FighterHeight"/> tall. Every monster then gets the same framing and the student never shrinks.
+        /// </summary>
+        private void FitFighter(GameObject proxy)
+        {
+            if (proxy == null) return;
+            // A corrupted campus object hides its real monster under "AR_Monster"; in the arena only that monster fights,
+            // the disguise props (books, laptop, backpack) and their smoke stay behind.
+            Transform realMonster = FindDeep(proxy.transform, "AR_Monster");
+            if (realMonster != null) realMonster.gameObject.SetActive(true);
+            foreach (var r in proxy.GetComponentsInChildren<Renderer>(true))
+            {
+                bool disguise = realMonster != null && !r.transform.IsChildOf(realMonster);
+                bool decoration = !(r is ParticleSystemRenderer) && IUHCombatWorldVfx.IsEffectDecoration(r.transform, proxy.transform);
+                if (disguise || decoration) r.enabled = false;
+            }
+            if (!IUHCombatWorldVfx.TryGetBodyBounds(proxy, out Bounds body, out _) || body.size.y < 0.05f) return;
+            proxy.transform.localScale *= m_FighterHeight / body.size.y;
+        }
+
+        private static Transform FindDeep(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+            return null;
+        }
+
+        private static Bounds BodyBounds(GameObject proxy) =>
+            IUHCombatWorldVfx.TryGetBodyBounds(proxy, out Bounds body, out _) ? body : GetBounds(proxy.transform);
 
         private GameObject CreateProxy(GameObject source, string name)
         {
