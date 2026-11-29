@@ -53675,7 +53675,7 @@ MonoBehaviour:
   m_Text: "<color=#F87171>\u25A0</color> Ki\u1EBFm: s\xE1t th\u01B0\u01A1ng    <color=#38BDF8>\u25A0</color>
     Khi\xEAn: ch\u1EB7n \u0111\xF2n    <color=#FB923C>\u25A0</color> S\xE9t: t\xEDch
     N\u1ED9    <color=#4ADE80>\u25A0</color> H\u1ED3i: h\u1ED3i HP    <color=#C084FC>\u25A0</color>
-    Pha l\xEA: gi\u1EA3m \u0111\xF2n qu\xE1i"
+    Thanh t\u1EA9y: gi\u1EA3m \u0111\xF2n qu\xE1i"
 --- !u!222 &535150908
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -106451,7 +106451,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.95, g: 0.65, b: 0.1, a: 1}
+  m_Color: {r: 0.43, g: 0.16, b: 0.66, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

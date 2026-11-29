@@ -93,6 +93,7 @@ namespace IUHCampus.Guardian.Match3
 
         private float m_ShownPlayerHp;
         private float m_ShownBossHp;
+        private Image m_SkillIconImage;
 
         public bool IsCombatActive => m_IsCombatActive;
 
@@ -105,7 +106,11 @@ namespace IUHCampus.Guardian.Match3
             m_BaseShieldPerTile = m_Config.ShieldPerTile;
             m_BasePlayerMaxHp = m_Config.PlayerMaxHp;
 
-            if (m_SkillButton != null) m_SkillButton.onClick.AddListener(OnSkillButtonClicked);
+            if (m_SkillButton != null)
+            {
+                m_SkillButton.onClick.AddListener(OnSkillButtonClicked);
+                EnsureSkillIcon();
+            }
             if (m_BtnRetryVictory != null) m_BtnRetryVictory.onClick.AddListener(RetryCombat);
             if (m_BtnRetryDefeat != null) m_BtnRetryDefeat.onClick.AddListener(RetryCombat);
             if (m_BtnCloseVictory != null) m_BtnCloseVictory.onClick.AddListener(OnCloseVictoryClicked);
@@ -673,12 +678,63 @@ namespace IUHCampus.Guardian.Match3
 
             if (m_SkillButton != null)
             {
+                EnsureSkillIcon();
                 bool canCast = m_IsCombatActive && !m_IsResolving && m_Rules.CanCastSkill && (m_BoardView == null || !m_BoardView.IsBusy);
                 m_SkillButton.interactable = canCast;
                 if (m_SkillButtonText != null)
                 {
-                    m_SkillButtonText.text = m_Rules.CanCastSkill ? $"⚡ TUNG SKILL ({c.SkillDamage} DMG)" : $"Nộ {m_Rules.PlayerEnergy}/{c.PlayerMaxEnergy}";
+                    m_SkillButtonText.text = m_Rules.CanCastSkill ? $"TUNG SKILL ({c.SkillDamage} DMG)" : $"Nộ {m_Rules.PlayerEnergy}/{c.PlayerMaxEnergy}";
                 }
+                if (m_SkillIconImage != null)
+                {
+                    m_SkillIconImage.color = canCast ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+                }
+            }
+        }
+
+        private void EnsureSkillIcon()
+        {
+            if (m_SkillIconImage != null || m_SkillButton == null) return;
+
+            IUHIconSet icons = IUHIconSet.Load();
+            if (icons == null || icons.skill == null) return;
+
+            Transform existing = m_SkillButton.transform.Find("SkillIcon");
+            GameObject iconGo;
+            if (existing != null)
+            {
+                iconGo = existing.gameObject;
+                m_SkillIconImage = iconGo.GetComponent<Image>() ?? iconGo.AddComponent<Image>();
+            }
+            else
+            {
+                iconGo = new GameObject("SkillIcon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(m_SkillButton.transform, false);
+                m_SkillIconImage = iconGo.GetComponent<Image>();
+            }
+
+            m_SkillIconImage.sprite = icons.skill;
+            m_SkillIconImage.preserveAspect = true;
+            m_SkillIconImage.raycastTarget = false;
+
+            var btnRt = m_SkillButton.GetComponent<RectTransform>();
+            float btnHeight = btnRt != null && btnRt.rect.height > 1f ? btnRt.rect.height : (btnRt != null && btnRt.sizeDelta.y > 1f ? btnRt.sizeDelta.y : 60f);
+            float iconSize = Mathf.Round(btnHeight * 0.8f);
+
+            var iconRt = iconGo.GetComponent<RectTransform>();
+            iconRt.anchorMin = new Vector2(0f, 0.5f);
+            iconRt.anchorMax = new Vector2(0f, 0.5f);
+            iconRt.pivot = new Vector2(0f, 0.5f);
+            iconRt.sizeDelta = new Vector2(iconSize, iconSize);
+            iconRt.anchoredPosition = new Vector2(10f, 0f);
+
+            if (m_SkillButtonText != null)
+            {
+                var textRt = m_SkillButtonText.rectTransform;
+                textRt.anchorMin = Vector2.zero;
+                textRt.anchorMax = Vector2.one;
+                textRt.offsetMin = new Vector2(iconSize + 16f, 0f);
+                textRt.offsetMax = new Vector2(-10f, 0f);
             }
         }
 
