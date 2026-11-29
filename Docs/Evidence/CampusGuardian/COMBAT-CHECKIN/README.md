@@ -9,7 +9,8 @@
 **Nguyên nhân:** `Match3BattleStage.PlaceFighters` lùi camera theo vật cao nhất trong bản sao quái. Bản sao giữ nguyên cột `Beacon_Pillar_Beam` cao 14 m, vòng holo và marker, mỗi quái một kiểu, nên camera lúc ở z ≈ -32 m, lúc gần hơn ([điều tra 24/11](../INVESTIGATIONS-20261124.md#2-nhân-vật-nhỏ-trong-arena)).
 
 **Sửa (`Match3BattleStage`, `IUHCombatWorldVfx`):**
-- `FitFighter`: tắt renderer trang trí (Beacon, Pillar, Beam, Holo, Waypoint), rồi phóng to/thu nhỏ **cả hai** nhân vật sao cho thân cao đúng `m_FighterHeight = 1.8 m`.
+- `FitFighter`: tắt renderer trang trí (Beacon, Pillar, Beam, Holo, Waypoint), rồi đưa thân sinh viên về `m_FighterHeight = 1.8 m` và thân **mọi quái** về `m_MonsterHeight = 2.3 m` (người dùng muốn quái to hơn nhân vật chính, và khung hình xa hơn một chút).
+- Camera khung theo thân cao nhất (2.3 m), nên lùi xa hơn bản đầu khoảng 28% (z -4.12 → -5.27), nhưng vẫn đứng đúng một chỗ ở mọi trận.
 - Quái đồ vật bị nhiễm (`CORRUPTED_ENCOUNTER_*`): trong arena bật con quỷ thật `AR_Monster` (trên PC vốn ẩn) và ẩn các món đồ ngụy trang (sách, laptop, balo, khói).
 - Khung hình tính theo thân (`TryGetBodyBounds`), không theo phụ kiện.
 
@@ -17,10 +18,10 @@
 
 | Quái | Thân sinh viên | Thân quái | Camera |
 |---|---|---|---|
-| MONSTER_02_ORC | 1.80 m | 1.79 m | (0, -1997.80, -4.12) |
-| MONSTER_04_DEMON_BOSS | 1.80 m | 1.80 m | (0, -1997.80, -4.12) |
-| CORRUPTED_ENCOUNTER_GARDEN | 1.80 m | 1.78 m | (0, -1997.80, -4.12) |
-| MONSTER_01_BLUEDEMON | 1.80 m | 1.80 m | (0, -1997.80, -4.12) |
+| MONSTER_02_ORC | 1.80 m | 2.30 m | (0, -1997.47, -5.27) |
+| MONSTER_04_DEMON_BOSS | 1.80 m | 2.30 m | (0, -1997.47, -5.27) |
+| CORRUPTED_ENCOUNTER_GARDEN | 1.80 m | 2.28 m | (0, -1997.47, -5.27) |
+| MONSTER_01_BLUEDEMON | 1.80 m | 2.30 m | (0, -1997.47, -5.27) |
 
 Ảnh: [Orc](arena-orc.png) · [Boss](arena-boss.png) · [Quái đồ vật Garden](arena-corrupted-garden.png) · [BlueDemon](arena-bluedemon.png).
 
@@ -67,8 +68,9 @@ Cặp gần nhất sau khi sửa: BlueDemon–Backpack 10.0 m; Canteen–Garden 
 
 Test fail duy nhất ở batchmode là lỗi đã biết `WaitForEndOfFrame` không chạy ở batchmode. Test mới:
 - `StoryScriptSceneTests`: `StoryScript_FourCheckInsIncludingCanteen`, `StoryScript_CheckInsAndMonstersAreSpreadOut`, `CheckInSpots_HaveNoGroundRingOrGroundLight`, `StoryBeaconMaterial_IsFaintTransparent`.
-- `ArenaFramingTests`: `FightersShareOneHeightAndCameraIgnoresBeam`, `CorruptedObjectFightsAsItsHiddenMonsterWithoutProps`.
+- `ArenaFramingTests` (sinh viên 1.8 m, quái 2.3 m, camera không đổi): `FightersShareOneHeightAndCameraIgnoresBeam`, `CorruptedObjectFightsAsItsHiddenMonsterWithoutProps`.
 - `StoryCheckInFlowTests`: `StoryControlledSpotWaitsForStoryThenCompletesOnce`, `FreeRoamSpotStillChecksInByStandingOnIt`.
 
-## 6. Chưa kiểm
+## 6. Ghi chú & chưa kiểm
+- Cánh/đinh ba của Boss khá sát mép phải màn hình (vẫn nằm trong khung).
 - Chưa chơi thử từ đầu đến cuối trong Editor có người điều khiển, và chưa có ảnh cột chỉ đường mờ trong game. Cần người dùng chơi thử Prologue để xem 4 check-in và cột chỉ đường.

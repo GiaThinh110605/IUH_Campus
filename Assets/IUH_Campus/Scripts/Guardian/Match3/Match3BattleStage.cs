@@ -32,8 +32,10 @@ namespace IUHCampus.Guardian.Match3
         [SerializeField, Range(0.2f, 0.8f)] private float m_FighterScreenHeight = 0.6f;
         [Tooltip("0 = fighters face each other in profile, 1 = they face the camera.")]
         [SerializeField, Range(0f, 1f)] private float m_FaceCamera = 0.35f;
-        [Tooltip("Both fighters are scaled so their body is this tall, so every battle is framed the same way.")]
+        [Tooltip("The student is scaled so their body is this tall, so every battle is framed the same way.")]
         [SerializeField, Min(0.5f)] private float m_FighterHeight = 1.8f;
+        [Tooltip("Every monster is scaled to this body height: taller than the student, the camera pulls back to fit it.")]
+        [SerializeField, Min(0.5f)] private float m_MonsterHeight = 2.3f;
 
         [Header("Music")]
         [SerializeField] private AudioClip m_CombatMusic;
@@ -122,8 +124,8 @@ namespace IUHCampus.Guardian.Match3
             DestroyProxies();
             m_PlayerProxy = player != null ? CreateProxy(player.gameObject, "Arena_Student") : null;
             m_MonsterProxy = CreateProxy(monster.gameObject, "Arena_Monster");
-            FitFighter(m_PlayerProxy);
-            FitFighter(m_MonsterProxy);
+            FitFighter(m_PlayerProxy, m_FighterHeight);
+            FitFighter(m_MonsterProxy, m_MonsterHeight);
             PlaceFighters();
             onReady?.Invoke();
 
@@ -369,9 +371,9 @@ namespace IUHCampus.Guardian.Match3
 
         /// <summary>
         /// Hide campus-only decorations (beacon beams, holo rings, waypoint markers) and scale the proxy so its body is
-        /// <see cref="m_FighterHeight"/> tall. Every monster then gets the same framing and the student never shrinks.
+        /// <paramref name="height"/> tall. Every monster then gets the same framing and the student never shrinks.
         /// </summary>
-        private void FitFighter(GameObject proxy)
+        private void FitFighter(GameObject proxy, float height)
         {
             if (proxy == null) return;
             // A corrupted campus object hides its real monster under "AR_Monster"; in the arena only that monster fights,
@@ -385,7 +387,7 @@ namespace IUHCampus.Guardian.Match3
                 if (disguise || decoration) r.enabled = false;
             }
             if (!IUHCombatWorldVfx.TryGetBodyBounds(proxy, out Bounds body, out _) || body.size.y < 0.05f) return;
-            proxy.transform.localScale *= m_FighterHeight / body.size.y;
+            proxy.transform.localScale *= height / body.size.y;
         }
 
         private static Transform FindDeep(Transform root, string name)
