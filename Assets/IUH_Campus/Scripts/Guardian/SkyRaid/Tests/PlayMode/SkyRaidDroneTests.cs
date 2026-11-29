@@ -74,6 +74,19 @@ public sealed class SkyRaidDroneTests
         }
     }
 
+    [UnityTest] public IEnumerator Raider_FliesAboveTargetMinAltitude()
+    {
+        var target = Target(Vector3.zero);
+        targetType.GetMethod("SetMinAltitude").Invoke(target, new object[] { 28f });
+        var drone = Spawn(Model(), "Raider", target, new Vector3(0, 30, 30));
+        yield return Wait(3f);
+        for (float t = 0; t < 2f; t += Time.deltaTime)
+        {
+            Assert.GreaterOrEqual(drone.transform.position.y, 27f);
+            yield return null;
+        }
+    }
+
     [UnityTest] public IEnumerator Ally_KillsRaider()
     {
         var target = Target(Vector3.zero);

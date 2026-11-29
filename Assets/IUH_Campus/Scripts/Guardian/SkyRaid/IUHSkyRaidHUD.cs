@@ -29,7 +29,7 @@ namespace IUHCampus.Guardian.SkyRaid
 
             var panel = new GameObject("Panel", typeof(RectTransform)).AddComponent<Image>();
             panel.transform.SetParent(go.transform, false);
-            Stretch(panel.rectTransform, new Vector2(0.26f, 0.915f), new Vector2(0.74f, 0.975f));
+            Stretch(panel.rectTransform, new Vector2(0.27f, 0.865f), new Vector2(0.73f, 0.975f));
             panel.color = new Color(0.05f, 0.02f, 0.08f, 0.78f);
             panel.raycastTarget = false;
 
@@ -37,7 +37,8 @@ namespace IUHCampus.Guardian.SkyRaid
             hud.m_Status.transform.SetParent(panel.transform, false);
             Stretch(hud.m_Status.rectTransform, Vector2.zero, Vector2.one);
             hud.m_Status.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hud.m_Status.fontSize = 30;
+            hud.m_Status.fontSize = 28;
+            hud.m_Status.lineSpacing = 1.1f;
             hud.m_Status.alignment = TextAnchor.MiddleCenter;
             hud.m_Status.color = new Color(1f, 0.85f, 0.9f);
             hud.m_Status.raycastTarget = false;
@@ -54,12 +55,6 @@ namespace IUHCampus.Guardian.SkyRaid
         public void SetText(string text) => m_Status.text = text;
 
         public void Flash(float seconds) => m_FlashUntil = Time.time + seconds;
-
-        public static string Bar(int value, int max)
-        {
-            int filled = max <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(10f * value / max), 0, 10);
-            return new string('█', filled) + new string('░', 10 - filled);
-        }
 
         private void Update()
         {

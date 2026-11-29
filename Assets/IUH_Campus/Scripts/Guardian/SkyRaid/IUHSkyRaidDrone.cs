@@ -190,9 +190,10 @@ namespace IUHCampus.Guardian.SkyRaid
         private void UpdateRaider()
         {
             Vector3 center = Target != null ? Target.Center : Vector3.zero;
+            float altitude = Mathf.Max(m_Altitude, Target != null ? Target.MinAltitude + 1f : 0f);
             m_Angle += m_Speed / Mathf.Max(1f, m_Radius) * Time.deltaTime;
             Vector3 orbit = center + new Vector3(Mathf.Cos(m_Angle), 0f, Mathf.Sin(m_Angle)) * m_Radius
-                + Vector3.up * (m_Altitude + Mathf.Sin(Time.time * 1.7f + m_Radius) * 0.8f);
+                + Vector3.up * (altitude + Mathf.Sin(Time.time * 1.7f + m_Radius) * 0.8f);
             transform.position = Vector3.MoveTowards(transform.position, orbit, m_Speed * 1.5f * Time.deltaTime);
 
             bool boss = Role == SkyRaidDroneRole.Boss;

@@ -217,22 +217,22 @@ namespace IUHCampus.Guardian.SkyRaid
         {
             if (m_Hud == null || Session == null || CurrentTarget == null) return;
             string place = CurrentTarget.DisplayName;
-            string hp = $"{place} {IUHSkyRaidHUD.Bar(Session.TargetHp, SkyRaidRules.TargetHp)} {Session.TargetHp}%";
+            string hp = $"Máu {place}: {Session.TargetHp}%";
             switch (Session.Phase)
             {
                 case SkyRaidPhase.Warning:
-                    m_Hud.SetText($"⚠ TẬP KÍCH BẦU TRỜI — {place}");
+                    m_Hud.SetText($"TẬP KÍCH BẦU TRỜI\nGLITCH nhắm vào {place}!");
                     break;
                 case SkyRaidPhase.Raiders:
-                    m_Hud.SetText($"TẬP KÍCH BẦU TRỜI — {place}   Lính: {Session.RaidersLeft}/{SkyRaidRules.RaiderCount}   ·   {hp}");
+                    m_Hud.SetText($"TẬP KÍCH BẦU TRỜI — {place}\nLính: {Session.RaidersLeft}/{SkyRaidRules.RaiderCount}   ·   {hp}");
                     break;
                 case SkyRaidPhase.BossIntro:
-                    m_Hud.SetText("⚠ TRÙM DRONE ĐANG TỚI");
+                    m_Hud.SetText("TRÙM DRONE ĐANG TỚI!");
                     break;
                 case SkyRaidPhase.Boss:
                     var boss = m_Spawned.Find(d => d != null && d.Role == SkyRaidDroneRole.Boss);
                     int bossHp = boss != null && boss.Hitbox != null ? boss.Hitbox.CurrentHp : 0;
-                    m_Hud.SetText($"TRÙM {bossHp}/{SkyRaidRules.BossHp}   ·   {hp}");
+                    m_Hud.SetText($"TRÙM DRONE — {place}\nTrùm: {bossHp}/{SkyRaidRules.BossHp}   ·   {hp}");
                     break;
             }
         }

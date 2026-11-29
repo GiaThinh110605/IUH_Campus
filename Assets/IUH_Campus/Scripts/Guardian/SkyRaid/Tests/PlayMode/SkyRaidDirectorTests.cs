@@ -98,6 +98,29 @@ public sealed class SkyRaidDirectorTests
         Assert.AreEqual(0, UnityEngine.Object.FindObjectsByType(droneType, FindObjectsSortMode.None).Length, "no drone left after the raid");
     }
 
+    [UnityTest] public IEnumerator Hud_ShowsTargetHealthAndFitsPanel()
+    {
+        Assert.IsTrue(TryStart());
+        yield return Until(() => Session.Phase == SkyRaidPhase.Raiders && Drones("Raider").Count == SkyRaidRules.RaiderCount);
+        yield return null;
+        var hud = GameObject.Find("SkyRaid HUD");
+        Assert.IsNotNull(hud);
+        Canvas.ForceUpdateCanvases();
+        foreach (var text in hud.GetComponentsInChildren<UnityEngine.UI.Text>())
+        {
+            if (string.IsNullOrEmpty(text.text)) continue;
+            StringAssert.DoesNotContain("█", text.text);
+            StringAssert.DoesNotContain("⚠", text.text);
+            var rect = text.rectTransform.rect;
+            var settings = text.GetGenerationSettings(new Vector2(rect.width, 0f));
+            float needed = text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit;
+            Assert.LessOrEqual(needed, rect.height + 0.5f, "HUD text overflows its panel: " + text.text);
+        }
+        string all = string.Join("\n", Array.ConvertAll(hud.GetComponentsInChildren<UnityEngine.UI.Text>(), t => t.text));
+        StringAssert.Contains("100%", all);
+        StringAssert.Contains("Lính", all);
+    }
+
     [UnityTest] public IEnumerator Raid_DoesNotStart_WhenBlocked()
     {
         directorType.GetField("CanStartOverride").SetValue(director, new Func<bool>(() => false));
