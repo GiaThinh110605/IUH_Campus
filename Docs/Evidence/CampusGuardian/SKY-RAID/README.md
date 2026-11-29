@@ -71,6 +71,41 @@ Test mới:
 
 Test fail duy nhất ở batchmode là lỗi đã biết `WaitForEndOfFrame`.
 
+## Chơi thử lần 2 qua MCP — cân lại độ khó + sửa camera (2026-11-29)
+Chạy trong Unity Editor đang mở. Server MCP for Unity được gọi trực tiếp qua HTTP.
+
+**Phát hiện**
+- Tập kích quá dễ: thắng sau khoảng 45 s dù người chơi không bắn phát nào.
+- Đo máu trùm theo thời gian: mọi lần mất máu đều là bội số 12. Như vậy **chỉ "Drone bảo vệ IUH" (drone vàng) gây sát thương**, khoảng 22 sát thương/giây. Khinh khí cầu đậu dưới đất, không bắn.
+
+**Cân lại** (`SkyRaidRules`):
+
+| | Cũ | Mới |
+|---|---|---|
+| Lính | 4 × 60 máu, 2 sát thương / 1,6 s | 6 × 150 máu, 1 sát thương / 1,4 s |
+| Trùm | 600 máu, loạt 3 × 4 / 2,2 s | 1500 máu, loạt 3 × 3 / 2,5 s |
+| Drone bảo vệ IUH | 12 sát thương / 1,2 s | 3 sát thương / 1,5 s |
+
+- Test cân bằng mới (`Balance_*`), đã thấy RED rồi GREEN:
+  - drone bảo vệ không tự thắng được;
+  - độ khó ít nhất gấp đôi lần thử đầu;
+  - súng drone của người chơi (66 sát thương/s) cùng drone bảo vệ vẫn thắng kịp trước khi địa điểm gục, dư 20%.
+- Chạy thật khi người chơi không làm gì: lính tấn công **Canteen** → Canteen gục sau khoảng 34 s (Defeat). Drone bảo vệ chỉ gây khoảng 78 sát thương. Không còn drone nào sau trận.
+
+**Camera chui xuống đất khi ngửa lên trời**
+- Nguyên nhân:
+  - `IUHConceptPreviewController` tắt `AvoidObstacles` của Cinemachine (để chống rung);
+  - camera được ngửa tới −45° và cách nhân vật 3,6 m.
+  - Ngửa hết cỡ thì camera ở độ cao **−1,25 m**, dưới mặt đất. [Ảnh trước](camera-lookup-before.png): màn hình đen.
+- Sửa: thêm `IUHCameraGroundGuard`, một extension Cinemachine.
+  - Khi camera sắp xuống dưới mặt đất (cách tối thiểu 0,35 m), nó trượt camera dọc tay đòn về phía nhân vật, giữ nguyên góc nhìn.
+  - Chỉ can thiệp khi camera thấp hơn mắt nhân vật. Bỏ qua mái che và tán cây cao hơn chân nhân vật quá 1 m.
+  - Được gắn vào `PlayerFollowCamera` trong `EnsurePlayerCameras`.
+  - [Ảnh sau](camera-lookup-after.png): nhìn thấy trời.
+- Test `CameraGroundGuardTests` (4): tái hiện lỗi khi không có bảo vệ; khi có bảo vệ camera ở trên mặt đất; mái che thấp không bị coi là mặt đất; nhìn thẳng thì camera giữ nguyên.
+
+**Test (chạy trong Editor qua MCP):** EditMode **178/178**, PlayMode **97/97**, Console 0 lỗi, scene không bị đổi.
+
 ## Chưa kiểm
 - Chưa chơi tay: lái drone (U) bắn bằng chuột, bắn bằng súng đi bộ và tên lửa (Q) vào drone tập kích, cảm giác độ khó.
 - Chưa kiểm tra sự kiện gửi lên Adafruit thật (cần backend Docker đang chạy).
