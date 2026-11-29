@@ -146,13 +146,14 @@ namespace IUHCampus.Guardian.Match3
 
         public Sprite GetSpriteForType(TileType type)
         {
+            IUHIconSet icons = IUHIconSet.Load();
             switch (type)
             {
-                case TileType.Sword: return m_SpriteSword;
-                case TileType.Shield: return m_SpriteShield;
-                case TileType.Energy: return m_SpriteEnergy;
-                case TileType.Heal: return m_SpriteHeal;
-                case TileType.Purify: return m_SpritePurify;
+                case TileType.Sword:  return icons != null && icons.sword  != null ? icons.sword  : m_SpriteSword;
+                case TileType.Shield: return icons != null && icons.shield != null ? icons.shield : m_SpriteShield;
+                case TileType.Energy: return icons != null && icons.energy != null ? icons.energy : m_SpriteEnergy;
+                case TileType.Heal:   return icons != null && icons.heal   != null ? icons.heal   : m_SpriteHeal;
+                case TileType.Purify: return icons != null && icons.purify != null ? icons.purify : m_SpritePurify;
                 default: return null;
             }
         }

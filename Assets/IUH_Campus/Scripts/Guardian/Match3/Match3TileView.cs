@@ -57,6 +57,7 @@ namespace IUHCampus.Guardian.Match3
             {
                 m_IconImage.sprite = iconSprite;
                 m_IconImage.color = Color.white;
+                m_IconImage.preserveAspect = true;
             }
 
             if (m_BackgroundImage != null && bgSprite != null)
