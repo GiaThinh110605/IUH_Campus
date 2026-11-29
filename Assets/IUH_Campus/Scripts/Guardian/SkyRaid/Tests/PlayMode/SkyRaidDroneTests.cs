@@ -93,7 +93,7 @@ public sealed class SkyRaidDroneTests
         var raider = Spawn(Model(), "Raider", target, new Vector3(0, 20, 20));
         Spawn(Model(), "Ally", null, new Vector3(5, 20, 5));
         yield return null;
-        droneType.GetMethod("TakeDamage").Invoke(raider, new object[] { SkyRaidRules.RaiderHp - 24 });
+        droneType.GetMethod("TakeDamage").Invoke(raider, new object[] { SkyRaidRules.RaiderHp - 2 * SkyRaidRules.AllyShotDamage });
         float until = Time.time + 6f;
         while (!(bool)droneType.GetProperty("IsDead").GetValue(raider) && Time.time < until) yield return null;
         Assert.IsTrue((bool)droneType.GetProperty("IsDead").GetValue(raider), "ally should shoot the raider down");
