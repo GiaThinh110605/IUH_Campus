@@ -47,6 +47,23 @@ namespace IUHCampus.Guardian
             RefreshStatus();
         }
 
+        /// <summary>Queue the result of a free-roam sky raid as combat_won / combat_lost (quest "sky_raid").</summary>
+        public void ReportSkyRaid(string targetId, bool won)
+        {
+            try
+            {
+                var value = GuardianCombatReport.Create(won, "sky_raid", "raid_" + targetId);
+                if (value == null) { Debug.LogWarning("[IUH Guardian] Sky raid report skipped: invalid identifier " + targetId); return; }
+                BindOutbox();
+                if (m_Outbox == null) throw new InvalidOperationException("Backend outbox is unavailable.");
+                m_Outbox.Enqueue(value);
+            }
+            catch (Exception error)
+            {
+                Debug.LogWarning("[IUH Guardian] Sky raid report could not be queued: " + error.Message, this);
+            }
+        }
+
         private void HandleCombatFinished(IUHMonsterEncounter encounter, bool won)
         {
             try

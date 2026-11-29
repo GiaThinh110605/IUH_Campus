@@ -29,6 +29,18 @@ namespace IUHCampus.Guardian.Story
         Transform player;
         IUHUpgradeShopUI shop;
         AftershockSchedule aftershockSchedule;
+
+        public static IUHStoryDirector Instance { get; private set; }
+        /// <summary>The story is finished; free-roam events (aftershocks, sky raids) may run.</summary>
+        public bool IsFreeRoam => progress != null && progress.Phase == StoryPhase.Completed;
+        public bool IsAftershockActive => aftershockSchedule != null && aftershockSchedule.IsActive;
+        public bool IsDialogueBusy => ui != null && ui.IsBusy;
+        public bool IsShopOpen => shop != null && shop.IsOpen;
+
+        /// <summary>Show lines in the story dialogue box; villain lines use GLITCH's name and red colour.</summary>
+        public IEnumerator SayAs(IReadOnlyList<string> lines, bool villain) => villain ? SayVillain(lines) : Say(lines);
+
+        void Awake() => Instance = this;
         int lastAftershockZone = -1;
         readonly Dictionary<string, Transform> targets = new Dictionary<string, Transform>();
         void Start()
@@ -227,7 +239,7 @@ namespace IUHCampus.Guardian.Story
 
         bool CanCountAftershock()
         {
-            return Time.timeScale > 0 && !ui.IsBusy && (shop == null || !shop.IsOpen) &&
+            return Time.timeScale > 0 && !ui.IsBusy && (shop == null || !shop.IsOpen) && !SkyRaid.IUHSkyRaidDirector.AnyRunning &&
                 (Match3CombatManager.Instance == null || !Match3CombatManager.Instance.BlocksExplorationInput);
         }
 
@@ -310,6 +322,7 @@ namespace IUHCampus.Guardian.Story
 
         void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             IUHCheckInSpot.StoryControlled = false;
         }
 
