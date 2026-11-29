@@ -12,3 +12,7 @@
 - Procedural Fire — Hovl Studio, [nguồn](https://assetstore.unity.com/packages/vfx/particles/fire-explosions/procedural-fire-141496), [chi tiết](../Assets/IUH_Campus/ThirdParty/AssetStore/ProceduralFire/SOURCE.md); Unity Asset Store Standard EULA.
 - Cartoon FX Remaster Free — Jean Moreno, [nguồn](https://assetstore.unity.com/packages/vfx/particles/cartoon-fx-remaster-free-109565), [chi tiết](../Assets/IUH_Campus/ThirdParty/AssetStore/CartoonFXRemaster/SOURCE.md); Unity Asset Store Standard EULA.
 - Free Stylized Smoke Effects Pack — Maiami Studio, [nguồn](https://assetstore.unity.com/packages/vfx/particles/fire-explosions/free-stylized-smoke-effects-pack-226406), [chi tiết](../Assets/IUH_Campus/ThirdParty/AssetStore/StylizedSmoke/SOURCE.md); Unity Asset Store Standard EULA.
+
+## Drone "Tập kích bầu trời" (29/11/2026)
+
+- Ultimate Space Kit — Quaternius, [nguồn](https://quaternius.com), [chi tiết](../Assets/IUH_Campus/ThirdParty/Quaternius/UltimateSpaceKit/SOURCE.md); CC0 1.0. Dùng 3 model: drone hồng (lính), drone xanh lá (trùm), drone vàng (đồng minh).
