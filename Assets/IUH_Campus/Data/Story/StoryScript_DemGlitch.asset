@@ -34,8 +34,7 @@ MonoBehaviour:
   aftershockWarningFormat: "Ph\xE1t hi\u1EC7n t\xEDn hi\u1EC7u GLITCH c\xF2n s\xF3t
     \u1EDF {0}! \u0110\u1EBFn \u0111\xF3 thanh t\u1EA9y ngay."
   aftershockObjectiveFormat: "D\u01B0 ch\u1EA5n: thanh t\u1EA9y {0} (c\xF2n {1} qu\xE1i)"
-  aftershockClearedLine: "D\u01B0 ch\u1EA5n \u0111\xE3 \u0111\u01B0\u1EE3c d\u1EADp
-    t\u1EAFt. +30 Gold cho Guardian!"
+  aftershockClearedLine: "Dư chấn đã được dập tắt. +30 Vàng cho Guardian!"
   aftershockGold: 30
   introCaption: "\u0110\u1EA1i h\u1ECDc C\xF4ng nghi\u1EC7p TP.HCM (IUH) \u2014 3
     ng\xE0y tr\u01B0\u1EDBc Ng\xE0y h\u1ED9i IUH"
@@ -58,6 +57,8 @@ MonoBehaviour:
     l\xFD \u0111\xE8n, c\u1ED5ng v\xE0 m\u1EA1ng to\xE0n tr\u01B0\u1EDDng."
   - "Ba ng\xE0y n\u1EEFa l\xE0 Ng\xE0y h\u1ED9i IUH. Ca tr\u1EF1c h\xF4m nay: \u0111i
     m\u1ED9t v\xF2ng ki\u1EC3m tra campus c\xF9ng m\xECnh nh\xE9."
+  - "Trong lúc đi, cậu có thể tưới các bồn hoa quanh sân: đến gần bồn hoa và nhấn E để nhận Vàng."
+  - "Vàng dùng để nâng cấp trang bị ở Cửa hàng (nhấn B). Linh vật IUH cũng đang ở quanh sân trường — đến gần nhấn E để trò chuyện."
   checkIns:
   - checkInObjectName: CHECKIN_SPOT_GATE
     objective: "Check-in t\u1EA1i C\u1ED5ng ch\xEDnh"
@@ -97,8 +98,8 @@ MonoBehaviour:
     - CORRUPTED_ENCOUNTER_BUILDING_E
     - CORRUPTED_ENCOUNTER_SPORTS
     purifiedLines:
-    - "Nh\xE0 E s\u1EA1ch r\u1ED3i! \u0110\xE8n \u0111\xE3 s\xE1ng l\u1EA1i. GLITCH
-      \u0111ang chuy\u1EC3n sang Canteen."
+    - "Nhà E sạch rồi! Khói dữ liệu đã tan. GLITCH đang chuyển sang Canteen."
+    - "Mỗi trận thắng đều cho Vàng. Nhấn B mở Cửa hàng để nâng cấp trước khi đi tiếp."
   - id: canteen_garden
     title: "Ch\u01B0\u01A1ng 2 \u2014 Canteen & V\u01B0\u1EDDn"
     objective: "Thanh t\u1EA9y Canteen v\xE0 V\u01B0\u1EDDn"
@@ -109,8 +110,8 @@ MonoBehaviour:
     - MONSTER_02_ORC
     - CORRUPTED_ENCOUNTER_GARDEN
     purifiedLines:
-    - "Hoa n\u1EDF l\u1EA1i r\u1ED3i! T\xEDn hi\u1EC7u GLITCH d\u1ED3n v\u1EC1 s\xE2n
-      ch\xEDnh."
+    - "Khói quanh vườn đã tan! Hoa vẫn cần được chăm — tưới các bồn hoa (E) để nhận thêm Vàng."
+    - "Tín hiệu GLITCH dồn về sân chính."
   - id: main_plaza
     title: "Ch\u01B0\u01A1ng 3 \u2014 S\xE2n ch\xEDnh"
     objective: "Thanh t\u1EA9y S\xE2n ch\xEDnh"
@@ -123,6 +124,7 @@ MonoBehaviour:
     purifiedLines:
     - "S\xE2n ch\xEDnh \u0111\xE3 an to\xE0n. L\xF5i c\u1EE7a GLITCH l\u1ED9 ra \u1EDF
       s\xE2n \u0111\u1EA5u ph\xEDa b\u1EAFc!"
+    - "Trận cuối sẽ rất khó. Ghé Cửa hàng (B) nâng cấp hết mức có thể rồi hãy vào."
   - id: boss
     title: "Ch\u01B0\u01A1ng cu\u1ED1i \u2014 GLITCH"
     objective: "\u0110\xE1nh b\u1EA1i GLITCH \u1EDF s\xE2n \u0111\u1EA5u ph\xEDa
@@ -142,6 +144,7 @@ MonoBehaviour:
     s\xF3c khu v\u01B0\u1EDDn, n\xE2ng c\u1EA5p trang b\u1ECB, v\xE0 c\u1EA3nh gi\xE1c:
     m\u1EA3nh v\u1EE5n c\u1EE7a GLITCH v\u1EABn c\xF3 th\u1EC3 l\u1EA9n trong \u0111\u1ED3
     v\u1EADt quanh ta."
+  - "Trên bản iPhone, cậu còn có thể dùng camera AR để quét đồ vật quanh trường và tìm mảnh vụn GLITCH."
   endingCaption: "HO\xC0N TH\xC0NH \u2014 IUH Guardian: \u0110\xEAm Glitch"
   fogMaterial: {fileID: 2100000, guid: 855f98e952b6c8d46bf7e4bfc7135129, type: 2}
   beaconMaterial: {fileID: 2100000, guid: 60419096a7fe39144bdf753e64533ea6, type: 2}
