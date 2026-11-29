@@ -70,6 +70,10 @@ MonoBehaviour:
     lines:
     - "\u0110\xE0i phun n\u01B0\u1EDBc \u2014 ch\u1ED7 h\u1EB9n quen thu\u1ED9c c\u1EE7a
       sinh vi\xEAn IUH. M\u1ECDi ch\u1EC9 s\u1ED1 \u0111\u1EC1u b\xECnh th\u01B0\u1EDDng."
+  - checkInObjectName: CHECKIN_SPOT_CANTEEN
+    objective: "Check-in tại Canteen"
+    lines:
+    - "Canteen IUH — trưa nào cũng kín chỗ. Bếp đã chuẩn bị sẵn suất ăn cho khách dự Ngày hội."
   - checkInObjectName: CHECKIN_SPOT_FESTIVAL
     objective: "Check-in t\u1EA1i Khu Ng\xE0y h\u1ED9i"
     lines:

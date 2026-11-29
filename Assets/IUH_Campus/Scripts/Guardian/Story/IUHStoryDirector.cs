@@ -39,6 +39,7 @@ namespace IUHCampus.Guardian.Story
                 return;
             }
 
+            IUHCheckInSpot.StoryControlled = false;
             progress = StoryProgress.Deserialize(PlayerPrefs.GetString(ProgressKey), m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
             world = new IUHStoryWorldLock();
             world.CaptureAndLock();
@@ -78,7 +79,11 @@ namespace IUHCampus.Guardian.Story
         IEnumerator Run()
         {
             if (progress.Phase == StoryPhase.Prologue)
-                yield return Prologue();
+            {
+                IUHCheckInSpot.StoryControlled = true;
+                try { yield return Prologue(); }
+                finally { IUHCheckInSpot.StoryControlled = false; }
+            }
             if (progress.Phase == StoryPhase.Incident)
             {
                 beacon.MoveTo(null);
@@ -125,6 +130,8 @@ namespace IUHCampus.Guardian.Story
                     yield return delay;
                 progress.CompleteCheckIn(progress.CheckInsDone);
                 Save();
+                // One check-in flow: the spot's photo flash and reward fire together with the story line.
+                target.GetComponent<IUHCheckInSpot>()?.CompleteNow();
                 yield return Say(step.lines);
             }
         }
@@ -299,6 +306,11 @@ namespace IUHCampus.Guardian.Story
             bool done = false;
             ui.ShowLines(m_StoryScript.villainName, lines, () => done = true, VillainColor);
             yield return new WaitUntil(() => done);
+        }
+
+        void OnDestroy()
+        {
+            IUHCheckInSpot.StoryControlled = false;
         }
 
         void Save()

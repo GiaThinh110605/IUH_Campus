@@ -21,12 +21,39 @@ namespace IUHCampus.Guardian
         private Transform m_PlayerTransform;
         private float m_CurrentDwell = 0f;
         private bool m_HasCompleted = false;
+        private bool m_Loaded;
+
+        /// <summary>
+        /// While the story prologue drives check-ins, spots don't trigger on their own; the story calls
+        /// <see cref="CompleteNow"/> so the dialogue, photo flash and reward happen together.
+        /// </summary>
+        public static bool StoryControlled { get; set; }
+
+        public string SpotId => m_SpotId;
+        public bool HasCompleted { get { LoadState(); return m_HasCompleted; } }
 
         private void Start()
         {
             FindPlayer();
-            m_HasCompleted = PlayerPrefs.GetInt("IUH_CHECKIN_" + m_SpotId, 0) == 1;
+            LoadState();
             if (m_BillboardPrompt != null) m_BillboardPrompt.SetActive(false);
+        }
+
+        private void LoadState()
+        {
+            if (m_Loaded) return;
+            m_Loaded = true;
+            m_HasCompleted = PlayerPrefs.GetInt("IUH_CHECKIN_" + m_SpotId, 0) == 1;
+        }
+
+        /// <summary>Check in right away (photo flash + reward) unless already done. Returns true if it checked in.</summary>
+        public bool CompleteNow()
+        {
+            LoadState();
+            if (m_HasCompleted) return false;
+            TriggerCheckIn();
+            m_HasCompleted = true;
+            return true;
         }
 
         private void FindPlayer()
@@ -54,7 +81,7 @@ namespace IUHCampus.Guardian
             }
 
             var combat = Match3CombatManager.Instance;
-            if (m_HasCompleted || (combat != null && combat.BlocksExplorationInput))
+            if (m_HasCompleted || StoryControlled || (combat != null && combat.BlocksExplorationInput))
             {
                 m_CurrentDwell = 0f;
                 return;
