@@ -114305,11 +114305,11 @@ MonoBehaviour:
   m_CameraFov: 40
   m_CameraElevation: 1
   m_FighterScreenX: 0.17
-  m_GroundScreenY: 0.1
-  m_FighterScreenHeight: 0.6
+  m_GroundScreenY: 0.04
+  m_FighterScreenHeight: 0.78
   m_FaceCamera: 0.35
   m_FighterHeight: 1.8
-  m_MonsterHeight: 2.3
+  m_MonsterHeight: 3
   m_CombatMusic: {fileID: 8300000, guid: 1d44e466776598c4ba04bea8d4f75a14, type: 3}
   m_MusicVolume: 0.55
   m_MusicFadeIn: 0.8

@@ -72,3 +72,13 @@ Chưa kiểm tra tay: cảm giác camera khi chạy qua cây/cột (có thể gi
 - Nguồn và license: `Assets/IUH_Campus/ThirdParty/PolyPizza/CampusSeating/SOURCE.md`, `Docs/Credits.md`.
 - Test: `CampusCollisionSceneTests.CanteenTerrace_UsesPolyPizzaSeating` (RED → GREEN). EditMode 211/211.
 - Ảnh: `canteen-seating-overview.png`, `canteen-seating-ingame.png`.
+
+## Playtest 30/11 (đợt 3): chân lún dưới đất, quái combat còn nhỏ
+
+- **Chân lún:** quét lưới 1 m toàn khuôn viên so bề mặt nhìn thấy với bề mặt va chạm. Tìm ra 4 mặt sàn không có collider: đá vườn 0.32 m (1175 điểm), lát hiên canteen 0.24 m (297), đá vườn đài phun nước cong 0.25 m (92), lát quanh đài phun nước 0.12 m (84). `IUHCampusColliderPass` hạ ngưỡng từ 0.35 m xuống 0.1 m (vẫn dưới bậc leo 0.35 m của nhân vật).
+- **Sảnh cổng:** 3 bậc lên 0.6 m rồi rơi về mặt đất trước tòa nhà, nên đứng trên đó trông như lún. Thêm `Portico landing` (mặt sàn 0.6 m từ bậc trên cùng tới bệ tòa nhà). Ảnh `portico-landing-after.png`.
+- Mô phỏng `CharacterController.Move`: lên hiên canteen đứng ở y 0.23 (sàn 0.24), lên sảnh đứng ở y 0.59 (sàn 0.6).
+- Nâng 10 vật đứng trên các mặt sàn đó lên đúng mặt sàn: quái Orc, phục kích canteen, 1 quái phục kích vườn, 3 rương, điểm check-in đài phun nước, 3 NPC.
+- Đi thử vào kính cửa sổ của mọi tòa nhà: không lọt (ảnh 1 trong playtest là bước lên bệ cửa sổ thấp hơn 0.35 m).
+- **Quái combat:** `Match3BattleStage` cao quái 2.3 → 3.0 m, phần màn hình cho vật cao nhất 0.6 → 0.78, chân 0.1 → 0.04. Sinh viên giữ 47% chiều cao màn hình; quái 78% (trước 60%), đầu dưới thanh HP. Ảnh `combat-monster-bigger.png`.
+- Test: `CampusCollisionSceneTests` (MinHeight 0.1, `PorticoSteps_LeadToALanding`), `BattleStageFramingTests` (RED → GREEN); `ArenaFramingTests` đổi kỳ vọng 2.3 → 3. EditMode **213/213**, PlayMode **112/112**.
