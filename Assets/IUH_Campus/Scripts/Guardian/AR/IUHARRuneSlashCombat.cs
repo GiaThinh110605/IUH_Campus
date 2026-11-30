@@ -823,6 +823,7 @@ namespace IUHCampus.Guardian.AR
         {
             GameObject ringGO = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             ringGO.name = "VFX_Shockwave_Ring";
+            Destroy(ringGO, 0.45f);
             ringGO.transform.position = hitPos;
             var col = ringGO.GetComponent<Collider>();
             if (col != null) Destroy(col);
@@ -1257,6 +1258,12 @@ namespace IUHCampus.Guardian.AR
             if (m_VictoryModal != null) m_VictoryModal.SetActive(false);
             if (m_DefeatModal != null) m_DefeatModal.SetActive(false);
             if (m_BladeTrail != null) m_BladeTrail.emitting = false;
+
+            foreach (var vfx in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (vfx != null && vfx.name == "VFX_Shockwave_Ring")
+                    Destroy(vfx.gameObject);
+            }
         }
 
         public void ExitCombatToCampus()

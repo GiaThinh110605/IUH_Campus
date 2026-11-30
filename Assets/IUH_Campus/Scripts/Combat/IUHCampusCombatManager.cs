@@ -53,7 +53,7 @@ namespace IUHCampus.Combat
         private float m_Skill1Timer = 0f;
         private float m_Skill2Timer = 0f;
         private float m_Skill3Timer = 0f;
-        private float m_AntiAirMissileTimer = 0f;
+        private float m_AntiAirMissileReadyAt = 0f;
         private float m_GrenadeTimer = 0f;
 
         public float Skill1Cooldown => m_Skill1Cooldown;
@@ -64,12 +64,12 @@ namespace IUHCampus.Combat
         public float Skill1Remaining => Mathf.Max(0f, m_Skill1Timer);
         public float Skill2Remaining => Mathf.Max(0f, m_Skill2Timer);
         public float Skill3Remaining => Mathf.Max(0f, m_Skill3Timer);
-        public float AntiAirMissileRemaining => Mathf.Max(0f, m_AntiAirMissileTimer);
+        public float AntiAirMissileRemaining => Mathf.Max(0f, m_AntiAirMissileReadyAt - Time.unscaledTime);
 
         public bool IsSkill1Ready => m_Skill1Timer <= 0f;
         public bool IsSkill2Ready => m_Skill2Timer <= 0f;
         public bool IsSkill3Ready => m_Skill3Timer <= 0f;
-        public bool IsAntiAirMissileReady => m_AntiAirMissileTimer <= 0f;
+        public bool IsAntiAirMissileReady => Time.unscaledTime >= m_AntiAirMissileReadyAt;
 
         public bool IsAiming => m_IsAiming;
         public IUHRealtimeMonsterTarget LockedAirTarget => m_LockedAirTarget;
@@ -174,7 +174,6 @@ namespace IUHCampus.Combat
             if (m_Skill1Timer > 0f) m_Skill1Timer -= dt;
             if (m_Skill2Timer > 0f) m_Skill2Timer -= dt;
             if (m_Skill3Timer > 0f) m_Skill3Timer -= dt;
-            if (m_AntiAirMissileTimer > 0f) m_AntiAirMissileTimer -= dt;
             if (m_GrenadeTimer > 0f) m_GrenadeTimer -= dt;
         }
 
@@ -357,36 +356,70 @@ namespace IUHCampus.Combat
             if (m_MainCamera == null) return;
 
             Ray ray = m_MainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            Vector3 aimTarget = ComputeAimTarget(ray);
+            if (m_PlayerTransform != null)
+            {
+                Vector3 flatFwd = new Vector3(ray.direction.x, 0f, ray.direction.z);
+                if (flatFwd.sqrMagnitude > 0.001f)
+                    m_PlayerTransform.rotation = Quaternion.LookRotation(flatFwd.normalized);
+            }
+            Vector3 muzzlePos = m_GunMuzzle != null
+                ? m_GunMuzzle.position
+                : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.2f : ray.origin);
+            float minHitDist = Vector3.Distance(ray.origin, muzzlePos) + 0.5f;
+            Vector3 aimTarget = ComputeAimTarget(ray, minHitDist);
 
             bool isCrit = UnityEngine.Random.value <= m_CritChance;
             int damage = m_BaseDamage + UnityEngine.Random.Range(-4, 6);
             if (isCrit) damage = Mathf.RoundToInt(damage * 1.8f);
 
-            Vector3 muzzlePos = m_GunMuzzle != null
-                ? m_GunMuzzle.position
-                : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.2f : ray.origin);
             Vector3 shootDir = (aimTarget - muzzlePos).normalized;
-            if (shootDir.sqrMagnitude < 0.001f) shootDir = ray.direction;
+            if (shootDir.sqrMagnitude < 0.001f || Vector3.Dot(shootDir, ray.direction) < 0.5f)
+                shootDir = ray.direction;
 
-            GameObject bullet = CreatePhysicalBullet(muzzlePos, shootDir, damage, isCrit);
-            if (m_LockedAirTarget != null && !m_LockedAirTarget.IsDead)
-            {
-                var bulletComp = bullet.GetComponent<IUHPlasmaBullet>();
-                if (bulletComp != null) bulletComp.SetHomingTarget(m_LockedAirTarget.transform, 24f);
-            }
+            CreatePhysicalBullet(muzzlePos, shootDir, damage, isCrit);
 
             if (m_MuzzleLight != null) StartCoroutine(MuzzleFlashRoutine());
             IUHCombatAudio.PlayEnergy();
         }
 
-        private Vector3 ComputeAimTarget(Ray ray)
+        private Vector3 ComputeAimTarget(Ray ray, float minHitDist)
         {
-            if (m_LockedAirTarget != null && !m_LockedAirTarget.IsDead)
-                return m_LockedAirTarget.transform.position;
-            if (Physics.Raycast(ray, out RaycastHit hit, m_MaxRange))
-                return hit.point;
-            return ray.origin + ray.direction * m_MaxRange;
+            RaycastHit[] hits = Physics.SphereCastAll(ray, 0.25f, m_MaxRange, ~0, QueryTriggerInteraction.Ignore);
+            float closestMonsterDist = float.MaxValue;
+            float closestOtherDist = float.MaxValue;
+            Vector3 bestMonsterPoint = Vector3.zero;
+            Vector3 bestOtherPoint = ray.origin + ray.direction * m_MaxRange;
+            bool foundMonster = false;
+
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].distance < minHitDist)
+                    continue;
+                Transform hitTransform = hits[i].transform;
+                if (m_PlayerTransform != null && (hitTransform == m_PlayerTransform || hitTransform.IsChildOf(m_PlayerTransform)))
+                    continue;
+                if (hitTransform.GetComponent<IUHPlasmaBullet>() != null || hitTransform.GetComponent<IUHAntiAirRocket>() != null)
+                    continue;
+
+                var monster = hitTransform.GetComponentInParent<IUHRealtimeMonsterTarget>();
+                if (monster != null && !monster.IsDead)
+                {
+                    if (hits[i].distance < closestMonsterDist)
+                    {
+                        closestMonsterDist = hits[i].distance;
+                        bestMonsterPoint = hits[i].collider != null ? hits[i].collider.bounds.center : monster.transform.position;
+                        foundMonster = true;
+                    }
+                    continue;
+                }
+
+                if (hits[i].distance < closestOtherDist)
+                {
+                    closestOtherDist = hits[i].distance;
+                    bestOtherPoint = hits[i].point;
+                }
+            }
+            return foundMonster ? bestMonsterPoint : bestOtherPoint;
         }
 
         // ================= AIMING & ANTI-AIR TARGETING SYSTEM ================= //
@@ -454,19 +487,20 @@ namespace IUHCampus.Combat
             var allMonsters = FindObjectsByType<IUHRealtimeMonsterTarget>(FindObjectsSortMode.None);
 
             float bestScore = float.MaxValue;
-            float maxAngle = m_IsAiming ? 30f : 20f;
+            bool isAimMode = m_IsAiming || IUHCampus.Core.IUHInputHelper.VirtualAimToggled;
+            float maxAngle = isAimMode ? 35f : 12f;
+            float maxLockRange = Mathf.Max(m_MaxRange, 115f);
 
             foreach (var m in allMonsters)
             {
                 if (m.IsDead || !m.gameObject.activeInHierarchy) continue;
 
-                // Is it an aerial target? (has IUHFlyingMonsterAI or height > 3.5m)
                 bool isAir = m.GetComponent<IUHFlyingMonsterAI>() != null || (m.transform.position.y > 3.5f);
                 if (!isAir) continue;
 
-                Vector3 toTarget = (m.transform.position - ray.origin);
+                Vector3 toTarget = m.transform.position - ray.origin;
                 float dist = toTarget.magnitude;
-                if (dist > m_MaxRange) continue;
+                if (dist > maxLockRange) continue;
 
                 float angle = Vector3.Angle(ray.direction, toTarget.normalized);
                 if (angle <= maxAngle)
@@ -485,11 +519,11 @@ namespace IUHCampus.Combat
         {
             if (!IsAntiAirMissileReady)
             {
-                IUHCombatFloatingText.Spawn(m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 2f : transform.position, $"⏳ TÊN LỬA ĐANG NẠP LẠI ({m_AntiAirMissileTimer:0.0}s)!", new Color(1f, 0.4f, 0.2f), 0.8f);
+                IUHCombatFloatingText.Spawn(m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 2f : transform.position, $"⏳ TÊN LỬA ĐANG NẠP LẠI ({AntiAirMissileRemaining:0.0}s)!", new Color(1f, 0.4f, 0.2f), 0.8f);
                 return;
             }
 
-            m_AntiAirMissileTimer = m_AntiAirMissileCooldown;
+            m_AntiAirMissileReadyAt = Time.unscaledTime + m_AntiAirMissileCooldown;
 
             if (m_MainCamera == null) m_MainCamera = Camera.main;
             Vector3 muzzlePos = m_GunMuzzle != null ? m_GunMuzzle.position : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.4f : transform.position);
@@ -853,6 +887,40 @@ namespace IUHCampus.Combat
                     m.ApplyStun(stunDuration);
                 }
             }
+        }
+
+        private void OnGUI()
+        {
+            if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null &&
+                IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive) return;
+
+            Color prevColor = GUI.color;
+
+            // Center crosshair so aiming on mobile & PC matches exact raycast center
+            float cx = Screen.width * 0.5f;
+            float cy = Screen.height * 0.5f;
+            GUI.color = m_IsAiming ? new Color(0.2f, 0.95f, 1f, 0.95f) : new Color(1f, 1f, 1f, 0.7f);
+            GUI.DrawTexture(new Rect(cx - 8f, cy - 1f, 16f, 2f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cx - 1f, cy - 8f, 2f, 16f), Texture2D.whiteTexture);
+
+            if (m_LockedAirTarget != null && !m_LockedAirTarget.IsDead)
+            {
+                if (m_MainCamera == null) m_MainCamera = Camera.main;
+                if (m_MainCamera != null)
+                {
+                    Vector3 screenPos = m_MainCamera.WorldToScreenPoint(m_LockedAirTarget.transform.position);
+                    if (screenPos.z > 0f)
+                    {
+                        float guiX = screenPos.x;
+                        float guiY = Screen.height - screenPos.y;
+                        const float boxSize = 56f;
+                        GUI.color = new Color(1f, 0.45f, 0.1f, 0.95f);
+                        GUI.Box(new Rect(guiX - boxSize * 0.5f, guiY - boxSize * 0.5f, boxSize, boxSize), "LOCK");
+                    }
+                }
+            }
+
+            GUI.color = prevColor;
         }
     }
 }

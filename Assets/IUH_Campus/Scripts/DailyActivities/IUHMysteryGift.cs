@@ -24,6 +24,23 @@ namespace IUHCampus.DailyActivities
         {
             FindPlayer();
 
+            if (Application.isMobilePlatform)
+            {
+                if (m_PromptBillboard != null) m_PromptBillboard.SetActive(false);
+                var billboard = transform.Find("Billboard_Prompt");
+                if (billboard != null) billboard.gameObject.SetActive(false);
+                foreach (var tm in GetComponentsInChildren<TextMesh>(true))
+                {
+                    if (tm.text != null && (tm.text.Contains("[E]") || tm.text.Contains("Mở Quà")))
+                        tm.gameObject.SetActive(false);
+                }
+                foreach (var uiText in GetComponentsInChildren<UnityEngine.UI.Text>(true))
+                {
+                    if (uiText.text != null && (uiText.text.Contains("[E]") || uiText.text.Contains("Mở Quà")))
+                        uiText.gameObject.SetActive(false);
+                }
+            }
+
             if (IUHCampusDailyActivitiesManager.Instance != null && IUHCampusDailyActivitiesManager.Instance.MysteryGiftOpened)
             {
                 SetOpenedVisuals(instant: true);
@@ -67,15 +84,31 @@ namespace IUHCampus.DailyActivities
 
             float dist = Vector3.Distance(transform.position, m_PlayerTransform.position);
             bool inRange = dist <= m_InteractRadius;
+            bool isMobile = Application.isMobilePlatform ||
+                (IUHCampus.UI.IUHMobileControlsUI.Instance != null &&
+                 IUHCampus.UI.IUHMobileControlsUI.Instance.gameObject.activeInHierarchy);
 
-            if (m_PromptBillboard != null && m_PromptBillboard.activeSelf != inRange)
+            if (m_PromptBillboard != null)
             {
-                m_PromptBillboard.SetActive(inRange);
+                bool showPrompt = inRange && !isMobile;
+                if (m_PromptBillboard.activeSelf != showPrompt)
+                {
+                    m_PromptBillboard.SetActive(showPrompt);
+                }
             }
 
-            if (inRange && Input.GetKeyDown(m_InteractKey))
+            if (inRange)
             {
-                Open();
+                if (isMobile)
+                {
+                    Open();
+                    return;
+                }
+                if (Input.GetKeyDown(m_InteractKey))
+                {
+                    Open();
+                    return;
+                }
             }
         }
 

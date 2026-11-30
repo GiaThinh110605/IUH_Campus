@@ -41,8 +41,19 @@ namespace IUHCampus.Combat
             m_OriginPos.y = m_FlightAltitude;
         }
 
+        private void NormalizeCombatEnvelope()
+        {
+            if (m_FlightAltitude > 8f) m_FlightAltitude = 5.5f;
+            if (m_AggroRadius < 65f) m_AggroRadius = 65f;
+            if (TryGetComponent<SphereCollider>(out var sc) && sc.radius < 1.5f)
+            {
+                sc.radius = 1.5f;
+            }
+        }
+
         private void Start()
         {
+            NormalizeCombatEnvelope();
             m_OriginPos = transform.position;
             m_OriginPos.y = m_FlightAltitude;
             transform.position = m_OriginPos;
@@ -66,6 +77,7 @@ namespace IUHCampus.Combat
 
         private void OnEnable()
         {
+            NormalizeCombatEnvelope();
             FindPlayer();
             m_IsAttacking = false;
             m_NextAttackTime = Time.time + UnityEngine.Random.Range(1.2f, 2.2f);

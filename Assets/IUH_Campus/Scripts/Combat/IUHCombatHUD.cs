@@ -220,8 +220,38 @@ namespace IUHCampus.Combat
 
         public void OpenGuide()
         {
-            if (m_GuideModalRoot != null) m_GuideModalRoot.SetActive(true);
+            if (m_GuideModalRoot != null)
+            {
+                UpdateGuideTextForPlatform();
+                m_GuideModalRoot.SetActive(true);
+            }
             SetUIMode(true);
+        }
+
+        private void UpdateGuideTextForPlatform()
+        {
+            bool isMobileUiActive = Application.isMobilePlatform ||
+                (IUHCampus.UI.IUHMobileControlsUI.Instance != null &&
+                 IUHCampus.UI.IUHMobileControlsUI.Instance.gameObject.activeInHierarchy);
+            if (!isMobileUiActive || m_GuideModalRoot == null) return;
+
+            foreach (var txt in m_GuideModalRoot.GetComponentsInChildren<Text>(true))
+            {
+                if (txt.name != "BodyText") continue;
+                txt.text =
+                    "<color=#00E5FF><b>1. DI CHUYỂN & XOAY CAMERA (MOBILE / iOS):</b></color>\n" +
+                    " • <color=#FFDD44>Joystick trái</color>: Di chuyển nhân vật quanh sân trường\n" +
+                    " • <color=#FFDD44>Vuốt vùng màn hình phải</color>: Xoay camera 360° & ngửa lên trời ngắm quái bay\n" +
+                    " • <color=#FFDD44>Nút NHẢY</color>: Nhảy qua bồn hoa / vật cản\n\n" +
+                    "<color=#FF9F24><b>2. CHIẾN ĐẤU & BẮN QUÁI TRÊN CAO:</b></color>\n" +
+                    " • <color=#FFDD44>Nút BẮN</color>: Bắn đạn Plasma theo tâm ngắm (giữ để bắn liên tục)\n" +
+                    " • <color=#FFDD44>Nút TÊN LỬA</color>: Phóng tên lửa tầm nhiệt hạ quái bay\n\n" +
+                    "<color=#39E879><b>3. TƯƠNG TÁC, DRONE & QUÉT AR:</b></color>\n" +
+                    " • <color=#FFDD44>Nút TƯƠNG TÁC</color>: Vào trận Match-3, tưới hoa hoặc nói chuyện NPC\n" +
+                    " • <color=#FFDD44>Nút DRONE (góc trên phải)</color>: Bật/tắt điều khiển Drone trinh sát (hiện nút Lên/Xuống/Thoát khi đang bay)\n" +
+                    " • <color=#FFDD44>Nút AR / Kho đồ / Nâng cấp</color>: Mở camera quét vật thể hoặc nâng cấp trang bị";
+                break;
+            }
         }
 
         public void CloseGuide()
