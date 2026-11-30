@@ -272,19 +272,5 @@ namespace IUHCampus.EditorTools
             so.ApplyModifiedProperties();
         }
     }
-
-    public class IUHCampusBillboard : MonoBehaviour
-    {
-        private Camera m_Cam;
-        private void Start() { m_Cam = Camera.main; }
-        private void LateUpdate()
-        {
-            if (m_Cam == null) m_Cam = Camera.main;
-            if (m_Cam != null)
-            {
-                transform.rotation = m_Cam.transform.rotation;
-            }
-        }
-    }
 }
 

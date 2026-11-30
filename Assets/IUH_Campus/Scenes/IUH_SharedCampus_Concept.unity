@@ -29900,9 +29900,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 245779067}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1788809811}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &245779070
 Canvas:
   m_ObjectHideFlags: 0
@@ -40774,21 +40774,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 210, y: 18}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!115 &397681885
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: BillboardFaceCamera
-  m_Namespace: IUHCampus.EditorTools
-  m_AssemblyName: Assembly-CSharp-Editor
 --- !u!1 &397696527
 GameObject:
   m_ObjectHideFlags: 0
@@ -43139,9 +43124,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 430962762}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &430962764
 Canvas:
   m_ObjectHideFlags: 0
@@ -61117,9 +61102,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 693628446}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &693628448
 Canvas:
   m_ObjectHideFlags: 0
@@ -89566,9 +89551,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 979948477}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1661147660}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &979948480
 Canvas:
   m_ObjectHideFlags: 0
@@ -91859,9 +91844,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1023530444}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1023530447
 Canvas:
   m_ObjectHideFlags: 0
@@ -94709,9 +94694,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1058313048}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1788809811}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1058313051
 Canvas:
   m_ObjectHideFlags: 0
@@ -99605,9 +99590,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1149460784}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1149460787
 Canvas:
   m_ObjectHideFlags: 0
@@ -145969,9 +145954,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1602364613}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1661147660}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1602364616
 Canvas:
   m_ObjectHideFlags: 0
@@ -154288,21 +154273,6 @@ Transform:
   - {fileID: 2103122486}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!115 &1661147660
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: IUHCampusBillboard
-  m_Namespace: IUHCampus.EditorTools
-  m_AssemblyName: Assembly-CSharp-Editor
 --- !u!1 &1661895086
 GameObject:
   m_ObjectHideFlags: 0
@@ -156031,9 +156001,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1688263699}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1661147660}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1688263702
 Canvas:
   m_ObjectHideFlags: 0
@@ -156876,9 +156846,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1702994583}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &1702994586
 Canvas:
   m_ObjectHideFlags: 0
@@ -171254,21 +171224,6 @@ Transform:
   - {fileID: 539699085}
   m_Father: {fileID: 146005033}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!115 &1788809811
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: IUHCampusBillboard
-  m_Namespace: IUHCampus.EditorTools
-  m_AssemblyName: Assembly-CSharp-Editor
 --- !u!1 &1789945149
 GameObject:
   m_ObjectHideFlags: 0
@@ -181643,9 +181598,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2020702246}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1788809811}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.IUHCampusBillboard
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &2020702249
 Canvas:
   m_ObjectHideFlags: 0
@@ -186269,9 +186224,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2091501689}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 397681885}
+  m_Script: {fileID: 11500000, guid: 169f7a2c571d05a49abca8a6c3509770, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::IUHCampus.EditorTools.BillboardFaceCamera
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Combat.IUHCampusBillboard
 --- !u!223 &2091501692
 Canvas:
   m_ObjectHideFlags: 0

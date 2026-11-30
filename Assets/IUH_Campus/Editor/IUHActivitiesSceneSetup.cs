@@ -494,7 +494,7 @@ namespace IUHCampus.EditorTools
             ol.effectDistance = new Vector2(1.5f, -1.5f);
 
             // Add auto-face camera component
-            canvasGo.AddComponent<BillboardFaceCamera>();
+            canvasGo.AddComponent<IUHCampus.Combat.IUHCampusBillboard>();
 
             return canvasGo;
         }
@@ -899,25 +899,6 @@ namespace IUHCampus.EditorTools
 
             banner.SetActive(false);
             return banner;
-        }
-    }
-
-    public class BillboardFaceCamera : MonoBehaviour
-    {
-        private Camera m_Cam;
-
-        private void Start()
-        {
-            m_Cam = Camera.main;
-        }
-
-        private void LateUpdate()
-        {
-            if (m_Cam == null) m_Cam = Camera.main;
-            if (m_Cam != null)
-            {
-                transform.rotation = m_Cam.transform.rotation;
-            }
         }
     }
 }

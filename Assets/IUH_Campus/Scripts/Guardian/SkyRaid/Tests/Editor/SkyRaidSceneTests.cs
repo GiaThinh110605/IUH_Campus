@@ -42,6 +42,32 @@ namespace IUHCampus.Guardian.SkyRaid.Tests
             });
         }
 
+        // 29/11: 4 HP bars of SKY_DRONE_PREDATOR_1/3 carried IUHCampusBillboard, a MonoBehaviour that lived in
+        // an Editor-only file, so it showed as "Missing Script" and never ran in the game.
+        [Test] public void Scene_HasNoMissingScripts()
+        {
+            WithScene(scene =>
+            {
+                var broken = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                    .Where(t => t.GetComponents<Component>().Any(c => c == null))
+                    .Select(t => t.parent != null ? t.parent.name + "/" + t.name : t.name).ToArray();
+                CollectionAssert.IsEmpty(broken);
+            });
+        }
+
+        // Components whose class lives in an Editor-only assembly work in the Editor but are missing in a build
+        // (Billboard_Prompt of the mascot, mystery gift, quest items and lucky star used BillboardFaceCamera).
+        [Test] public void Scene_HasNoEditorOnlyComponents()
+        {
+            WithScene(scene =>
+            {
+                var editorOnly = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Component>(true))
+                    .Where(c => c != null && c.GetType().Assembly.GetName().Name.Contains("-Editor"))
+                    .Select(c => c.name + ":" + c.GetType().Name).ToArray();
+                CollectionAssert.IsEmpty(editorOnly);
+            });
+        }
+
         [Test] public void Targets_ClearOfBuildingsAndSpreadOut()
         {
             WithScene(scene =>
