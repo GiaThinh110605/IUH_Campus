@@ -1,0 +1,6 @@
+raider target: SKY_RAID_TARGET_FOUNTAIN (0.00, 0.00, 2.00)
+boss target: SKY_RAID_TARGET_CANTEEN (-15.00, 0.00, -12.00)
+final phase: Victory running=False
+drones left: 0
+idle median/p95 ms: 8.86, 10.42, 8.82, 10.79
+raid median/p95 ms: 9.08, 10.77, 9.44, 11.87

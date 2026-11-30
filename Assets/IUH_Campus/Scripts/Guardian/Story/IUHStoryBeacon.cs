@@ -10,8 +10,12 @@ namespace IUHCampus.Guardian.Story
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = "Story Beacon";
             Destroy(go.GetComponent<Collider>());
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            go.transform.localScale = new Vector3(1.2f, 12.5f, 1.2f);
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = mat;
+            // A thin, faint guide: it should hint at the target, not paint a glowing disc on the ground.
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            go.transform.localScale = new Vector3(0.45f, 12.5f, 0.45f);
             var beacon = go.AddComponent<IUHStoryBeacon>();
             go.SetActive(false);
             return beacon;

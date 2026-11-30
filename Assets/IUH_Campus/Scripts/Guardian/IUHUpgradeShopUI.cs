@@ -55,8 +55,11 @@ namespace IUHCampus.Guardian
 
         private ThirdPersonController m_PlayerController;
         private StarterAssetsInputs m_PlayerInputs;
+        private static readonly Color GoldCoinTint = new Color(0.992f, 0.878f, 0.278f, 1f); // #FDE047
+
         private bool m_IsOpen;
         private int m_CurrentTab;
+        private bool m_StaticIconsInitialized;
 
         public bool IsOpen => m_IsOpen;
         private static bool IsCombatBlocked =>
@@ -75,6 +78,8 @@ namespace IUHCampus.Guardian
             if (m_BtnUpgradeSword != null) m_BtnUpgradeSword.onClick.AddListener(OnUpgradeSwordClicked);
             if (m_BtnUpgradeShield != null) m_BtnUpgradeShield.onClick.AddListener(OnUpgradeShieldClicked);
             if (m_BtnUpgradeHp != null) m_BtnUpgradeHp.onClick.AddListener(OnUpgradeHpClicked);
+
+            EnsureStaticIcons();
 
             if (m_ShopPanel != null) m_ShopPanel.SetActive(false);
         }
@@ -224,6 +229,8 @@ namespace IUHCampus.Guardian
 
         public void RefreshAllUI()
         {
+            EnsureStaticIcons();
+
             var inv = IUHGuardianInventory.Instance;
             if (inv == null) return;
 
@@ -310,20 +317,108 @@ namespace IUHCampus.Guardian
             }
         }
 
+        private void EnsureStaticIcons()
+        {
+            if (m_StaticIconsInitialized) return;
+            IUHIconSet icons = IUHIconSet.Load();
+            if (icons == null) return;
+            m_StaticIconsInitialized = true;
+
+            if (m_TxtGold != null && m_TxtGold.transform.parent != null && icons.coin != null)
+            {
+                Transform goldBar = m_TxtGold.transform.parent;
+                if (goldBar.Find("CoinIcon") == null)
+                {
+                    var coinGo = new GameObject("CoinIcon", typeof(RectTransform), typeof(Image));
+                    coinGo.transform.SetParent(goldBar, false);
+                    var coinRt = coinGo.GetComponent<RectTransform>();
+                    coinRt.anchorMin = new Vector2(0f, 0.5f);
+                    coinRt.anchorMax = new Vector2(0f, 0.5f);
+                    coinRt.pivot = new Vector2(0f, 0.5f);
+                    coinRt.sizeDelta = new Vector2(28f, 28f);
+                    coinRt.anchoredPosition = new Vector2(12f, 0f);
+
+                    var coinImg = coinGo.GetComponent<Image>();
+                    coinImg.sprite = icons.coin;
+                    coinImg.color = GoldCoinTint;
+                    coinImg.preserveAspect = true;
+                    coinImg.raycastTarget = false;
+
+                    var goldRt = m_TxtGold.rectTransform;
+                    goldRt.offsetMin = new Vector2(46f, goldRt.offsetMin.y);
+                }
+            }
+
+            AddUpgradeRowIcon(m_TxtSwordCurrent != null ? m_TxtSwordCurrent.transform.parent : null, icons.sword);
+            AddUpgradeRowIcon(m_TxtShieldCurrent != null ? m_TxtShieldCurrent.transform.parent : null, icons.shield);
+            AddUpgradeRowIcon(m_TxtHpCurrent != null ? m_TxtHpCurrent.transform.parent : null, icons.heal);
+        }
+
+        private static void AddUpgradeRowIcon(Transform row, Sprite sprite)
+        {
+            if (row == null || sprite == null || row.Find("UpgradeIcon") != null) return;
+
+            var iconGo = new GameObject("UpgradeIcon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(row, false);
+            var iconRt = iconGo.GetComponent<RectTransform>();
+            iconRt.anchorMin = new Vector2(0f, 0.5f);
+            iconRt.anchorMax = new Vector2(0f, 0.5f);
+            iconRt.pivot = new Vector2(0f, 0.5f);
+            iconRt.sizeDelta = new Vector2(60f, 60f);
+            iconRt.anchoredPosition = new Vector2(16f, 0f);
+
+            var iconImg = iconGo.GetComponent<Image>();
+            iconImg.sprite = sprite;
+            iconImg.color = Color.white;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+
+            const float textShiftX = 68f;
+            for (int i = 0; i < row.childCount; i++)
+            {
+                Transform child = row.GetChild(i);
+                if (child == iconGo.transform || child.GetComponent<Button>() != null) continue;
+                if (child.GetComponent<Text>() == null) continue;
+                if (child is RectTransform childRt)
+                {
+                    childRt.anchoredPosition += new Vector2(textShiftX, 0f);
+                }
+            }
+        }
+
         private GameObject CreateInventoryRow(string itemName, int count, string description, Font font)
         {
-            GameObject row = new GameObject("ItemRow", typeof(RectTransform), typeof(Image));
+            GameObject row = new GameObject("ItemRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             row.transform.SetParent(m_ItemsContainer, false);
-            row.GetComponent<RectTransform>().sizeDelta = new Vector2(760f, 48f);
+            row.GetComponent<RectTransform>().sizeDelta = new Vector2(760f, 64f);
+            var le = row.GetComponent<LayoutElement>();
+            le.preferredHeight = 64f;
+            le.minHeight = 64f;
             row.GetComponent<Image>().color = new Color(0.08f, 0.12f, 0.2f, 0.9f);
+
+            IUHIconSet icons = IUHIconSet.Load();
+            GameObject iconGo = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(row.transform, false);
+            var iconRt = iconGo.GetComponent<RectTransform>();
+            iconRt.anchorMin = new Vector2(0f, 0.5f);
+            iconRt.anchorMax = new Vector2(0f, 0.5f);
+            iconRt.pivot = new Vector2(0f, 0.5f);
+            iconRt.sizeDelta = new Vector2(48f, 48f);
+            iconRt.anchoredPosition = new Vector2(14f, 0f);
+            var iconImg = iconGo.GetComponent<Image>();
+            iconImg.sprite = icons != null ? icons.ItemSprite(itemName) : null;
+            iconImg.color = IUHIconSet.TintFor(IUHIconSet.KindFor(itemName));
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
 
             GameObject nameGo = new GameObject("Name", typeof(RectTransform), typeof(Text));
             nameGo.transform.SetParent(row.transform, false);
             var nameRt = nameGo.GetComponent<RectTransform>();
-            nameRt.anchorMin = new Vector2(0.03f, 0.5f);
-            nameRt.anchorMax = new Vector2(0.03f, 0.5f);
+            nameRt.anchorMin = new Vector2(0f, 0.5f);
+            nameRt.anchorMax = new Vector2(0f, 0.5f);
             nameRt.pivot = new Vector2(0f, 0.5f);
-            nameRt.sizeDelta = new Vector2(330f, 36f);
+            nameRt.anchoredPosition = new Vector2(74f, 0f);
+            nameRt.sizeDelta = new Vector2(510f, 48f);
             var nameTxt = nameGo.GetComponent<Text>();
             nameTxt.text = $"<b>{itemName}</b> <color=#FDE047>x{count}</color>\n<size=11><color=#94A3B8>{description}</color></size>";
             nameTxt.font = font;

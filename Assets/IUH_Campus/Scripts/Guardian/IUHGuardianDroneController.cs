@@ -387,6 +387,50 @@ namespace IUHCampus.Guardian
             if (Input.GetKeyDown(KeyCode.G)) DropSupplyAirdrop();
             if (Input.GetKeyDown(KeyCode.B)) DropEmpBomb();
             if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.X)) ToggleCinematicMode();
+            if (Input.GetMouseButton(0)) FireBlaster();
+        }
+
+        // ── Blaster [Left mouse]: shoot sky raid drones and other aerial targets near the crosshair ──
+        private float m_NextBlasterShot;
+        private LineRenderer m_BlasterBeam;
+
+        private void FireBlaster()
+        {
+            if (Time.time < m_NextBlasterShot) return;
+            m_NextBlasterShot = Time.time + IUHCampus.Guardian.SkyRaid.SkyRaidRules.PlayerBlasterInterval;
+            Camera view = m_UseFPV ? m_FPVCamera : m_TPPCamera;
+            Vector3 origin = transform.position;
+            Vector3 aim = view != null ? view.transform.forward : transform.forward;
+            var target = IUHCampus.Guardian.SkyRaid.IUHSkyRaidAim.PickTarget(origin, aim, 12f, 90f);
+            Vector3 end = target != null ? target.transform.position : origin + aim * 90f;
+            if (target != null) target.TakeDamage(IUHCampus.Guardian.SkyRaid.SkyRaidRules.PlayerBlasterDamage);
+            ShowBlasterBeam(origin, end);
+            IUHCombatAudio.PlayLaserShoot();
+        }
+
+        private void ShowBlasterBeam(Vector3 from, Vector3 to)
+        {
+            if (m_BlasterBeam == null)
+            {
+                m_BlasterBeam = new GameObject("BlasterBeam").AddComponent<LineRenderer>();
+                m_BlasterBeam.transform.SetParent(transform, false);
+                m_BlasterBeam.useWorldSpace = true;
+                m_BlasterBeam.positionCount = 2;
+                m_BlasterBeam.widthMultiplier = 0.12f;
+                m_BlasterBeam.material = new Material(Shader.Find("Sprites/Default"));
+                m_BlasterBeam.startColor = m_BlasterBeam.endColor = new Color(0.3f, 0.95f, 1f);
+                m_BlasterBeam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            m_BlasterBeam.SetPosition(0, from);
+            m_BlasterBeam.SetPosition(1, to);
+            m_BlasterBeam.enabled = true;
+            CancelInvoke(nameof(HideBlasterBeam));
+            Invoke(nameof(HideBlasterBeam), 0.06f);
+        }
+
+        private void HideBlasterBeam()
+        {
+            if (m_BlasterBeam != null) m_BlasterBeam.enabled = false;
         }
 
         public void ToggleCameraView()

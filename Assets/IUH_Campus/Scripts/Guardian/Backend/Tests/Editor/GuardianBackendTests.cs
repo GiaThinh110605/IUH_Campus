@@ -84,6 +84,52 @@ namespace IUHCampus.Guardian.Backend.Tests
             Assert.Throws<ArgumentException>(() => GuardianBackendConfig.SetBaseUrl("file:///tmp/file"));
         }
 
+        // Lượt 6: players type the laptop's LAN address on a phone; keep it short to type.
+        [TestCase("192.168.1.10", "http://192.168.1.10:5001")]
+        [TestCase(" 192.168.1.10:8080 ", "http://192.168.1.10:8080")]
+        [TestCase("http://10.0.0.5:5001/", "http://10.0.0.5:5001")]
+        [TestCase("https://guardian.example.com", "https://guardian.example.com")]
+        [TestCase("laptop.local", "http://laptop.local:5001")]
+        public void NormalizeUrl_AcceptsShortLanAddresses(string input, string expected)
+        {
+            Assert.IsTrue(GuardianBackendConfig.TryNormalizeUrl(input, out var url), input);
+            Assert.AreEqual(expected, url);
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        [TestCase("file:///tmp/x")]
+        [TestCase("ftp://192.168.1.10")]
+        [TestCase("http://user:pw@192.168.1.10")]
+        [TestCase("192.168.1.10:99999")]
+        [TestCase("not a host")]
+        public void NormalizeUrl_RejectsBadInput(string input)
+        {
+            Assert.IsFalse(GuardianBackendConfig.TryNormalizeUrl(input, out _), input);
+        }
+
+        [Test] public void ResetBaseUrl_ReturnsToAssetDefault()
+        {
+            GuardianBackendConfig.SetBaseUrl("http://192.0.2.1:5001");
+            GuardianBackendConfig.ResetBaseUrl();
+            Assert.AreEqual("http://127.0.0.1:5001", config.BaseUrl);
+            Assert.IsFalse(GuardianBackendConfig.HasCustomUrl);
+        }
+
+        // Playtest 29/11: Unity blocks plain HTTP to LAN addresses ("Insecure connection not allowed").
+        // That must read as a network error, not kill the outbox loop.
+        [UnityTest] public IEnumerator BlockedInsecureHttp_IsNetworkError() => Wait(CheckBlockedHttp());
+        private async Task CheckBlockedHttp()
+        {
+            var fake = new Fake { Throw = new InvalidOperationException("Insecure connection not allowed") };
+            var client = new GuardianApiClient(config, fake);
+            var posted = await client.PostEventAsync(Event());
+            Assert.AreEqual(GuardianEventOutcome.NetworkError, posted.Outcome);
+            var health = await client.GetHealthAsync();
+            Assert.AreEqual(GuardianRequestStatus.NetworkError, health.Status);
+            Assert.AreEqual("insecure_http_blocked", health.Error);
+        }
+
         [UnityTest] public IEnumerator ClientMapsHttpAndTimeout() => Wait(CheckMappings());
         private async Task CheckMappings()
         {
@@ -233,11 +279,13 @@ namespace IUHCampus.Guardian.Backend.Tests
         private sealed class Fake : IGuardianHttpTransport
         {
             public int Code = 201; public string Body; public bool Timeout, Hold;
+            public Exception Throw;
             public AwaitableCompletionSource<GuardianHttpResponse> Completion;
             public readonly List<GuardianHttpRequest> Requests = new List<GuardianHttpRequest>();
             public Awaitable<GuardianHttpResponse> SendAsync(GuardianHttpRequest request, CancellationToken token)
             {
                 Requests.Add(request);
+                if (Throw != null) throw Throw;
                 var source = new AwaitableCompletionSource<GuardianHttpResponse>();
                 if (Hold) { Completion = source; return source.Awaitable; }
                 if (Timeout) source.SetException(new OperationCanceledException());

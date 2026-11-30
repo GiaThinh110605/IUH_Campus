@@ -112,6 +112,13 @@ namespace IUHCampus.DailyActivities
                         isUnlocked = false
                     },
                     new CheckInRecord {
+                        spotId = "SPOT_CANTEEN",
+                        spotName = "Canteen IUH",
+                        badgeName = "Huy Hiệu: Bữa Trưa Sinh Viên",
+                        description = "Canteen rộng rãi bên quảng trường, nơi hàng nghìn sinh viên ăn trưa, ôn bài và hẹn nhóm mỗi ngày.",
+                        isUnlocked = false
+                    },
+                    new CheckInRecord {
                         spotId = "SPOT_BUILDING_E",
                         spotName = "Tòa Nhà Kỹ Thuật E",
                         badgeName = "Huy Hiệu: Kỹ Sư Công Nghệ",
