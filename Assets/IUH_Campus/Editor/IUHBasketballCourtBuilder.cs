@@ -16,8 +16,10 @@ namespace IUHCampus.EditorTools
     {
         public const string RootName = "BASKETBALL_COURT";
         const string MaterialDir = "Assets/IUH_Campus/Materials/Basketball";
-        static readonly Vector3 Centre = new Vector3(47f, 0f, -30f);
-        const float Width = 8f, Length = 10f, RimHeight = 3.05f, ThrowDistance = 4.5f;
+        static readonly Vector3 Centre = new Vector3(48f, 0f, -30f);
+        // 11 x 10.5 m so the 3-point arc fits around the free-throw circle like the reference (basketball_minigame_demo).
+        const float Width = 11f, Length = 10.5f, RimHeight = 3.05f, ThrowDistance = 4.5f;
+        const float KeyWidth = 3f, FreeThrowRadius = 1.5f, ThreePointRadius = 6.4f, CornerInset = .5f;
         // Visual-only paving around campus is up to 0.05 m high; the court sits just above it.
         const float FloorTop = .07f;
 
@@ -70,12 +72,14 @@ namespace IUHCampus.EditorTools
             float north = Length * .5f;                       // baseline (local z)
             float boardZ = north - 1.0f;                      // backboard face
             float rimZ = boardZ - .38f;
-            float keyLen = 4.8f;
-            float freeThrowZ = north - keyLen;
+            // The free-throw line passes through the throw circle (4.5 m from the rim); the key reaches it.
+            float freeThrowZ = rimZ - ThrowDistance;
+            float keyLen = north - freeThrowZ;
+            float keyZ = north - keyLen * .5f;
 
             // Floor (walkable) and painted key.
             Cube(root, "Court floor", new Vector3(0, FloorTop * .5f, 0), new Vector3(Width, FloorTop, Length), blue, true);
-            Cube(root, "Key", new Vector3(0, FloorTop + .002f, north - keyLen * .5f), new Vector3(3.6f, .004f, keyLen), orange, false);
+            Cube(root, "Key", new Vector3(0, FloorTop + .002f, keyZ), new Vector3(KeyWidth, .004f, keyLen), orange, false);
 
             // Straight court lines.
             const float lw = .065f, ly = FloorTop + .005f;
@@ -83,19 +87,22 @@ namespace IUHCampus.EditorTools
             Cube(root, "Line south", new Vector3(0, ly, -north + lw * .5f), new Vector3(Width, .004f, lw), line, false);
             Cube(root, "Line west", new Vector3(-Width * .5f + lw * .5f, ly, 0), new Vector3(lw, .004f, Length), line, false);
             Cube(root, "Line east", new Vector3(Width * .5f - lw * .5f, ly, 0), new Vector3(lw, .004f, Length), line, false);
-            Cube(root, "Line free throw", new Vector3(0, ly, freeThrowZ), new Vector3(3.6f, .004f, lw), line, false);
-            Cube(root, "Line key west", new Vector3(-1.8f, ly, north - keyLen * .5f), new Vector3(lw, .004f, keyLen), line, false);
-            Cube(root, "Line key east", new Vector3(1.8f, ly, north - keyLen * .5f), new Vector3(lw, .004f, keyLen), line, false);
+            Cube(root, "Line free throw", new Vector3(0, ly, freeThrowZ), new Vector3(KeyWidth, .004f, lw), line, false);
+            Cube(root, "Line key west", new Vector3(-KeyWidth * .5f, ly, keyZ), new Vector3(lw, .004f, keyLen), line, false);
+            Cube(root, "Line key east", new Vector3(KeyWidth * .5f, ly, keyZ), new Vector3(lw, .004f, keyLen), line, false);
 
-            // Free-throw circle & 3-point arc for authentic court look.
+            // Free-throw circle around the throw spot, 3-point arc around both, half centre circle at the far line.
             var markings = new GameObject("CourtMarkings");
             markings.transform.SetParent(root.transform, false);
-            BuildArcLine(markings, "FreeThrowCircle", new Vector3(0f, ly, freeThrowZ), 1.8f, 0f, 360f, 32, lw, line);
-            BuildArcLine(markings, "ThreePointArc", new Vector3(0f, ly, rimZ), 3.65f, 180f, 360f, 28, lw, line);
-            // Short corner 3-point lines connecting the arc ends to the baseline
-            float cornerLen = north - rimZ;
-            Cube(markings, "Line 3pt corner west", new Vector3(-3.65f, ly, rimZ + cornerLen * .5f), new Vector3(lw, .004f, cornerLen), line, false);
-            Cube(markings, "Line 3pt corner east", new Vector3(3.65f, ly, rimZ + cornerLen * .5f), new Vector3(lw, .004f, cornerLen), line, false);
+            BuildArcLine(markings, "FreeThrowCircle", new Vector3(0f, ly, freeThrowZ), FreeThrowRadius, 0f, 360f, 36, lw, line);
+            float corner = Width * .5f - CornerInset;
+            float phi = Mathf.Acos(corner / ThreePointRadius) * Mathf.Rad2Deg;          // where the arc meets the corner lines
+            BuildArcLine(markings, "ThreePointArc", new Vector3(0f, ly, rimZ), ThreePointRadius, 180f + phi, 360f - phi, 36, lw, line);
+            float arcEndZ = rimZ - ThreePointRadius * Mathf.Sin(phi * Mathf.Deg2Rad);
+            float cornerLen = north - arcEndZ;
+            Cube(markings, "Line 3pt corner west", new Vector3(-corner, ly, arcEndZ + cornerLen * .5f), new Vector3(lw, .004f, cornerLen), line, false);
+            Cube(markings, "Line 3pt corner east", new Vector3(corner, ly, arcEndZ + cornerLen * .5f), new Vector3(lw, .004f, cornerLen), line, false);
+            BuildArcLine(markings, "CentreCircle", new Vector3(0f, ly, -north), FreeThrowRadius, 0f, 180f, 18, lw, line);
 
             // Hoop structure: base plate, padded lower pole, steel upper pole, angled brace, framed backboard.
             float poleZ = north + .25f;

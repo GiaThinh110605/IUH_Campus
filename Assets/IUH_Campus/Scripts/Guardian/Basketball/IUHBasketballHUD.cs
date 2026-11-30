@@ -68,7 +68,8 @@ namespace IUHCampus.Guardian.Basketball
 
             // [E] Prompt pill
             var promptPanel = RoundedBox(root, "Prompt", new Vector2(.39f, .14f), new Vector2(.61f, .205f), Panel, PanelBorder);
-            m_Prompt = promptPanel.gameObject;
+            // RoundedBox returns the inner fill; hide the outer border too (it stayed on screen as a light bar).
+            m_Prompt = promptPanel.parent.gameObject;
             Label(promptPanel, "<color=#38E8FF><b>[E]</b></color> Ném bóng rổ", 30, TextAnchor.MiddleCenter, Color.white);
 
             m_Game = new GameObject("Game", typeof(RectTransform));

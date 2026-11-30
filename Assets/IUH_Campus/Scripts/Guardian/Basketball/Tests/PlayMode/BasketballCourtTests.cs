@@ -103,6 +103,21 @@ public sealed class BasketballCourtTests
         Assert.AreEqual(0, Get("Made"));
     }
 
+    // Playtest 30/11: a light bar stayed on screen after playing. The [E] prompt hid only its fill, not its border.
+    [UnityTest] public IEnumerator Hud_ShowsNothing_AfterARound_AwayFromTheSpot()
+    {
+        Start();
+        yield return null;
+        Call("Exit");
+        player.transform.position += new Vector3(6, 0, 0);
+        yield return null; yield return null;
+        var hud = (Component)courtType.GetField("m_HUD", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(court);
+        var visible = new System.Collections.Generic.List<string>();
+        foreach (var g in hud.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+            if (g.isActiveAndEnabled && g.color.a > 0f) visible.Add(g.transform.parent.name + "/" + g.name);
+        CollectionAssert.IsEmpty(visible, "HUD pieces left on screen");
+    }
+
     [UnityTest] public IEnumerator OneLockPerPress()
     {
         Start();

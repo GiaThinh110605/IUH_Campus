@@ -4,6 +4,7 @@
         "TestAssemblies"
     ],
     "references": [
-        "IUHCampus.Guardian.Basketball.Core"
+        "IUHCampus.Guardian.Basketball.Core",
+        "UnityEngine.UI"
     ]
 }

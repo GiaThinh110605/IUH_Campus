@@ -53,3 +53,17 @@
   - Test bóng rổ PlayMode 7/7, EditMode (luật + sân + va chạm campus) 16/16, Console 0 lỗi.
   - Chơi một lượt 5/5 ở vị trí mới: Vàng 7584 → 7619 (+35), kỷ lục 5; sau lượt nhân vật đi lại được, chuột khóa lại.
 - Ảnh: `court-overview.png`, `court-throw-view.png`, `hud-direction.png`.
+
+## Thanh trắng sót lại và vạch sân theo mẫu (30/11)
+- **Thanh trắng sau khi chơi:**
+  - Nguyên nhân: `RoundedBox` trả về lớp nền bên trong, nên ẩn gợi ý `[E]` chỉ tắt lớp nền, còn khung viền sáng vẫn hiện.
+  - Sửa: ẩn cả khung ngoài.
+  - Test mới `Hud_ShowsNothing_AfterARound_AwayFromTheSpot`: RED (còn "Basketball HUD/Prompt") → GREEN.
+- **Vòng tròn theo ảnh mẫu `basketball_minigame_demo`:**
+  - Vạch ném phạt đi qua tâm vòng ném (cách rổ 4.5 m). Trước đó vòng ném lệch 1.08 m ra ngoài vạch.
+  - Vòng ném phạt bán kính 1.5 m bằng nửa bề rộng vùng cấm 3 m, tâm là vòng ném.
+  - Vòng 3 điểm bán kính 6.4 m bao ngoài, có đoạn thẳng ở hai góc. Trước đó vòng 3 điểm chỉ 3.65 m nên cắt qua vùng cấm.
+  - Thêm nửa vòng tròn giữa sân ở cạnh xa.
+  - Sân nới thành 11 × 10.5 m, tâm dịch sang (48, 0, −30). Mép sân cách quái PHANTOM hơn 5 m.
+  - Test mới `ThrowSpot_IsInTheFreeThrowCircle_OnTheFreeThrowLine`, `ThreePointArc_EnclosesTheKeyAndTheFreeThrowCircle`: RED → GREEN. Thêm `Court_IsClearOfThePhantomFight`.
+- **Toàn bộ:** PlayMode **124/124**. EditMode **225/231**, chỉ còn 6 test AR có sẵn trên `main` fail. Console 0 lỗi. Ảnh `court-overview.png` đã cập nhật.
