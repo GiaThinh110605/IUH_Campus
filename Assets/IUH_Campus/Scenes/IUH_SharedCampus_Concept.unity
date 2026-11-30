@@ -814,6 +814,7 @@ GameObject:
   - component: {fileID: 8672106}
   - component: {fileID: 8672108}
   - component: {fileID: 8672107}
+  - component: {fileID: 8672109}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -892,6 +893,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8672105}
+  m_Mesh: {fileID: 4300000, guid: d111d8c45dc668e46af18829eee0d843, type: 2}
+--- !u!64 &8672109
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8672105}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: d111d8c45dc668e46af18829eee0d843, type: 2}
 --- !u!1 &10627481
 GameObject:
@@ -3811,6 +3834,7 @@ GameObject:
   - component: {fileID: 43451460}
   - component: {fileID: 43451462}
   - component: {fileID: 43451461}
+  - component: {fileID: 43451463}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -3889,6 +3913,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 43451459}
+  m_Mesh: {fileID: 4300000, guid: c04743a71313d774bb979bfc3467a129, type: 2}
+--- !u!64 &43451463
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43451459}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: c04743a71313d774bb979bfc3467a129, type: 2}
 --- !u!1 &44476259
 GameObject:
@@ -5979,6 +6025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 80987960}
+  - component: {fileID: 80987961}
   m_Layer: 0
   m_Name: Pot_Flowers_7
   m_TagString: Untagged
@@ -6007,6 +6054,27 @@ Transform:
   - {fileID: 1312478865}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &80987961
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80987959}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7458321, y: 1.1403358, z: 0.6695725}
+  m_Center: {x: 0.021212578, y: 0.1301679, z: 0.037041664}
 --- !u!1 &81137582
 GameObject:
   m_ObjectHideFlags: 0
@@ -21373,6 +21441,7 @@ GameObject:
   - component: {fileID: 196606175}
   - component: {fileID: 196606177}
   - component: {fileID: 196606176}
+  - component: {fileID: 196606178}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -21451,6 +21520,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 196606174}
+  m_Mesh: {fileID: 4300000, guid: 8c8e3f4a09d0df148aac88a1462b55fd, type: 2}
+--- !u!64 &196606178
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 196606174}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 8c8e3f4a09d0df148aac88a1462b55fd, type: 2}
 --- !u!1 &198697260
 GameObject:
@@ -27717,6 +27808,7 @@ GameObject:
   - component: {fileID: 217414370}
   - component: {fileID: 217414372}
   - component: {fileID: 217414371}
+  - component: {fileID: 217414373}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -27795,6 +27887,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 217414369}
+  m_Mesh: {fileID: 4300000, guid: 4ddda50faaffa8340a91f0ceef8f2e9f, type: 2}
+--- !u!64 &217414373
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217414369}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 4ddda50faaffa8340a91f0ceef8f2e9f, type: 2}
 --- !u!1 &218103718
 GameObject:
@@ -28174,6 +28288,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 222615986}
+  - component: {fileID: 222615987}
   m_Layer: 0
   m_Name: Pot_Flowers_3
   m_TagString: Untagged
@@ -28202,6 +28317,27 @@ Transform:
   - {fileID: 846290207}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &222615987
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 222615985}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6979584, y: 1.1403358, z: 0.6686463}
+  m_Center: {x: -0.005912304, y: 0.1301679, z: -0.027339935}
 --- !u!1 &222618699
 GameObject:
   m_ObjectHideFlags: 0
@@ -28569,6 +28705,7 @@ GameObject:
   - component: {fileID: 226700596}
   - component: {fileID: 226700598}
   - component: {fileID: 226700597}
+  - component: {fileID: 226700599}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -28647,6 +28784,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 226700595}
+  m_Mesh: {fileID: 4300000, guid: 020654bbedda5c64cafa736ead4c3694, type: 2}
+--- !u!64 &226700599
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226700595}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 020654bbedda5c64cafa736ead4c3694, type: 2}
 --- !u!1 &226921428
 GameObject:
@@ -32976,6 +33135,7 @@ GameObject:
   - component: {fileID: 286606925}
   - component: {fileID: 286606927}
   - component: {fileID: 286606926}
+  - component: {fileID: 286606928}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -33054,6 +33214,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 286606924}
+  m_Mesh: {fileID: 4300000, guid: c4eb07e5dc57ea34fbbd8015b4f7a336, type: 2}
+--- !u!64 &286606928
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286606924}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: c4eb07e5dc57ea34fbbd8015b4f7a336, type: 2}
 --- !u!1 &287277808
 GameObject:
@@ -34462,6 +34644,7 @@ GameObject:
   - component: {fileID: 307859825}
   - component: {fileID: 307859827}
   - component: {fileID: 307859826}
+  - component: {fileID: 307859828}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -34540,6 +34723,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 307859824}
+  m_Mesh: {fileID: 4300000, guid: 92aa0ecc692482544b373d66fd78f876, type: 2}
+--- !u!64 &307859828
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307859824}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 92aa0ecc692482544b373d66fd78f876, type: 2}
 --- !u!1001 &310255646
 PrefabInstance:
@@ -37404,6 +37609,7 @@ GameObject:
   - component: {fileID: 331054919}
   - component: {fileID: 331054921}
   - component: {fileID: 331054920}
+  - component: {fileID: 331054922}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -37482,6 +37688,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 331054918}
+  m_Mesh: {fileID: 4300000, guid: 99bab2a56ab7ce84da79dd70d4e1df18, type: 2}
+--- !u!64 &331054922
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331054918}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 99bab2a56ab7ce84da79dd70d4e1df18, type: 2}
 --- !u!1 &331549129
 GameObject:
@@ -39648,6 +39876,7 @@ GameObject:
   - component: {fileID: 385081714}
   - component: {fileID: 385081716}
   - component: {fileID: 385081715}
+  - component: {fileID: 385081717}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -39727,6 +39956,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 385081713}
   m_Mesh: {fileID: 4300000, guid: 92e739dea1e6cb943999b4704554316f, type: 2}
+--- !u!64 &385081717
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385081713}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 92e739dea1e6cb943999b4704554316f, type: 2}
 --- !u!1 &386506195
 GameObject:
   m_ObjectHideFlags: 0
@@ -39738,6 +39989,7 @@ GameObject:
   - component: {fileID: 386506196}
   - component: {fileID: 386506198}
   - component: {fileID: 386506197}
+  - component: {fileID: 386506199}
   m_Layer: 0
   m_Name: Terracotta brick
   m_TagString: Untagged
@@ -39817,6 +40069,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 386506195}
   m_Mesh: {fileID: 4300000, guid: af2975e69713c24458c0fac981045b46, type: 2}
+--- !u!64 &386506199
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386506195}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: af2975e69713c24458c0fac981045b46, type: 2}
 --- !u!1 &388924660
 GameObject:
   m_ObjectHideFlags: 0
@@ -39828,6 +40102,7 @@ GameObject:
   - component: {fileID: 388924661}
   - component: {fileID: 388924663}
   - component: {fileID: 388924662}
+  - component: {fileID: 388924664}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -39906,6 +40181,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 388924660}
+  m_Mesh: {fileID: 4300000, guid: 96f0a82360772c648ae8df5216a3cc53, type: 2}
+--- !u!64 &388924664
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388924660}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 96f0a82360772c648ae8df5216a3cc53, type: 2}
 --- !u!1001 &390014390
 PrefabInstance:
@@ -40616,6 +40913,7 @@ GameObject:
   - component: {fileID: 396613679}
   - component: {fileID: 396613681}
   - component: {fileID: 396613680}
+  - component: {fileID: 396613682}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -40694,6 +40992,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 396613678}
+  m_Mesh: {fileID: 4300000, guid: eaf98eaada0c8db439e7ddd10846efb5, type: 2}
+--- !u!64 &396613682
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396613678}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: eaf98eaada0c8db439e7ddd10846efb5, type: 2}
 --- !u!1 &396981080
 GameObject:
@@ -40783,6 +41103,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 397696528}
+  - component: {fileID: 397696529}
   m_Layer: 0
   m_Name: Pot_Flowers_4
   m_TagString: Untagged
@@ -40811,6 +41132,27 @@ Transform:
   - {fileID: 240209114}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &397696529
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397696527}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.75501865, y: 1.1403358, z: 0.6770264}
+  m_Center: {x: 0.022503376, y: 0.1301679, z: -0.021888733}
 --- !u!1 &398198403
 GameObject:
   m_ObjectHideFlags: 0
@@ -42370,6 +42712,7 @@ GameObject:
   - component: {fileID: 419412133}
   - component: {fileID: 419412135}
   - component: {fileID: 419412134}
+  - component: {fileID: 419412136}
   m_Layer: 0
   m_Name: Terracotta brick
   m_TagString: Untagged
@@ -42448,6 +42791,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 419412132}
+  m_Mesh: {fileID: 4300000, guid: eacc80a4ef7519b44b5a31ceeb127ac8, type: 2}
+--- !u!64 &419412136
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 419412132}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: eacc80a4ef7519b44b5a31ceeb127ac8, type: 2}
 --- !u!1 &419868310
 GameObject:
@@ -42550,6 +42915,7 @@ GameObject:
   - component: {fileID: 420055949}
   - component: {fileID: 420055951}
   - component: {fileID: 420055950}
+  - component: {fileID: 420055952}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -42628,6 +42994,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 420055948}
+  m_Mesh: {fileID: 4300000, guid: af481bafd1154ef4886496b4e211e53a, type: 2}
+--- !u!64 &420055952
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420055948}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: af481bafd1154ef4886496b4e211e53a, type: 2}
 --- !u!1 &420895987
 GameObject:
@@ -43749,6 +44137,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 437985518}
+  - component: {fileID: 437985519}
   m_Layer: 0
   m_Name: Pot_Flowers_1
   m_TagString: Untagged
@@ -43777,6 +44166,27 @@ Transform:
   - {fileID: 1113720650}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &437985519
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 437985517}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.67531586, y: 1.1403358, z: 0.71330875}
+  m_Center: {x: 0.06637812, y: 0.1301679, z: 0.0150203705}
 --- !u!1 &442599574
 GameObject:
   m_ObjectHideFlags: 0
@@ -45717,6 +46127,7 @@ GameObject:
   - component: {fileID: 468444240}
   - component: {fileID: 468444242}
   - component: {fileID: 468444241}
+  - component: {fileID: 468444243}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -45795,6 +46206,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 468444239}
+  m_Mesh: {fileID: 4300000, guid: 0853d8905ce2cf64c8bfba57db24c78c, type: 2}
+--- !u!64 &468444243
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468444239}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 0853d8905ce2cf64c8bfba57db24c78c, type: 2}
 --- !u!1 &472195460
 GameObject:
@@ -47491,6 +47924,7 @@ GameObject:
   - component: {fileID: 513061670}
   - component: {fileID: 513061672}
   - component: {fileID: 513061671}
+  - component: {fileID: 513061673}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -47569,6 +48003,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 513061669}
+  m_Mesh: {fileID: 4300000, guid: 4a064c0444220f34c9cc2eb96454c99d, type: 2}
+--- !u!64 &513061673
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513061669}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 4a064c0444220f34c9cc2eb96454c99d, type: 2}
 --- !u!1 &514768888
 GameObject:
@@ -55304,6 +55760,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 575666547}
+  - component: {fileID: 575666548}
   m_Layer: 0
   m_Name: Pot_Flowers_2
   m_TagString: Untagged
@@ -55332,6 +55789,27 @@ Transform:
   - {fileID: 1728869335}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &575666548
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575666546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6542694, y: 1.1403358, z: 0.648114}
+  m_Center: {x: -0.0017399788, y: 0.1301679, z: -0.012876511}
 --- !u!1001 &580525472
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -55486,6 +55964,7 @@ GameObject:
   - component: {fileID: 584002381}
   - component: {fileID: 584002383}
   - component: {fileID: 584002382}
+  - component: {fileID: 584002384}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -55564,6 +56043,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 584002380}
+  m_Mesh: {fileID: 4300000, guid: ee79ef2175bd2894295c0659fbe8b32f, type: 2}
+--- !u!64 &584002384
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 584002380}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: ee79ef2175bd2894295c0659fbe8b32f, type: 2}
 --- !u!1 &584274189
 GameObject:
@@ -56944,6 +57445,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 606312952}
+  - component: {fileID: 606312953}
   m_Layer: 0
   m_Name: Pot_Flowers_5
   m_TagString: Untagged
@@ -56972,6 +57474,27 @@ Transform:
   - {fileID: 1063636271}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &606312953
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 606312951}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.71817476, y: 1.1403358, z: 0.7468079}
+  m_Center: {x: -0.0049319267, y: 0.1301679, z: -0.028057098}
 --- !u!1 &606785779
 GameObject:
   m_ObjectHideFlags: 0
@@ -66100,6 +66623,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 795492744}
+  - component: {fileID: 795492745}
   m_Layer: 0
   m_Name: Pot_Flowers_0
   m_TagString: Untagged
@@ -66128,6 +66652,27 @@ Transform:
   - {fileID: 1116632633}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &795492745
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795492743}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7347397, y: 1.1403358, z: 0.77265626}
+  m_Center: {x: -0.012513638, y: 0.1301679, z: -0.0012817383}
 --- !u!1001 &796787109
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67357,6 +67902,7 @@ GameObject:
   - component: {fileID: 819221272}
   - component: {fileID: 819221274}
   - component: {fileID: 819221273}
+  - component: {fileID: 819221275}
   m_Layer: 0
   m_Name: Teak timber
   m_TagString: Untagged
@@ -67435,6 +67981,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 819221271}
+  m_Mesh: {fileID: 4300000, guid: 589babea33f197b44b174bc75ba39dcd, type: 2}
+--- !u!64 &819221275
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819221271}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 589babea33f197b44b174bc75ba39dcd, type: 2}
 --- !u!1 &820793934
 GameObject:
@@ -80528,6 +81096,7 @@ GameObject:
   - component: {fileID: 897980156}
   - component: {fileID: 897980158}
   - component: {fileID: 897980157}
+  - component: {fileID: 897980159}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -80606,6 +81175,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 897980155}
+  m_Mesh: {fileID: 4300000, guid: f75bd5e186019d742af2c8b6b8f84b8b, type: 2}
+--- !u!64 &897980159
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 897980155}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: f75bd5e186019d742af2c8b6b8f84b8b, type: 2}
 --- !u!1 &900860354
 GameObject:
@@ -82416,6 +83007,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 942251559}
+  - component: {fileID: 942251560}
   m_Layer: 0
   m_Name: Pot_Flowers_9
   m_TagString: Untagged
@@ -82444,6 +83036,27 @@ Transform:
   - {fileID: 1176061974}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &942251560
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 942251558}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7086258, y: 1.1403358, z: 0.7555664}
+  m_Center: {x: 0.00000333786, y: 0.1301679, z: -0.014816284}
 --- !u!1001 &943829260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -89423,6 +90036,7 @@ GameObject:
   - component: {fileID: 979041554}
   - component: {fileID: 979041556}
   - component: {fileID: 979041555}
+  - component: {fileID: 979041557}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -89501,6 +90115,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 979041553}
+  m_Mesh: {fileID: 4300000, guid: 667f64102cabac54cbe3bdd31e2a0f54, type: 2}
+--- !u!64 &979041557
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 979041553}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 667f64102cabac54cbe3bdd31e2a0f54, type: 2}
 --- !u!1 &979948477
 GameObject:
@@ -93385,6 +94021,7 @@ GameObject:
   - component: {fileID: 1040911563}
   - component: {fileID: 1040911565}
   - component: {fileID: 1040911564}
+  - component: {fileID: 1040911566}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -93463,6 +94100,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1040911562}
+  m_Mesh: {fileID: 4300000, guid: 72cabd93798f09541be30cc4142ae0f8, type: 2}
+--- !u!64 &1040911566
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1040911562}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 72cabd93798f09541be30cc4142ae0f8, type: 2}
 --- !u!1001 &1041724983
 PrefabInstance:
@@ -94566,6 +95225,7 @@ GameObject:
   - component: {fileID: 1057528303}
   - component: {fileID: 1057528305}
   - component: {fileID: 1057528304}
+  - component: {fileID: 1057528306}
   m_Layer: 0
   m_Name: Ivory sculpture
   m_TagString: Untagged
@@ -94644,6 +95304,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1057528302}
+  m_Mesh: {fileID: 4300000, guid: 23593a8e4c7b33342b142127d8c9ad4a, type: 2}
+--- !u!64 &1057528306
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1057528302}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 23593a8e4c7b33342b142127d8c9ad4a, type: 2}
 --- !u!1 &1058313048
 GameObject:
@@ -97336,6 +98018,7 @@ GameObject:
   - component: {fileID: 1107897334}
   - component: {fileID: 1107897336}
   - component: {fileID: 1107897335}
+  - component: {fileID: 1107897337}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -97414,6 +98097,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1107897333}
+  m_Mesh: {fileID: 4300000, guid: 5344a60ec0b1ad54d96265e8d99e1230, type: 2}
+--- !u!64 &1107897337
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107897333}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 5344a60ec0b1ad54d96265e8d99e1230, type: 2}
 --- !u!1001 &1113720649
 PrefabInstance:
@@ -97653,6 +98358,7 @@ GameObject:
   - component: {fileID: 1118485768}
   - component: {fileID: 1118485770}
   - component: {fileID: 1118485769}
+  - component: {fileID: 1118485771}
   m_Layer: 0
   m_Name: Antique brass
   m_TagString: Untagged
@@ -97731,6 +98437,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1118485767}
+  m_Mesh: {fileID: 4300000, guid: 9696d4333a6df30429c283f919191b9c, type: 2}
+--- !u!64 &1118485771
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118485767}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 9696d4333a6df30429c283f919191b9c, type: 2}
 --- !u!1 &1120824247
 GameObject:
@@ -98266,6 +98994,7 @@ GameObject:
   - component: {fileID: 1129570797}
   - component: {fileID: 1129570799}
   - component: {fileID: 1129570798}
+  - component: {fileID: 1129570800}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -98344,6 +99073,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1129570796}
+  m_Mesh: {fileID: 4300000, guid: 61af9c0c977989347810ac5c1dfa3828, type: 2}
+--- !u!64 &1129570800
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1129570796}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 61af9c0c977989347810ac5c1dfa3828, type: 2}
 --- !u!1001 &1130654016
 PrefabInstance:
@@ -103960,6 +104711,7 @@ GameObject:
   - component: {fileID: 1213766790}
   - component: {fileID: 1213766792}
   - component: {fileID: 1213766791}
+  - component: {fileID: 1213766793}
   m_Layer: 0
   m_Name: Terracotta brick
   m_TagString: Untagged
@@ -104038,6 +104790,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1213766789}
+  m_Mesh: {fileID: 4300000, guid: 3acc7ae7d34d8084c9467afaaadd25e0, type: 2}
+--- !u!64 &1213766793
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213766789}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 3acc7ae7d34d8084c9467afaaadd25e0, type: 2}
 --- !u!1 &1213849874
 GameObject:
@@ -107373,6 +108147,7 @@ GameObject:
   - component: {fileID: 1285621025}
   - component: {fileID: 1285621027}
   - component: {fileID: 1285621026}
+  - component: {fileID: 1285621028}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -107451,6 +108226,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1285621024}
+  m_Mesh: {fileID: 4300000, guid: 8dd24542fd95bdf4088b3ecba027bbc6, type: 2}
+--- !u!64 &1285621028
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1285621024}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 8dd24542fd95bdf4088b3ecba027bbc6, type: 2}
 --- !u!1 &1287245732
 GameObject:
@@ -108095,6 +108892,7 @@ GameObject:
   - component: {fileID: 1295106526}
   - component: {fileID: 1295106528}
   - component: {fileID: 1295106527}
+  - component: {fileID: 1295106529}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -108173,6 +108971,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1295106525}
+  m_Mesh: {fileID: 4300000, guid: 495b5572b434a48418c731e505779619, type: 2}
+--- !u!64 &1295106529
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295106525}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 495b5572b434a48418c731e505779619, type: 2}
 --- !u!1 &1296586135
 GameObject:
@@ -110807,6 +111627,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1343219071}
+  - component: {fileID: 1343219072}
   m_Layer: 0
   m_Name: Pot_Flowers_6
   m_TagString: Untagged
@@ -110835,6 +111656,27 @@ Transform:
   - {fileID: 1421070737}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1343219072
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343219070}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.719368, y: 1.1403358, z: 0.65643615}
+  m_Center: {x: 0.013741016, y: 0.1301679, z: -0.034318924}
 --- !u!1 &1345694966
 GameObject:
   m_ObjectHideFlags: 0
@@ -111471,6 +112313,7 @@ GameObject:
   - component: {fileID: 1360220246}
   - component: {fileID: 1360220248}
   - component: {fileID: 1360220247}
+  - component: {fileID: 1360220249}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -111549,6 +112392,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1360220245}
+  m_Mesh: {fileID: 4300000, guid: 3ec892c85166b374f8062a27afa1ccdd, type: 2}
+--- !u!64 &1360220249
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360220245}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 3ec892c85166b374f8062a27afa1ccdd, type: 2}
 --- !u!1 &1360468104
 GameObject:
@@ -111785,6 +112650,7 @@ GameObject:
   - component: {fileID: 1363058247}
   - component: {fileID: 1363058249}
   - component: {fileID: 1363058248}
+  - component: {fileID: 1363058250}
   m_Layer: 0
   m_Name: Festival violet
   m_TagString: Untagged
@@ -111863,6 +112729,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1363058246}
+  m_Mesh: {fileID: 4300000, guid: 20c024f956fad6d4b98a14c9b45ebdbe, type: 2}
+--- !u!64 &1363058250
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363058246}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 20c024f956fad6d4b98a14c9b45ebdbe, type: 2}
 --- !u!1 &1363699655
 GameObject:
@@ -113463,6 +114351,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1390161676}
+  - component: {fileID: 1390161677}
   m_Layer: 0
   m_Name: Pot_Flowers_8
   m_TagString: Untagged
@@ -113491,6 +114380,27 @@ Transform:
   - {fileID: 347930451}
   m_Father: {fileID: 798978794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1390161677
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390161675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7042557, y: 1.1403358, z: 0.74833375}
+  m_Center: {x: 0.021831036, y: 0.1301679, z: -0.008911133}
 --- !u!1 &1390291608
 GameObject:
   m_ObjectHideFlags: 0
@@ -115055,6 +115965,7 @@ GameObject:
   - component: {fileID: 1410373279}
   - component: {fileID: 1410373281}
   - component: {fileID: 1410373280}
+  - component: {fileID: 1410373282}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -115134,6 +116045,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1410373278}
   m_Mesh: {fileID: 4300000, guid: 67f6240a3ff1ac54c9afd5357897cbc3, type: 2}
+--- !u!64 &1410373282
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410373278}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 67f6240a3ff1ac54c9afd5357897cbc3, type: 2}
 --- !u!1 &1410824236
 GameObject:
   m_ObjectHideFlags: 0
@@ -115145,6 +116078,7 @@ GameObject:
   - component: {fileID: 1410824237}
   - component: {fileID: 1410824239}
   - component: {fileID: 1410824238}
+  - component: {fileID: 1410824240}
   m_Layer: 0
   m_Name: IUH blue
   m_TagString: Untagged
@@ -115223,6 +116157,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1410824236}
+  m_Mesh: {fileID: 4300000, guid: 261b4f4a869e7f1448b4e867e5513fb6, type: 2}
+--- !u!64 &1410824240
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410824236}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 261b4f4a869e7f1448b4e867e5513fb6, type: 2}
 --- !u!1 &1413054782
 GameObject:
@@ -116231,6 +117187,7 @@ GameObject:
   - component: {fileID: 1431808309}
   - component: {fileID: 1431808311}
   - component: {fileID: 1431808310}
+  - component: {fileID: 1431808312}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -116310,6 +117267,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1431808308}
   m_Mesh: {fileID: 4300000, guid: 0b15dc523806b244f960d622d0265c21, type: 2}
+--- !u!64 &1431808312
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1431808308}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 0b15dc523806b244f960d622d0265c21, type: 2}
 --- !u!1 &1433314690
 GameObject:
   m_ObjectHideFlags: 0
@@ -116321,6 +117300,7 @@ GameObject:
   - component: {fileID: 1433314691}
   - component: {fileID: 1433314693}
   - component: {fileID: 1433314692}
+  - component: {fileID: 1433314694}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -116399,6 +117379,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1433314690}
+  m_Mesh: {fileID: 4300000, guid: 89b5ab2c5364b9d45ba9cc6d05be1157, type: 2}
+--- !u!64 &1433314694
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433314690}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 89b5ab2c5364b9d45ba9cc6d05be1157, type: 2}
 --- !u!1001 &1434042252
 PrefabInstance:
@@ -124768,6 +125770,7 @@ GameObject:
   - component: {fileID: 1487722851}
   - component: {fileID: 1487722853}
   - component: {fileID: 1487722852}
+  - component: {fileID: 1487722854}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -124846,6 +125849,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1487722850}
+  m_Mesh: {fileID: 4300000, guid: 35ffdb6c95d14714eb6370f44e66ab5a, type: 2}
+--- !u!64 &1487722854
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1487722850}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 35ffdb6c95d14714eb6370f44e66ab5a, type: 2}
 --- !u!1001 &1487836981
 PrefabInstance:
@@ -138797,6 +139822,7 @@ GameObject:
   - component: {fileID: 1568867823}
   - component: {fileID: 1568867825}
   - component: {fileID: 1568867824}
+  - component: {fileID: 1568867826}
   m_Layer: 0
   m_Name: Teak timber
   m_TagString: Untagged
@@ -138875,6 +139901,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1568867822}
+  m_Mesh: {fileID: 4300000, guid: 6b5e6e548868bd543b6af6c14932ad48, type: 2}
+--- !u!64 &1568867826
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1568867822}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 6b5e6e548868bd543b6af6c14932ad48, type: 2}
 --- !u!1 &1569219453
 GameObject:
@@ -145992,6 +147040,7 @@ GameObject:
   - component: {fileID: 1602498805}
   - component: {fileID: 1602498807}
   - component: {fileID: 1602498806}
+  - component: {fileID: 1602498808}
   m_Layer: 0
   m_Name: Student skin
   m_TagString: Untagged
@@ -146070,6 +147119,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1602498804}
+  m_Mesh: {fileID: 4300000, guid: 6c8c2e13d9515ac4eabf223074e3e5c8, type: 2}
+--- !u!64 &1602498808
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602498804}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 6c8c2e13d9515ac4eabf223074e3e5c8, type: 2}
 --- !u!1 &1604556404
 GameObject:
@@ -152298,6 +153369,7 @@ GameObject:
   - component: {fileID: 1629841218}
   - component: {fileID: 1629841220}
   - component: {fileID: 1629841219}
+  - component: {fileID: 1629841221}
   m_Layer: 0
   m_Name: Festival LED
   m_TagString: Untagged
@@ -152376,6 +153448,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1629841217}
+  m_Mesh: {fileID: 4300000, guid: a9c1183d2f656bf41a3b359b79edfe4e, type: 2}
+--- !u!64 &1629841221
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629841217}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: a9c1183d2f656bf41a3b359b79edfe4e, type: 2}
 --- !u!1001 &1630309896
 PrefabInstance:
@@ -156720,6 +157814,7 @@ GameObject:
   - component: {fileID: 1702829495}
   - component: {fileID: 1702829497}
   - component: {fileID: 1702829496}
+  - component: {fileID: 1702829498}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -156798,6 +157893,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1702829494}
+  m_Mesh: {fileID: 4300000, guid: 5d69b838f02431644940af8bba6884af, type: 2}
+--- !u!64 &1702829498
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702829494}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 5d69b838f02431644940af8bba6884af, type: 2}
 --- !u!1 &1702994583
 GameObject:
@@ -163954,6 +165071,7 @@ GameObject:
   - component: {fileID: 1743271820}
   - component: {fileID: 1743271822}
   - component: {fileID: 1743271821}
+  - component: {fileID: 1743271823}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -164032,6 +165150,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1743271819}
+  m_Mesh: {fileID: 4300000, guid: d38a08a5e02a2c7439f82175d095cab0, type: 2}
+--- !u!64 &1743271823
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1743271819}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: d38a08a5e02a2c7439f82175d095cab0, type: 2}
 --- !u!1 &1745341388
 GameObject:
@@ -170072,6 +171212,7 @@ GameObject:
   - component: {fileID: 1761353267}
   - component: {fileID: 1761353269}
   - component: {fileID: 1761353268}
+  - component: {fileID: 1761353270}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -170150,6 +171291,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1761353266}
+  m_Mesh: {fileID: 4300000, guid: e3af15db8081f20439c58b556477f50f, type: 2}
+--- !u!64 &1761353270
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761353266}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: e3af15db8081f20439c58b556477f50f, type: 2}
 --- !u!1001 &1765053706
 PrefabInstance:
@@ -171783,6 +172946,7 @@ GameObject:
   - component: {fileID: 1801063515}
   - component: {fileID: 1801063517}
   - component: {fileID: 1801063516}
+  - component: {fileID: 1801063518}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -171861,6 +173025,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1801063514}
+  m_Mesh: {fileID: 4300000, guid: 47b8fb8851f40ad4b9149cd387eccdc6, type: 2}
+--- !u!64 &1801063518
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1801063514}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 47b8fb8851f40ad4b9149cd387eccdc6, type: 2}
 --- !u!1 &1802650851
 GameObject:
@@ -175809,6 +176995,7 @@ GameObject:
   - component: {fileID: 1874767470}
   - component: {fileID: 1874767472}
   - component: {fileID: 1874767471}
+  - component: {fileID: 1874767473}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -175887,6 +177074,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1874767469}
+  m_Mesh: {fileID: 4300000, guid: 7680468bcbd679e468e75e568d7db364, type: 2}
+--- !u!64 &1874767473
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874767469}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 7680468bcbd679e468e75e568d7db364, type: 2}
 --- !u!1 &1874934310
 GameObject:
@@ -176079,6 +177288,7 @@ GameObject:
   - component: {fileID: 1878449798}
   - component: {fileID: 1878449800}
   - component: {fileID: 1878449799}
+  - component: {fileID: 1878449801}
   m_Layer: 0
   m_Name: Blue green glazing
   m_TagString: Untagged
@@ -176157,6 +177367,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1878449797}
+  m_Mesh: {fileID: 4300000, guid: bc9f5f7037fbd0c4394c7bb8eb85c87a, type: 2}
+--- !u!64 &1878449801
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1878449797}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: bc9f5f7037fbd0c4394c7bb8eb85c87a, type: 2}
 --- !u!1 &1879652030
 GameObject:
@@ -176718,6 +177950,7 @@ GameObject:
   - component: {fileID: 1893703499}
   - component: {fileID: 1893703501}
   - component: {fileID: 1893703500}
+  - component: {fileID: 1893703502}
   m_Layer: 0
   m_Name: Limestone facade
   m_TagString: Untagged
@@ -176796,6 +178029,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1893703498}
+  m_Mesh: {fileID: 4300000, guid: e5f637b5f9fcc504e80e5ec6a64e7b66, type: 2}
+--- !u!64 &1893703502
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893703498}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: e5f637b5f9fcc504e80e5ec6a64e7b66, type: 2}
 --- !u!1001 &1896788068
 PrefabInstance:
@@ -178494,6 +179749,7 @@ GameObject:
   - component: {fileID: 1946772757}
   - component: {fileID: 1946772759}
   - component: {fileID: 1946772758}
+  - component: {fileID: 1946772760}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -178572,6 +179828,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1946772756}
+  m_Mesh: {fileID: 4300000, guid: f3f1f751e990d7f449ff94ad36f7699e, type: 2}
+--- !u!64 &1946772760
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946772756}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: f3f1f751e990d7f449ff94ad36f7699e, type: 2}
 --- !u!1 &1946994350
 GameObject:
@@ -178975,6 +180253,7 @@ GameObject:
   - component: {fileID: 1959883113}
   - component: {fileID: 1959883115}
   - component: {fileID: 1959883114}
+  - component: {fileID: 1959883116}
   m_Layer: 0
   m_Name: IUH blue
   m_TagString: Untagged
@@ -179053,6 +180332,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1959883112}
+  m_Mesh: {fileID: 4300000, guid: 68615a8c18e724c4aabb170147c5896d, type: 2}
+--- !u!64 &1959883116
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959883112}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 68615a8c18e724c4aabb170147c5896d, type: 2}
 --- !u!1 &1964438759
 GameObject:
@@ -180744,6 +182045,7 @@ GameObject:
   - component: {fileID: 2002966790}
   - component: {fileID: 2002966792}
   - component: {fileID: 2002966791}
+  - component: {fileID: 2002966793}
   m_Layer: 0
   m_Name: Ivory sculpture
   m_TagString: Untagged
@@ -180822,6 +182124,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2002966789}
+  m_Mesh: {fileID: 4300000, guid: 4a5fdf114b6637c4698d4566b0572c24, type: 2}
+--- !u!64 &2002966793
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002966789}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 4a5fdf114b6637c4698d4566b0572c24, type: 2}
 --- !u!1001 &2004375464
 PrefabInstance:
@@ -183338,6 +184662,7 @@ GameObject:
   - component: {fileID: 2051631660}
   - component: {fileID: 2051631662}
   - component: {fileID: 2051631661}
+  - component: {fileID: 2051631663}
   m_Layer: 0
   m_Name: Ivory sculpture
   m_TagString: Untagged
@@ -183416,6 +184741,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2051631659}
+  m_Mesh: {fileID: 4300000, guid: d5bc13b34429c794f97e570cf3a5b9cb, type: 2}
+--- !u!64 &2051631663
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051631659}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: d5bc13b34429c794f97e570cf3a5b9cb, type: 2}
 --- !u!4 &2052580877 stripped
 Transform:
@@ -184074,6 +185421,7 @@ GameObject:
   - component: {fileID: 2065013271}
   - component: {fileID: 2065013273}
   - component: {fileID: 2065013272}
+  - component: {fileID: 2065013274}
   m_Layer: 0
   m_Name: Warm granite
   m_TagString: Untagged
@@ -184152,6 +185500,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2065013270}
+  m_Mesh: {fileID: 4300000, guid: 57c3f83201d7acb4d8127054a2b60b6a, type: 2}
+--- !u!64 &2065013274
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065013270}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 57c3f83201d7acb4d8127054a2b60b6a, type: 2}
 --- !u!1 &2068695996
 GameObject:
@@ -184256,6 +185626,7 @@ GameObject:
   - component: {fileID: 2070033349}
   - component: {fileID: 2070033351}
   - component: {fileID: 2070033350}
+  - component: {fileID: 2070033352}
   m_Layer: 0
   m_Name: Dark bronze
   m_TagString: Untagged
@@ -184334,6 +185705,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2070033348}
+  m_Mesh: {fileID: 4300000, guid: 67b3d7942a389d14da366696678aef00, type: 2}
+--- !u!64 &2070033352
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070033348}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 67b3d7942a389d14da366696678aef00, type: 2}
 --- !u!1 &2070369833
 GameObject:
@@ -188730,6 +190123,7 @@ GameObject:
   - component: {fileID: 2128619362}
   - component: {fileID: 2128619364}
   - component: {fileID: 2128619363}
+  - component: {fileID: 2128619365}
   m_Layer: 0
   m_Name: IUH blue
   m_TagString: Untagged
@@ -188808,6 +190202,28 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2128619361}
+  m_Mesh: {fileID: 4300000, guid: db20707aa075fe549a44f2784c498907, type: 2}
+--- !u!64 &2128619365
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2128619361}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: db20707aa075fe549a44f2784c498907, type: 2}
 --- !u!1001 &2128643979
 PrefabInstance:

@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Playtest 30/11: the player walked through the canteen, the library and other campus props.
+// Each building only had one "Building shell" box, smaller than the visible mesh (columns, steps,
+// terrace tables and railings stuck out with no collision at all).
+public sealed class CampusCollisionSceneTests
+{
+    const string ScenePath = "Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity";
+    const float MinHeight = 0.35f;   // lower than this the player steps over it anyway
+    const float MaxBottom = 2.5f;    // higher than this it is above the player's head
+
+    static void WithScene(Action<Scene> body)
+    {
+        var scene = SceneManager.GetSceneByPath(ScenePath);
+        bool opened = !scene.isLoaded;
+        if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+        try { body(scene); }
+        finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+    }
+
+    static GameObject Root(Scene scene, string name) => scene.GetRootGameObjects().First(g => g.name == name);
+
+    static bool IsWalkThrough(Transform t)
+    {
+        // Leaves, grass and window reflection quads are meant to be passed through.
+        for (var p = t; p != null; p = p.parent)
+        {
+            string n = p.name.ToLowerInvariant();
+            if (n.Contains("hedge") || n.Contains("lawn") || n.Contains("reflection") || n.Contains("planting")) return true;
+        }
+        return false;
+    }
+
+    static bool HasSolidCollider(Transform t)
+    {
+        for (var p = t; p != null; p = p.parent)
+            if (p.GetComponents<Collider>().Any(c => c.enabled && !c.isTrigger)) return true;
+        return false;
+    }
+
+    [Test] public void CampusBuildingsAndProps_AtWalkingHeight_HaveColliders()
+    {
+        WithScene(scene =>
+        {
+            var missing = new List<string>();
+            foreach (var r in Root(scene, "CAMPUS_ADVENTURE_SHARED_WORLD").GetComponentsInChildren<MeshRenderer>())
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null || IsWalkThrough(r.transform)) continue;
+                var b = r.bounds;
+                if (b.size.y < MinHeight || b.min.y > MaxBottom) continue;
+                if (!HasSolidCollider(r.transform)) missing.Add(r.transform.parent.name + "/" + r.name);
+            }
+            CollectionAssert.IsEmpty(missing, "walk-through meshes:\n" + string.Join("\n", missing));
+        });
+    }
+
+    [Test] public void CanteenAndLibrary_Edges_AreSolid()
+    {
+        WithScene(scene =>
+        {
+            foreach (var building in new[] { "Canteen_8", "Library west wing_2" })
+            {
+                var t = Root(scene, "CAMPUS_ADVENTURE_SHARED_WORLD").transform.Find(building);
+                var visible = t.GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds)
+                    .Aggregate((a, b) => { a.Encapsulate(b); return a; });
+                var solid = t.GetComponentsInChildren<Collider>().Where(c => !c.isTrigger).Select(c => c.bounds)
+                    .Aggregate((a, b) => { a.Encapsulate(b); return a; });
+                Assert.Less(Mathf.Abs(visible.size.x - solid.size.x), 0.3f, building + " width");
+                Assert.Less(Mathf.Abs(visible.size.z - solid.size.z), 0.3f, building + " depth");
+            }
+        });
+    }
+
+    [Test] public void FlowerPots_AreSolid()
+    {
+        WithScene(scene =>
+        {
+            var pots = Root(scene, "NATURE_POT_FLOWERS").transform.Cast<Transform>().ToList();
+            Assert.That(pots.Count, Is.GreaterThan(0));
+            var bare = pots.Where(p => !p.GetComponentsInChildren<Collider>().Any(c => !c.isTrigger)).Select(p => p.name).ToList();
+            CollectionAssert.IsEmpty(bare, "pots without collision");
+        });
+    }
+}
