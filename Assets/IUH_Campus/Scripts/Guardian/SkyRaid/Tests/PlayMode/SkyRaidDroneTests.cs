@@ -143,4 +143,31 @@ public sealed class SkyRaidDroneTests
         public Counter(Action onHit) { this.onHit = onHit; }
         public void Hit<T>(T _) => onHit();
     }
+
+    // 29/11 deferred minor: while flying the drone (U), the left mouse button also fired the on-foot gun.
+    [Test] public void OnFootCombat_BlockedWhileFlyingTheDrone()
+    {
+        var combatType = Type.GetType("IUHCampus.Combat.IUHCampusCombatManager, Assembly-CSharp", true);
+        var controllerType = Type.GetType("IUHCampus.Guardian.IUHGuardianDroneController, Assembly-CSharp", true);
+        var combatGo = new GameObject("CombatTest"); combatGo.SetActive(false);
+        var droneGo = new GameObject("DroneTest"); droneGo.SetActive(false);
+        try
+        {
+            var combat = combatGo.AddComponent(combatType);
+            var drone = droneGo.AddComponent(controllerType);
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            combatType.GetField("m_DroneController", flags).SetValue(combat, drone);
+            var blocked = combatType.GetProperty("IsOnFootCombatBlocked");
+            Assert.IsNotNull(blocked, "IUHCampusCombatManager.IsOnFootCombatBlocked");
+            controllerType.GetField("m_IsControlled", flags).SetValue(drone, false);
+            Assert.IsFalse((bool)blocked.GetValue(combat), "on foot: gun works");
+            controllerType.GetField("m_IsControlled", flags).SetValue(drone, true);
+            Assert.IsTrue((bool)blocked.GetValue(combat), "flying the drone: on-foot gun is off");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(combatGo);
+            UnityEngine.Object.DestroyImmediate(droneGo);
+        }
+    }
 }

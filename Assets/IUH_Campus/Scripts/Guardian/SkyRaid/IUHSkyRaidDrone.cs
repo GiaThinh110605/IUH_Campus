@@ -197,7 +197,7 @@ namespace IUHCampus.Guardian.SkyRaid
             transform.position = Vector3.MoveTowards(transform.position, orbit, m_Speed * 1.5f * Time.deltaTime);
 
             bool boss = Role == SkyRaidDroneRole.Boss;
-            if (Time.time < m_NextShot) return;
+            if (IUHSkyRaidDirector.AnyPaused || Time.time < m_NextShot) return;
             m_NextShot = Time.time + (boss ? SkyRaidRules.BossShotInterval : SkyRaidRules.RaiderShotInterval);
             m_ShotCount++;
 
@@ -221,6 +221,7 @@ namespace IUHCampus.Guardian.SkyRaid
         {
             for (int i = 0; i < SkyRaidRules.BossVolley && !IsDead && Target != null; i++)
             {
+                if (IUHSkyRaidDirector.AnyPaused) yield break;
                 Fire(Target.Center + UnityEngine.Random.insideUnitSphere * 3f);
                 Target.Hit(SkyRaidRules.BossShotDamage);
                 yield return new WaitForSeconds(0.18f);
@@ -244,7 +245,7 @@ namespace IUHCampus.Guardian.SkyRaid
             }
             transform.position = Vector3.MoveTowards(transform.position, goal, m_Speed * Time.deltaTime);
 
-            if (enemy == null || Time.time < m_NextShot) return;
+            if (enemy == null || IUHSkyRaidDirector.AnyPaused || Time.time < m_NextShot) return;
             if (Vector3.Distance(transform.position, enemy.transform.position) > SkyRaidRules.AllyEngageRange) return;
             m_NextShot = Time.time + SkyRaidRules.AllyShotInterval;
             Fire(enemy.Hitbox != null ? enemy.Hitbox.transform.position : enemy.transform.position);

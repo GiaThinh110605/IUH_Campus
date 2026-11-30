@@ -130,9 +130,21 @@ namespace IUHCampus.Combat
             }
         }
 
+        /// <summary>No on-foot shooting during a match-3 fight or while the player flies the Guardian drone (it has its own blaster).</summary>
+        public bool IsOnFootCombatBlocked
+        {
+            get
+            {
+                var match3 = IUHCampus.Guardian.Match3.Match3CombatManager.Instance;
+                if (match3 != null && match3.IsCombatActive) return true;
+                var drone = m_DroneController != null ? m_DroneController : IUHGuardianDroneController.Instance;
+                return drone != null && drone.IsControlled;
+            }
+        }
+
         private void Update()
         {
-            if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive)
+            if (IsOnFootCombatBlocked)
             {
                 m_IsAiming = false;
                 UpdateAimCamera();
