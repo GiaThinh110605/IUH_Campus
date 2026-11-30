@@ -196,4 +196,26 @@ public sealed class SkyRaidDirectorTests
         var none = aimType.GetMethod("PickTarget").Invoke(null, new object[] { Vector3.zero, Vector3.back, 12f, 90f });
         Assert.IsNull(none);
     }
+
+    // Playtest 30/11: standing near a monster during a raid pulled the player into a match-3 fight.
+    [Test] public void Raid_MonsterDoesNotStartMatch3()
+    {
+        var encounterType = Type.GetType("IUHCampus.Guardian.IUHMonsterEncounter, Assembly-CSharp", true);
+        var anyRunning = directorType.GetProperty("AnyRunning", BindingFlags.Public | BindingFlags.Static);
+        var go = new GameObject("RaidEncounterTest");
+        go.SetActive(false);
+        try
+        {
+            var encounter = go.AddComponent(encounterType);
+            anyRunning.SetValue(null, true);
+            encounterType.GetMethod("TriggerCombat").Invoke(encounter, null);
+            var active = encounterType.GetField("m_IsEncounterActive", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsFalse((bool)active.GetValue(encounter), "no match-3 while drones are attacking");
+        }
+        finally
+        {
+            anyRunning.SetValue(null, false);
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+    }
 }
