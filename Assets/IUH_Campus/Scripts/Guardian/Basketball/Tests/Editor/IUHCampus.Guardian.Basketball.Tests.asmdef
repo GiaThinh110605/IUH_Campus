@@ -1,0 +1,12 @@
+{
+    "name": "IUHCampus.Guardian.Basketball.Tests",
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "references": [
+        "IUHCampus.Guardian.Basketball.Core"
+    ]
+}
