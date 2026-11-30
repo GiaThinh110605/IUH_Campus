@@ -1,0 +1,47 @@
+# Bằng chứng — Sửa 3 lỗi tồn đọng (30/11/2026)
+
+- **Nhánh:** `minhnhat/fix-billboard-raid-nginx` (tách từ `main` `51cf28d`)
+- **Môi trường:** Windows 11, Unity 6000.5.8f1 chạy batchmode (Unity Editor đóng), Docker Desktop, backend Docker Compose.
+
+## 1. Component dùng code Editor trong scene (Missing Script)
+- **Nguyên nhân:**
+  - Hai class `IUHCampusBillboard` (trong `Editor/IUHFlyingMonsterSetup.cs`) và `BillboardFaceCamera` (trong `Editor/IUHActivitiesSceneSetup.cs`) là MonoBehaviour nằm trong file Editor.
+  - Scene nhúng 3 MonoScript (`!u!115`) trỏ tới `Assembly-CSharp-Editor`. **12 component** dùng chúng:
+    - 6 thanh máu `Realtime_Hp_Bar` của `SKY_DRONE_PREDATOR_1/2/3`;
+    - 6 `Billboard_Prompt` của `IUH_MASCOT_ROBOT`, `IUH_MYSTERY_GIFT`, `MASCOT_QUEST_ITEM_1/2/3`, `IUH_LUCKY_STAR`.
+  - Trong Editor thấy 4 component "Missing". Trong bản build thì cả 12 không chạy: các bảng gợi ý không xoay về phía người chơi.
+- **Cách sửa:**
+  - Thêm `Scripts/Combat/IUHCampusBillboard.cs` (chạy được trong game) và bỏ 2 class trong file Editor. Hai builder Editor giờ gắn class mới.
+  - Trong file scene: 12 component trỏ sang GUID script mới, xóa 3 MonoScript nhúng. Diff: +24/−69 dòng, không đổi gì khác.
+  - `scene_refcheck.py`: 0 fileID trùng, 0 tham chiếu treo.
+- **Test mới** (EditMode, trong `SkyRaidSceneTests`), đã thấy RED trước khi sửa:
+  - `Scene_HasNoMissingScripts`: trước khi sửa phát hiện 4 thanh máu bị lỗi;
+  - `Scene_HasNoEditorOnlyComponents`.
+
+## 2. Tập kích bầu trời — 3 lỗi nhỏ
+| Lỗi | Sửa | Test (RED → GREEN) |
+|---|---|---|
+| Đang tập kích mà vào trận match-3 thì địa điểm vẫn mất máu | `IUHSkyRaidDirector.AnyPaused`: khi match-3 đang chặn điều khiển, drone ngừng bắn (lính, loạt đạn trùm, drone bảo vệ). Thoát trận thì bắn lại | `Raid_PausesWhileMatch3Blocks` |
+| Lái drone (U) thì chuột trái kích hoạt cả súng đi bộ | `IUHCampusCombatManager.IsOnFootCombatBlocked`: tắt súng đi bộ (và tên lửa, kỹ năng) khi đang trong match-3 **hoặc đang lái drone** | `OnFootCombat_BlockedWhileFlyingTheDrone` |
+| Hủy tập kích giữa chừng thì lịch không chạy lại | `AbortRaid()` gọi `m_Schedule.Complete()` | `Abort_LetsTheScheduleRunAgain` |
+
+## 3. nginx 502 sau khi build lại `api`
+- **Nguyên nhân:** `upstream guardian { server iuh-guardian-api:5001; }` chỉ phân giải tên lúc nginx khởi động, nên giữ mãi IP cũ của container.
+- **Sửa:** `resolver 127.0.0.11 valid=10s` (DNS của Docker) và `proxy_pass` qua biến `$guardian_api`. nginx tra lại tên tối đa 10 s một lần.
+- **Test:** `test_nginx_re_resolves_api_after_rebuild` (RED → GREEN). `pytest Server/tests`: **140/140**.
+- **Chạy thật:**
+  1. Tạo lại nginx với cấu hình mới.
+  2. Dùng một container tạm giữ IP cũ, rồi tạo lại `api`: IP đổi `172.21.0.6` → `172.21.0.7`.
+  3. `/health` qua nginx vẫn trả **200**, nginx không khởi động lại.
+  4. Xóa container tạm.
+
+## Kiểm thử Unity (batchmode)
+- **EditMode:** 207/207.
+- **PlayMode:** 106/107. Test fail còn lại là `ActualPlayerStableGroundingPlayModeTests`, lỗi đã biết `WaitForEndOfFrame` chỉ xảy ra ở batchmode.
+- `CameraGroundGuardTests.LookingUp_UnderLowAwning_UsesFloorNotAwning` (test của PR #59) fail ở batchmode, pass trong Editor.
+  - Nguyên nhân: batchmode chạy khung hình nhanh hơn bước vật lý, nên collider vừa tạo chưa được đồng bộ.
+  - Đã thêm `Physics.SyncTransforms()` trong phần dựng cảnh của test. Chạy riêng: 4/4.
+
+## Chưa kiểm
+- Chưa chơi tay: vào trận match-3 trong lúc tập kích, lái drone và bắn.
+- Chưa build để xem các bảng gợi ý xoay theo camera trong bản build.

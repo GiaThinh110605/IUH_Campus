@@ -56,6 +56,8 @@ namespace IUHCampus.Core.Tests
             vcam.Follow = pivot;
             if (guarded)
                 go.AddComponent(Type.GetType("IUHCampus.Core.IUHCameraGroundGuard, Assembly-CSharp", true));
+            // Batchmode runs frames faster than the physics step: make the new colliders queryable now.
+            Physics.SyncTransforms();
             return vcam;
         }
 
