@@ -154,6 +154,35 @@ public sealed class SkyRaidDirectorTests
         Assert.IsFalse((bool)directorType.GetProperty("AnyRunning", BindingFlags.Static | BindingFlags.Public).GetValue(null));
     }
 
+    // 29/11 deferred minor: an aborted raid left the schedule "active", so no raid ever came again.
+    [UnityTest] public IEnumerator Abort_LetsTheScheduleRunAgain()
+    {
+        // Let the schedule fire the raid, the way it happens in the game.
+        var schedule = directorType.GetField("m_Schedule", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(director);
+        Assert.IsTrue((bool)schedule.GetType().GetMethod("Tick").Invoke(schedule, new object[] { 10000f, true }));
+        Assert.IsTrue(TryStart());
+        yield return Until(() => (bool)directorType.GetProperty("IsRunning").GetValue(director) && Session.Phase == SkyRaidPhase.Raiders);
+        directorType.GetMethod("AbortRaid").Invoke(director, null);
+        Assert.IsFalse((bool)schedule.GetType().GetProperty("IsActive").GetValue(schedule), "schedule must count down to the next raid");
+    }
+
+    // 29/11 deferred minor: during a match-3 fight the landmark kept losing health.
+    [UnityTest] public IEnumerator Raid_PausesWhileMatch3Blocks()
+    {
+        bool blocked = false;
+        directorType.GetField("PauseOverride").SetValue(director, new Func<bool>(() => blocked));
+        Assert.IsTrue(TryStart());
+        yield return Until(() => Session.Phase == SkyRaidPhase.Raiders && Drones("Raider").Count == SkyRaidRules.RaiderCount);
+        blocked = true;
+        yield return null;
+        int hp = Session.TargetHp;
+        yield return new WaitForSeconds(4f);
+        Assert.AreEqual(hp, Session.TargetHp, "no damage while the player is in a match-3 fight");
+        Assert.AreEqual(SkyRaidRules.RaiderCount, Drones("Raider").Count);
+        blocked = false;
+        yield return Until(() => Session.TargetHp < hp, 10f);
+    }
+
     [UnityTest] public IEnumerator Aim_PicksTargetNearCrosshairWithinRange()
     {
         var realtimeType = Type.GetType("IUHCampus.Combat.IUHRealtimeMonsterTarget, Assembly-CSharp", true);
@@ -166,5 +195,27 @@ public sealed class SkyRaidDirectorTests
         Assert.AreEqual(a, pick);
         var none = aimType.GetMethod("PickTarget").Invoke(null, new object[] { Vector3.zero, Vector3.back, 12f, 90f });
         Assert.IsNull(none);
+    }
+
+    // Playtest 30/11: standing near a monster during a raid pulled the player into a match-3 fight.
+    [Test] public void Raid_MonsterDoesNotStartMatch3()
+    {
+        var encounterType = Type.GetType("IUHCampus.Guardian.IUHMonsterEncounter, Assembly-CSharp", true);
+        var anyRunning = directorType.GetProperty("AnyRunning", BindingFlags.Public | BindingFlags.Static);
+        var go = new GameObject("RaidEncounterTest");
+        go.SetActive(false);
+        try
+        {
+            var encounter = go.AddComponent(encounterType);
+            anyRunning.SetValue(null, true);
+            encounterType.GetMethod("TriggerCombat").Invoke(encounter, null);
+            var active = encounterType.GetField("m_IsEncounterActive", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsFalse((bool)active.GetValue(encounter), "no match-3 while drones are attacking");
+        }
+        finally
+        {
+            anyRunning.SetValue(null, false);
+            UnityEngine.Object.DestroyImmediate(go);
+        }
     }
 }

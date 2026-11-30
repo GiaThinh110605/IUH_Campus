@@ -278,14 +278,17 @@ namespace StarterAssets
             // Cơ chế Hysteresis chống giật/rung (Grounded flicker):
             // Giữ Grounded khi nhân vật bước qua gờ nhỏ, cầu thang, dốc nhẹ
             // Chỉ mất Grounded khi nhân vật thực sự rời đất liên tục > 0.25s HOẶC đang chủ động nhảy vút lên cao (_verticalVelocity > 0.5f)
-            if (physicallyOnGround)
+            // IUH 30/11: khi đang bay lên (nhảy) thì không tính chạm đất. Trước đây nhân vật bay 0.45 m đầu không có trọng lực
+            // và treo ~0.25 s ở đỉnh (vận tốc < 0.5 kích hoạt hysteresis giữa không trung), nên cú nhảy lơ lửng quá lâu.
+            if (physicallyOnGround && _verticalVelocity <= 0.5f)
             {
                 _ungroundedTimer = 0f;
                 Grounded = true;
             }
-            else if (_verticalVelocity > 0.5f) // Đang chủ động nhảy
+            else if (_verticalVelocity > 0f) // Đang chủ động nhảy
             {
                 Grounded = false;
+                _ungroundedTimer = float.PositiveInfinity; // đã nhảy lên: không giữ Grounded ở đỉnh
             }
             else
             {

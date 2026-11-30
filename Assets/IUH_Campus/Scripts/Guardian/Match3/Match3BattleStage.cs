@@ -27,15 +27,15 @@ namespace IUHCampus.Guardian.Match3
         [Tooltip("Horizontal screen position (0-1) of the student. The monster mirrors it on the right.")]
         [SerializeField, Range(0.05f, 0.4f)] private float m_FighterScreenX = 0.17f;
         [Tooltip("Screen height (0-1 from the bottom) where the fighters' feet sit.")]
-        [SerializeField, Range(0f, 0.5f)] private float m_GroundScreenY = 0.1f;
+        [SerializeField, Range(0f, 0.5f)] private float m_GroundScreenY = 0.04f;
         [Tooltip("Share of the screen height the taller fighter should fill.")]
-        [SerializeField, Range(0.2f, 0.8f)] private float m_FighterScreenHeight = 0.6f;
+        [SerializeField, Range(0.2f, 0.8f)] private float m_FighterScreenHeight = 0.78f;
         [Tooltip("0 = fighters face each other in profile, 1 = they face the camera.")]
         [SerializeField, Range(0f, 1f)] private float m_FaceCamera = 0.35f;
         [Tooltip("The student is scaled so their body is this tall, so every battle is framed the same way.")]
         [SerializeField, Min(0.5f)] private float m_FighterHeight = 1.8f;
         [Tooltip("Every monster is scaled to this body height: taller than the student, the camera pulls back to fit it.")]
-        [SerializeField, Min(0.5f)] private float m_MonsterHeight = 2.3f;
+        [SerializeField, Min(0.5f)] private float m_MonsterHeight = 3f;
 
         [Header("Music")]
         [SerializeField] private AudioClip m_CombatMusic;

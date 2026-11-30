@@ -27,6 +27,10 @@ namespace IUHCampus.Guardian.SkyRaid
         public float PhaseDelaySeconds = 2f;
         /// <summary>Replaces the story/combat checks (tests only).</summary>
         public Func<bool> CanStartOverride;
+        /// <summary>Tests only: replaces the "player is in a match-3 fight" check that pauses a running raid.</summary>
+        public Func<bool> PauseOverride;
+        /// <summary>True while a raid runs but the player is in a match-3 fight: drones hold fire.</summary>
+        public static bool AnyPaused { get; private set; }
 
         public static bool AnyRunning { get; private set; }
         public bool IsRunning { get; private set; }
@@ -48,6 +52,12 @@ namespace IUHCampus.Guardian.SkyRaid
                 SkyRaidRules.IntervalSeconds, SkyRaidRules.IntervalSeconds);
         }
 
+        private static bool Match3Blocks()
+        {
+            var combat = Match3CombatManager.Instance;
+            return combat != null && combat.BlocksExplorationInput;
+        }
+
         private bool CanStart()
         {
             if (m_Targets == null || m_Targets.Length < 2) return false;
@@ -60,6 +70,7 @@ namespace IUHCampus.Guardian.SkyRaid
 
         private void Update()
         {
+            if (IsRunning) AnyPaused = PauseOverride != null ? PauseOverride() : Match3Blocks();
             if (!IsRunning && m_Schedule.Tick(Time.deltaTime, CanStart()))
             {
                 if (!TryStartRaid()) m_Schedule.Complete();
@@ -274,7 +285,7 @@ namespace IUHCampus.Guardian.SkyRaid
             if (m_Beacon != null) Destroy(m_Beacon.gameObject);
             m_Hud = null;
             m_Beacon = null;
-            if (IsRunning) AnyRunning = false;
+            if (IsRunning) AnyRunning = AnyPaused = false;
             IsRunning = false;
         }
 
@@ -284,6 +295,7 @@ namespace IUHCampus.Guardian.SkyRaid
             if (!IsRunning) return;
             StopAllCoroutines();
             Cleanup();
+            m_Schedule?.Complete();
         }
 
         private void OnDisable() => AbortRaid();

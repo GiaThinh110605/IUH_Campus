@@ -119,8 +119,9 @@ public sealed class SkyRaidDroneTests
         var raider = Spawn(model, "Raider", Target(Vector3.zero), new Vector3(0, 20, 20));
         var boss = Spawn(model, "Boss", Target(new Vector3(50, 0, 0)), new Vector3(50, 22, 20));
         yield return null;
-        float raiderSize = raider.transform.Find("Model").GetComponentInChildren<Renderer>().bounds.size.magnitude;
-        float bossSize = boss.transform.Find("Model").GetComponentInChildren<Renderer>().bounds.size.magnitude;
+        // Compare scale, not world bounds: an axis-aligned box changes with the drone's heading (flaky).
+        float raiderSize = raider.transform.Find("Model").lossyScale.x;
+        float bossSize = boss.transform.Find("Model").lossyScale.x;
         Assert.AreEqual(SkyRaidRules.BossScale, bossSize / raiderSize, 0.05f);
     }
 
@@ -142,5 +143,32 @@ public sealed class SkyRaidDroneTests
         private readonly Action onHit;
         public Counter(Action onHit) { this.onHit = onHit; }
         public void Hit<T>(T _) => onHit();
+    }
+
+    // 29/11 deferred minor: while flying the drone (U), the left mouse button also fired the on-foot gun.
+    [Test] public void OnFootCombat_BlockedWhileFlyingTheDrone()
+    {
+        var combatType = Type.GetType("IUHCampus.Combat.IUHCampusCombatManager, Assembly-CSharp", true);
+        var controllerType = Type.GetType("IUHCampus.Guardian.IUHGuardianDroneController, Assembly-CSharp", true);
+        var combatGo = new GameObject("CombatTest"); combatGo.SetActive(false);
+        var droneGo = new GameObject("DroneTest"); droneGo.SetActive(false);
+        try
+        {
+            var combat = combatGo.AddComponent(combatType);
+            var drone = droneGo.AddComponent(controllerType);
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            combatType.GetField("m_DroneController", flags).SetValue(combat, drone);
+            var blocked = combatType.GetProperty("IsOnFootCombatBlocked");
+            Assert.IsNotNull(blocked, "IUHCampusCombatManager.IsOnFootCombatBlocked");
+            controllerType.GetField("m_IsControlled", flags).SetValue(drone, false);
+            Assert.IsFalse((bool)blocked.GetValue(combat), "on foot: gun works");
+            controllerType.GetField("m_IsControlled", flags).SetValue(drone, true);
+            Assert.IsTrue((bool)blocked.GetValue(combat), "flying the drone: on-foot gun is off");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(combatGo);
+            UnityEngine.Object.DestroyImmediate(droneGo);
+        }
     }
 }

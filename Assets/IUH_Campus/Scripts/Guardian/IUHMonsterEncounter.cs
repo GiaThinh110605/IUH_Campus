@@ -225,6 +225,13 @@ namespace IUHCampus.Guardian
                 m_ActionPromptObject.SetActive(inCombatRange);
             }
 
+            if (inCombatRange && IUHCampus.Guardian.SkyRaid.IUHSkyRaidDirector.AnyRunning)
+            {
+                m_ProximityTimer = 0f;
+                if (m_BossIntentText != null) m_BossIntentText.text = "Đang bị tập kích: hạ drone trước!";
+                return;
+            }
+
             if (inCombatRange)
             {
                 m_ProximityTimer += Time.deltaTime;
@@ -264,6 +271,8 @@ namespace IUHCampus.Guardian
         {
             if (m_IsDefeated || m_IsEncounterActive) return;
             if (Match3CombatManager.Instance != null && Match3CombatManager.Instance.BlocksExplorationInput) return;
+            // A sky raid is a separate fight: monsters wait until the drones are gone.
+            if (IUHCampus.Guardian.SkyRaid.IUHSkyRaidDirector.AnyRunning) return;
 
             m_IsEncounterActive = true;
             if (m_ActionPromptObject != null) m_ActionPromptObject.SetActive(false);
