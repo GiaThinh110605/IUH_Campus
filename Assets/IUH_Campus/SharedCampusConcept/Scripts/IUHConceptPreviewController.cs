@@ -156,6 +156,12 @@ namespace IUHCampus.World
 
             Apply();
         }
+        /// <summary>
+        /// True only when the root has really fallen through the y = 0 ground. The old test (y &lt; 0.05) also caught a
+        /// player standing on the plaza (root at about 0) and lifted it to 0.25 m, where it hung in the air (playtest 30/11).
+        /// </summary>
+        public static bool IsBelowWorld(float rootY) => rootY < -0.5f;
+
         public static bool IsAnyUIOpen()
         {
             if (IUHCampus.DailyActivities.IUHCampusActivitiesHUD.Instance != null)
@@ -193,8 +199,8 @@ namespace IUHCampus.World
                 Cursor.visible = true;
                 if (movement != null) movement.enabled = false;
             }
-            // Tự động giải cứu nếu nhân vật lọt xuống dưới mặt đất (Y < 0.05f)
-            if (transform.position.y < 0.05f)
+            // Tự động giải cứu nếu nhân vật lọt xuống dưới mặt đất
+            if (IsBelowWorld(transform.position.y))
             {
                 var cc = GetComponent<CharacterController>();
                 bool enabled = cc != null && cc.enabled;

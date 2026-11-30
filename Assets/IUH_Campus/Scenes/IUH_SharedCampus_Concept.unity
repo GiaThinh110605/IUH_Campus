@@ -202341,6 +202341,7 @@ GameObject:
   - component: {fileID: 6982812147826777235}
   - component: {fileID: 6982812147826777234}
   - component: {fileID: 6982812147826777236}
+  - component: {fileID: 6982812147826777237}
   m_Layer: 8
   m_Name: Campus Student
   m_TagString: Player
@@ -202379,8 +202380,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 274649b0e221539409070ebf6c18918b, type: 3}
   - {fileID: 8300000, guid: a3194b8bbc96ef84fab1f98f4b7dae3e, type: 3}
   FootstepAudioVolume: 0.3
-  JumpHeight: 1.4
-  Gravity: -15
+  JumpHeight: 1
+  Gravity: -22
   JumpTimeout: 0.3
   FallTimeout: 0.15
   Grounded: 0
@@ -206081,6 +206082,18 @@ MonoBehaviour:
   surface: {fileID: 11400000, guid: 8348f60e232dca646a02341ab24759ee, type: 2}
   maximumOffset: 2
   soleClearance: 0.002
+--- !u!114 &6982812147826777237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4416926083458456657}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 903b4bb17c45db84bbd079d9b20bb4ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Guardian.Visual.IUHPlayerGroundSnap
 --- !u!114 &6983160881029678927
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -96,3 +96,22 @@ Sửa: mốc hiệu chỉnh theo đế giày so với gốc (không phụ thuộ
 Đo trong game (Body mesh bake, đế giày − mặt sàn khi đứng yên): xuất hiện 0.032, sân khấu 0.032, canteen 0.032, quảng trường khi gốc lơ lửng 0.45 m: 0.032 (khe 0.03 = độ cao mặt lát nhìn thấy so với mặt va chạm). Ảnh `stage-feet-after.png`.
 
 Test: `ActualPlayerStableGroundingPlayModeTests.CalibratedWhileHovering_SoleStillMeetsFloorOnceRootLands` (RED −0.248 → RED +0.114 → GREEN). EditMode **213/213**, PlayMode **113/113**, Console 0 lỗi.
+
+## Playtest 30/11 (đợt 5): đi trên không, nhảy lơ lửng lâu
+
+Ghi vị trí gốc nhân vật từng frame trong play mode (đứng yên giữa quảng trường, sàn y = 0):
+
+1. **Đi trên không:** `IUHConceptPreviewController.Update` có đoạn "giải cứu lọt đất" chạy khi `y < 0.05`. Nhưng gốc nhân vật đứng đúng trên sàn y = 0 nằm ở khoảng −0.01 đến 0.03, nên mỗi lần chạm sàn lại bị dịch lên **0.250 m**. Controller vẫn tính là chạm đất (dải 0.45 m), nên nhân vật treo ở đó. Log: 0.027 → 0.250 → 0.229 … 0.020 → 0.250, lặp mãi. Sửa: chỉ giải cứu khi `y < −0.5` (`IsBelowWorld`).
+2. **Treo sau khi rơi:** trong dải 0.45 m, controller tắt trọng lực, và khi đứng yên vận tốc rơi = 0. Thêm `IUHPlayerGroundSnap`: chạy sau controller, kéo gốc xuống sàn khi cách 0.03–0.6 m và không đang đi lên, không chạy khi bay drone (`LockMovementAndGravity`).
+3. **Nhảy lâu:** đỉnh 1.76 m, bay **1.08 s**. Có hai nguyên nhân: đi lên qua 0.45 m đầu không có trọng lực, và ở đỉnh bộ đếm "giữ chạm đất 0.25 s" làm treo. Người dùng đồng ý sửa ngoại lệ trong `ThirdPersonController.GroundedCheck` (đoạn hysteresis do nhóm tự thêm): khi đang bay lên thì không tính là chạm đất, và sau khi đã nhảy thì không giữ chạm đất ở đỉnh. Scene: JumpHeight 1.4 → 1.0, Gravity −15 → −22.
+
+Đo trong game sau khi sửa:
+- Đứng nhảy 4 lần: đỉnh 1.02–1.03 m, bay **0.62–0.63 s**; vừa chạy vừa nhảy 0.60 s.
+- Gốc khi đứng: −0.01 trên sàn 0, 0.11 trên lát 0.12, 0.23 trên hiên canteen 0.24, 0.30–0.31 trên đá 0.32.
+- Đế giày − sàn: khi đứng yên −0.01–0.03 m, khi đi −0.03–0.11 m theo nhịp bước.
+
+Test:
+- `PlayerGroundSnapPlayModeTests`: 3 test (lơ lửng 0.3 m thì hạ xuống, đang nhảy lên thì không kéo xuống, cao 2 m thì để controller rơi), RED → GREEN.
+- `PlayerJumpSceneTests`: thời gian bay ≤ 0.7 s, cao ≥ 1 m, có snap; RED → GREEN.
+- `FallThroughRescueTests`: RED → GREEN.
+- EditMode **217/217**, PlayMode **116/116**, Console 0 lỗi.
