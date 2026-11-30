@@ -41,6 +41,12 @@ namespace IUHCampus.Guardian.Basketball
         Transform m_Player;
         ThirdPersonController m_Controller;
         bool m_ControllerWasEnabled;
+        Animator m_Animator;
+        Transform m_RightUpperArm, m_RightLowerArm, m_RightHand;
+        Transform m_LeftUpperArm, m_LeftLowerArm, m_LeftHand;
+        float m_BasePlayerY, m_PoseBlend, m_NetPulseT;
+        Texture2D m_BallTex;
+        Material m_RuntimeBallMat;
         IUHBasketballHUD m_HUD;
         readonly bool?[] m_Results = new bool?[BasketballRules.BallsPerRound];
         float m_PhaseStart, m_DirectionT, m_FlightT;
@@ -63,6 +69,8 @@ namespace IUHCampus.Guardian.Basketball
             if (IsActive) Exit();
             if (m_HUD != null) Destroy(m_HUD.gameObject);
             if (m_Ball != null) Destroy(m_Ball);
+            if (m_RuntimeBallMat != null) Destroy(m_RuntimeBallMat);
+            if (m_BallTex != null) Destroy(m_BallTex);
         }
 
         bool InSpot(Transform player)
@@ -96,6 +104,10 @@ namespace IUHCampus.Guardian.Basketball
                 m_Controller.ResetMotion();
                 m_Controller.enabled = false;
             }
+            m_BasePlayerY = player.position.y;
+            m_PoseBlend = 0f;
+            CacheHumanoidBones(player);
+
             Vector3 toRim = m_Rim.position - player.position;
             toRim.y = 0f;
             if (toRim.sqrMagnitude > .01f)
@@ -152,6 +164,8 @@ namespace IUHCampus.Guardian.Basketball
             s_LastExitFrame = Time.frameCount;
             m_ReapplyFrame = Time.frameCount + 1;
             CurrentPhase = Phase.Idle;
+            m_PoseBlend = 0f;
+            RestorePlayerHeight();
             if (m_Controller != null) m_Controller.enabled = m_ControllerWasEnabled;
             if (m_Ball != null) m_Ball.SetActive(false);
             m_HUD.ShowGame(false);
@@ -202,12 +216,129 @@ namespace IUHCampus.Guardian.Basketball
             m_HUD.SetPower(CurrentPhase == Phase.Power ? cursor : .5f, green, CurrentPhase == Phase.Power);
         }
 
+        // ---- Procedural throw animation (Humanoid VRoid-safe world-space arm aim) ----------------------------
+
+        void CacheHumanoidBones(Transform player)
+        {
+            m_Animator = player != null ? player.GetComponentInChildren<Animator>() : null;
+            if (m_Animator != null && m_Animator.isHuman)
+            {
+                m_RightUpperArm = m_Animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                m_RightLowerArm = m_Animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                m_RightHand     = m_Animator.GetBoneTransform(HumanBodyBones.RightHand);
+                m_LeftUpperArm  = m_Animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                m_LeftLowerArm  = m_Animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                m_LeftHand      = m_Animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            }
+            else
+            {
+                m_RightUpperArm = m_RightLowerArm = m_RightHand = null;
+                m_LeftUpperArm = m_LeftLowerArm = m_LeftHand = null;
+            }
+        }
+
+        void RestorePlayerHeight()
+        {
+            if (m_Player == null) return;
+            Vector3 p = m_Player.position;
+            p.y = m_BasePlayerY;
+            m_Player.position = p;
+        }
+
+        void LateUpdate()
+        {
+            // Subtle hoop net bounce when a shot scores
+            if (m_NetPulseT > 0f && m_Rim != null)
+            {
+                m_NetPulseT = Mathf.Max(0f, m_NetPulseT - Time.deltaTime * 2.5f);
+                Transform net = m_Rim.Find("Net");
+                if (net != null)
+                {
+                    float s = 1f + Mathf.Sin(m_NetPulseT * Mathf.PI * 3f) * .12f * m_NetPulseT;
+                    net.localScale = new Vector3(s, 1f / s, s);
+                }
+            }
+
+            if (!IsActive || m_Player == null) return;
+
+            // Smooth jump-shot vertical arc during the first 45% of ball flight
+            float jumpY = 0f;
+            if (CurrentPhase == Phase.Flight)
+            {
+                float jt = Mathf.Clamp01(m_FlightT / .45f);
+                jumpY = Mathf.Sin(jt * Mathf.PI) * .20f;
+            }
+            else
+            {
+                // Subtle breathing bob while aiming
+                jumpY = Mathf.Sin(Time.time * 2.8f) * .012f;
+            }
+            Vector3 pos = m_Player.position;
+            pos.y = m_BasePlayerY + jumpY;
+            m_Player.position = pos;
+
+            // Smooth blend in when entering the throw stance, ease out at end of follow-through
+            float targetBlend = (CurrentPhase == Phase.Flight && m_FlightT > .72f) ? 0f : 1f;
+            m_PoseBlend = Mathf.MoveTowards(m_PoseBlend, targetBlend, Time.deltaTime * 6.5f);
+
+            bool hasArms = m_RightUpperArm != null && m_RightLowerArm != null && m_RightHand != null
+                        && m_LeftUpperArm != null && m_LeftLowerArm != null && m_LeftHand != null;
+
+            if (hasArms && m_PoseBlend > .001f)
+            {
+                Vector3 fwd = m_Player.forward;
+                Vector3 right = m_Player.right;
+                Vector3 up = Vector3.up;
+
+                // Release progress: 0 = holding ball above forehead, 1 = full follow-through toward hoop
+                float release = CurrentPhase == Phase.Flight ? Smoothstep(0f, .24f, m_FlightT) : 0f;
+
+                Vector3 rUpperAim = (fwd * .70f + up * .64f + right * .16f).normalized;
+                Vector3 rLowerAim = (fwd * .32f + up * .90f - right * .28f).normalized;
+                Vector3 lUpperAim = (fwd * .70f + up * .64f - right * .16f).normalized;
+                Vector3 lLowerAim = (fwd * .32f + up * .90f + right * .28f).normalized;
+
+                Vector3 rUpperShoot = (fwd * .48f + up * .88f + right * .05f).normalized;
+                Vector3 rLowerShoot = (fwd * .62f + up * .78f).normalized;
+                Vector3 lUpperShoot = (fwd * .52f + up * .83f - right * .12f).normalized;
+                Vector3 lLowerShoot = (fwd * .46f + up * .87f + right * .08f).normalized;
+
+                AimBone(m_RightUpperArm, m_RightLowerArm, Vector3.Slerp(rUpperAim, rUpperShoot, release), m_PoseBlend);
+                AimBone(m_RightLowerArm, m_RightHand,     Vector3.Slerp(rLowerAim, rLowerShoot, release), m_PoseBlend);
+                AimBone(m_LeftUpperArm,  m_LeftLowerArm,  Vector3.Slerp(lUpperAim, lUpperShoot, release), m_PoseBlend);
+                AimBone(m_LeftLowerArm,  m_LeftHand,      Vector3.Slerp(lLowerAim, lLowerShoot, release), m_PoseBlend);
+            }
+
+            // Keep ball cradled between both hands while aiming
+            if (CurrentPhase != Phase.Flight && m_Ball != null && m_Ball.activeSelf)
+            {
+                m_Ball.transform.position = HandPosition();
+            }
+        }
+
+        static void AimBone(Transform bone, Transform child, Vector3 desiredWorldDir, float weight)
+        {
+            Vector3 currentDir = child.position - bone.position;
+            if (currentDir.sqrMagnitude < .00001f) return;
+            Quaternion delta = Quaternion.FromToRotation(currentDir.normalized, desiredWorldDir.normalized);
+            bone.rotation = Quaternion.Slerp(bone.rotation, delta * bone.rotation, weight);
+        }
+
+        static float Smoothstep(float a, float b, float x)
+        {
+            float t = Mathf.Clamp01((x - a) / Mathf.Max(.0001f, b - a));
+            return t * t * (3f - 2f * t);
+        }
+
         // ---- Ball flight -------------------------------------------------------------------------------------
 
         Vector3 HandPosition()
         {
+            if (m_RightHand != null && m_LeftHand != null && m_Player != null)
+                return (m_RightHand.position + m_LeftHand.position) * .5f + m_Player.forward * .09f + Vector3.up * .07f;
+
             Transform from = m_Player != null ? m_Player : m_ThrowSpot;
-            // Held over the head (set shot): the camera behind the player would not see it in front of the chest.
+            // Fallback when player has no Humanoid Animator (e.g., headless PlayMode tests).
             return from.position + Vector3.up * 2.05f + from.forward * .2f;
         }
 
@@ -218,9 +349,53 @@ namespace IUHCampus.Guardian.Basketball
             Destroy(ball.GetComponent<Collider>());
             ball.transform.localScale = Vector3.one * .24f;
             var r = ball.GetComponent<Renderer>();
-            if (m_BallMaterial != null) r.sharedMaterial = m_BallMaterial;
-            else r.material.color = new Color(.93f, .42f, .1f);
+            if (m_BallTex == null) m_BallTex = CreateBasketballTexture(256, 128);
+            if (m_RuntimeBallMat == null)
+            {
+                m_RuntimeBallMat = m_BallMaterial != null ? new Material(m_BallMaterial) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                m_RuntimeBallMat.SetColor("_BaseColor", Color.white);
+                m_RuntimeBallMat.SetTexture("_BaseMap", m_BallTex);
+                m_RuntimeBallMat.SetFloat("_Smoothness", .32f);
+            }
+            r.sharedMaterial = m_RuntimeBallMat;
             return ball;
+        }
+
+        static Texture2D CreateBasketballTexture(int w, int h)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            var pixels = new Color32[w * h];
+            Color leather = new Color(.92f, .40f, .10f, 1f);
+            Color leatherDark = new Color(.78f, .31f, .07f, 1f);
+            Color seamCol = new Color(.09f, .07f, .06f, 1f);
+
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + .5f) / h;           // 0..1 (south pole to north pole)
+                float lat = (v - .5f) * Mathf.PI;  // -pi/2..pi/2
+                float cy = Mathf.Sin(lat);
+                float cr = Mathf.Cos(lat);
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x + .5f) / w;
+                    float lon = u * Mathf.PI * 2f;
+                    float px = cr * Mathf.Cos(lon);
+                    float pz = cr * Mathf.Sin(lon);
+
+                    // Equator seam, meridian seam, and two curved side rib seams
+                    bool seam = Mathf.Abs(cy) < .042f
+                        || Mathf.Abs(px) < .042f
+                        || Mathf.Abs(Mathf.Abs(pz) - .55f * Mathf.Cos(lat * .85f)) < .036f;
+
+                    // Subtle pebble grain
+                    float grain = (((x * 37 + y * 91) & 15) / 15f) * .12f;
+                    Color c = seam ? seamCol : Color.Lerp(leatherDark, leather, .7f + grain);
+                    pixels[y * w + x] = c;
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(true, true);
+            return tex;
         }
 
         void BuildPath(ShotOutcome outcome)
@@ -284,6 +459,7 @@ namespace IUHCampus.Guardian.Basketball
             if (scored)
             {
                 Made++;
+                m_NetPulseT = 1f;
                 IUHCombatAudio.PlayCoin();
                 m_HUD.ShowResult("VÀO RỔ!", new Color(.4f, 1f, .45f), .9f);
             }

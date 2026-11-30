@@ -5,11 +5,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 30/11: a small one-hoop basketball court in the sports corner (minigame IUHBasketballCourt).
+// 30/11: a small one-hoop basketball court on the lawn in front of the stage (minigame IUHBasketballCourt).
 public sealed class BasketballCourtSceneTests
 {
     const string ScenePath = "Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity";
-    static readonly Vector3 Centre = new Vector3(34f, 0f, 26f);
+    static readonly Vector3 Centre = new Vector3(47f, 0f, -30f);
+    static readonly Vector3 Phantom = new Vector3(37f, 0f, -24f);   // MONSTER_03_PHANTOM starts match-3 within 5 m
 
     static void WithScene(Action<Scene> body)
     {
@@ -25,7 +26,7 @@ public sealed class BasketballCourtSceneTests
     static Transform Find(GameObject court, string name) =>
         court.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
 
-    [Test] public void Court_ExistsOnce_AtTheSportsCorner_WithThePlayableComponent()
+    [Test] public void Court_ExistsOnce_InFrontOfTheStage_WithThePlayableComponent()
     {
         WithScene(s =>
         {
@@ -50,6 +51,7 @@ public sealed class BasketballCourtSceneTests
             var spot = Find(court, "ThrowSpot").position;
             Assert.AreEqual(3.05f, rim.y, .02f);
             Assert.AreEqual(4.5f, Vector2.Distance(new Vector2(rim.x, rim.z), new Vector2(spot.x, spot.z)), .1f);
+            Assert.Greater(Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(Phantom.x, Phantom.z)), 8f, "walking to the throw circle must not start a monster fight");
         });
     }
 

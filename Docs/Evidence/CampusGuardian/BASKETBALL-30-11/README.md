@@ -38,3 +38,18 @@
   - 5 chấm bóng cỡ lớn: cam = vào, xám = trượt, trắng = quả đang ném, rỗng = chưa ném.
   - Hàng dưới: "Bóng 3/5 · Kỷ lục 4/5 · +5 Vàng/quả".
 - Ảnh `hud-direction.png` và `hud-power.png` đã được chụp lại. Test bóng rổ 17/17, Console 0 lỗi.
+
+## Dời sân ra trước sân khấu (30/11)
+- Người dùng chọn bãi cỏ phía trước sân khấu. Tâm sân mới là (47, 0, −30), rổ ở đầu gần sân khấu, nên lúc ném nhìn thấy sân khấu "CAMPUS FESTIVAL" phía sau.
+- Phần giữa bãi cỏ có quái PHANTOM ở (37, −24), cột đèn và cây, nên sân đặt ở nửa bên phải.
+- Vòng ném cách PHANTOM 12 m, xa hơn bán kính bắt đầu trận của quái (5 m). Test có kiểm tra khoảng cách này phải lớn hơn 8 m.
+- Bãi cỏ ở độ cao 0, nền sân giữ ở 0.07 m.
+- Commit này gồm cả phần làm đẹp do Antigravity làm song song (người dùng đồng ý commit chung):
+  - Đồng hồ HƯỚNG NÉM hình cung, có nhãn TRÁI/PHẢI.
+  - Bóng trong bảng điểm có hình quả bóng rổ; thanh LỰC có nhãn MẠNH/YẾU.
+  - Nhân vật có tư thế giơ bóng.
+  - Sân có vòng 3 điểm, vòng ném phạt, lưới rổ, đệm cột; thêm menu `IUH/Campus/Rebuild Basketball Court`.
+- Kiểm chứng với code đã gộp:
+  - Test bóng rổ PlayMode 7/7, EditMode (luật + sân + va chạm campus) 16/16, Console 0 lỗi.
+  - Chơi một lượt 5/5 ở vị trí mới: Vàng 7584 → 7619 (+35), kỷ lục 5; sau lượt nhân vật đi lại được, chuột khóa lại.
+- Ảnh: `court-overview.png`, `court-throw-view.png`, `hud-direction.png`.

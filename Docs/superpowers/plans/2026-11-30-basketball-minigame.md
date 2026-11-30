@@ -14,7 +14,7 @@
 - Chữ HUD tiếng Việt: "Bóng {n}/5 · Kỷ lục {b}/5", "HƯỚNG", "LỰC", "[Space / Click] Chốt", "[Esc] Thoát", gợi ý "[E] Ném bóng rổ".
 - Thưởng: +5 Vàng mỗi quả vào; 5/5 thêm +10 Vàng; qua `IUHGuardianInventory.Instance.AddGold(int)`.
 - Kỷ lục: PlayerPrefs key `IUH_BASKETBALL_BEST`.
-- Thông số: xanh 0.20, −0.025 mỗi quả vào, tối thiểu 0.08; mỗi vùng cam 0.15; con trỏ 0.9 vòng/s, +0.15 mỗi quả vào; rổ 3.05 m; vạch ném cách rổ 4.5 m; sân tâm (34, 0, 26).
+- Thông số: xanh 0.20, −0.025 mỗi quả vào, tối thiểu 0.08; mỗi vùng cam 0.15; con trỏ 0.9 vòng/s, +0.15 mỗi quả vào; rổ 3.05 m; vạch ném cách rổ 4.5 m; sân tâm (47, 0, −30) (dời từ (34, 0, 26) theo yêu cầu 30/11).
 - Không asset tải ngoài, không sửa Starter Assets, không bóng Rigidbody. Stage chọn lọc; không commit csproj/slnx/.mat tự ghi.
 
 ## Review Focus
@@ -82,7 +82,7 @@
 - Modify: scene `IUH_SharedCampus_Concept.unity`
 - Test: `Assets/IUH_Campus/Editor/Player/Tests/BasketballCourtSceneTests.cs`
 
-**Sân (root `BASKETBALL_COURT`, tâm (34, 0, 26)):** nền xanh 8×10 m dày 0.02 (mặt 0.02, collider để đi được), vùng cấm cam 3.6×4.8, vạch trắng (biên, vạch ném, vòng cung) bằng hộp mỏng 0.06; rổ ở đầu +z: cột (collider), bảng 1.8×1.05 (đáy 2.9), vành = 16 hộp nhỏ bán kính 0.23 tâm cao 3.05 cách bảng 0.38, `Rim` transform tại tâm vành; `ThrowSpot` cách tâm vành 4.5 m theo −z, vòng sáng cyan (không collider). Gắn `IUHBasketballCourt` vào root, nối `m_ThrowSpot`, `m_Rim`.
+**Sân (root `BASKETBALL_COURT`, tâm (47, 0, −30)):** nền xanh 8×10 m dày 0.02 (mặt 0.02, collider để đi được), vùng cấm cam 3.6×4.8, vạch trắng (biên, vạch ném, vòng cung) bằng hộp mỏng 0.06; rổ ở đầu +z: cột (collider), bảng 1.8×1.05 (đáy 2.9), vành = 16 hộp nhỏ bán kính 0.23 tâm cao 3.05 cách bảng 0.38, `Rim` transform tại tâm vành; `ThrowSpot` cách tâm vành 4.5 m theo −z, vòng sáng cyan (không collider). Gắn `IUHBasketballCourt` vào root, nối `m_ThrowSpot`, `m_Rim`.
 
 - [ ] Step 1: tests — `Court_ExistsOnce_AtSportsCorner` (đúng 1 root, |tâm−(34,0,26)|<1); `Rim_IsRegulationHeight` (3.05±0.02); `ThrowSpot_IsFourAndAHalfMetresFromRim` (khoảng cách ngang 4.5±0.1); `Court_DoesNotOverlapOtherSolids` (OverlapBox vùng sân, bỏ con của court và mặt đất `Campus ground`); `Apply_IsIdempotent` (Apply lần 2 trả về root cũ, vẫn 1 root); `Court_HasPlayableComponent`.
 - [ ] Step 2: chạy → FAIL.

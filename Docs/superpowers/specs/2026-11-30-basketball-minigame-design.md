@@ -4,7 +4,7 @@
 Thịnh thấy game còn đơn điệu. Thêm một trò ngắn, dễ hiểu, chơi lại được, khác hẳn match-3 và bắn drone. Bản PC (Minh Nhật). Demo ý tưởng: `basketball_minigame_demo.md` (Antigravity) — đã duyệt.
 
 ## Cách chơi (người dùng quyết định)
-- Sân nhỏ, **1 rổ**, ở góc đông bắc campus gần khu thể thao, tâm khoảng (34, 0, 26), sân ~8 × 10 m.
+- Sân nhỏ, **1 rổ**, trên bãi cỏ phía trước bên phải sân khấu (người dùng chọn 30/11), tâm (47, 0, −30), sân ~8 × 10 m, rổ ở đầu gần sân khấu.
 - Đứng vào vòng sáng ở vạch ném → `[E] Ném bóng rổ`. Nhân vật đứng yên, camera sau vai nhìn về rổ. `[Esc] Thoát` bất cứ lúc nào.
 - Mỗi lượt 5 quả. Mỗi quả 2 bước:
   1. **HƯỚNG** — thanh ngang dưới giữa màn hình, 5 vùng `đỏ | cam | XANH | cam | đỏ`, con trỏ chạy qua lại, Space/click để chốt.
