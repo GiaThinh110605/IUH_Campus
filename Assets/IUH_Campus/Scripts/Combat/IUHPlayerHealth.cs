@@ -63,6 +63,24 @@ namespace IUHCampus.Combat
             m_CurrentShield = m_MaxShield;
             m_IsDead = false;
 
+            if (m_ThirdPersonController != null && m_ThirdPersonController.JumpHeight < 3.2f)
+            {
+                m_ThirdPersonController.JumpHeight = 3.2f;
+            }
+
+            // Tắt tường vô hình quanh bãi cỏ/vườn hoa để người chơi nhảy qua được và quái không bị kẹt
+            foreach (var col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                string n = col.gameObject.name;
+                if (n.IndexOf("BedWall", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (n.IndexOf("Flowerbed", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                     (n.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                      n.IndexOf("Boundary", StringComparison.OrdinalIgnoreCase) >= 0)))
+                {
+                    col.enabled = false;
+                }
+            }
+
             if (m_DeathScreenRoot != null) m_DeathScreenRoot.SetActive(false);
             if (m_DamageFlashOverlay != null)
             {

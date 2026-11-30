@@ -60,6 +60,7 @@ namespace IUHCampus.Guardian.Story
             }
             else
             {
+                world.ReleaseCombatAmbush();
                 StartCoroutine(Run());
             }
         }

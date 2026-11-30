@@ -171,11 +171,19 @@ namespace IUHCampus.Combat
             bool interactPressed = Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.E) || IUHCampus.Core.IUHInputHelper.VirtualInteractPressed || IUHCampus.Core.IUHInputHelper.VirtualVehiclePressed;
             bool jumpPressed = Input.GetKeyDown(KeyCode.Space) || IUHCampus.Core.IUHInputHelper.VirtualJumpPressed;
 
-            if (interactPressed)
+            if (interactPressed || (m_State == BalloonFlightState.Grounded && (jumpPressed || IsBalloonTapped())))
             {
                 IUHCampus.Core.IUHInputHelper.VirtualInteractPressed = false;
                 IUHCampus.Core.IUHInputHelper.VirtualVehiclePressed = false;
-                ToggleBoardOrLaunch();
+                IUHCampus.Core.IUHInputHelper.VirtualJumpPressed = false;
+                if (m_State == BalloonFlightState.Grounded)
+                {
+                    BoardAndLaunch();
+                }
+                else
+                {
+                    ToggleBoardOrLaunch();
+                }
             }
             else if (m_IsPlayerOnBoard && jumpPressed)
             {
@@ -184,11 +192,48 @@ namespace IUHCampus.Combat
             }
         }
 
+        private void BoardAndLaunch()
+        {
+            if (m_PlayerTransform != null && m_BasketTransform != null)
+            {
+                if (m_PlayerCC != null) m_PlayerCC.enabled = false;
+                m_PlayerTransform.position = m_BasketTransform.position + Vector3.up * (m_FloorLocalY + 0.15f);
+                if (m_PlayerCC != null) m_PlayerCC.enabled = true;
+                m_IsPlayerOnBoard = true;
+            }
+            LaunchBalloon();
+        }
+
+        private bool IsBalloonTapped()
+        {
+            Vector2 tapPos = Vector2.zero;
+            bool tapped = false;
+            if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+            {
+                tapPos = Input.GetTouch(0).position;
+                tapped = true;
+            }
+            else if (Input.GetMouseButtonDown(0))
+            {
+                tapPos = Input.mousePosition;
+                tapped = true;
+            }
+            if (!tapped || Camera.main == null) return false;
+
+            RaycastHit[] hits = Physics.SphereCastAll(Camera.main.ScreenPointToRay(tapPos), 0.7f, 25f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].transform == transform || hits[i].transform.IsChildOf(transform))
+                    return true;
+            }
+            return false;
+        }
+
         public void ToggleBoardOrLaunch()
         {
             if (m_State == BalloonFlightState.Grounded)
             {
-                LaunchBalloon();
+                BoardAndLaunch();
             }
             else
             {

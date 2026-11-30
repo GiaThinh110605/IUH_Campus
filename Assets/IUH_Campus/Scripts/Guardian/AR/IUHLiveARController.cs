@@ -58,6 +58,7 @@ namespace IUHCampus.Guardian.AR
         private bool m_TargetDetected = false;
         private bool m_IsScanningActive = false;
         private string m_DetectedLabel = "laptop";
+        private IUHCampus.Guardian.Backend.GuardianApiClient m_MobileLanApiClient;
         private float m_DetectedConfidence = 0.985f;
         private float m_AutoFightTimer = 0f;
         private const float AUTO_FIGHT_DURATION = 5.0f;
@@ -887,6 +888,39 @@ namespace IUHCampus.Guardian.AR
             StartCoroutine(ManualScanProcessRoutine());
         }
 
+        private static string GetBackendTargetClass(int propIndex)
+        {
+            if (propIndex == 0) return "backpack";
+            if (propIndex == 1) return "laptop";
+            return "book";
+        }
+
+        private byte[] CaptureCameraJpg()
+        {
+            if (m_WebCamTexture == null || !m_WebCamTexture.isPlaying) return null;
+            int w = m_WebCamTexture.width;
+            int h = m_WebCamTexture.height;
+            if (w < 64 || h < 64) return null;
+
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            try
+            {
+                tex.SetPixels32(m_WebCamTexture.GetPixels32());
+                tex.Apply();
+                return tex.EncodeToJPG(80);
+            }
+            finally
+            {
+                Destroy(tex);
+            }
+        }
+
+        private static async System.Threading.Tasks.Task<IUHCampus.Guardian.Backend.PredictResult> PredictWithBackendAsync(
+            IUHCampus.Guardian.Backend.GuardianApiClient client, byte[] jpg, string targetClass)
+        {
+            return await client.PredictAsync(jpg, targetClass);
+        }
+
         private IEnumerator ManualScanProcessRoutine()
         {
             m_IsScanningActive = true;
@@ -898,7 +932,66 @@ namespace IUHCampus.Guardian.AR
             yield return AnimateScanProgressRoutine(GetPropDisplayName(m_CurrentPropIndex), 1.2f);
             m_IsScanningActive = false;
 
-            ARAnalysisResult result = PerformRealCameraAnalysis(m_CurrentPropIndex);
+            ARAnalysisResult result = default;
+            bool usedBackend = false;
+
+            var backend = FindAnyObjectByType<IUHCampus.Guardian.Backend.GuardianBackendService>();
+            byte[] jpg = CaptureCameraJpg();
+            if (jpg != null && jpg.Length > 0)
+            {
+                IUHCampus.Guardian.Backend.GuardianApiClient apiClient = backend != null ? backend.Client : null;
+                IUHCampus.Guardian.Backend.GuardianBackendConfig tempCfg = null;
+                if (apiClient == null || Application.isMobilePlatform)
+                {
+                    // Trên iPhone thật, 127.0.0.1 trỏ về chính iPhone -> dùng IP LAN của Mac nếu chưa cấu hình URL khác
+                    tempCfg = ScriptableObject.CreateInstance<IUHCampus.Guardian.Backend.GuardianBackendConfig>();
+                    string curUrl = tempCfg.BaseUrl;
+                    if (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost"))
+                    {
+                        tempCfg.baseUrl = "http://192.168.1.137:5001";
+                        tempCfg.timeoutSeconds = 5;
+                        m_MobileLanApiClient = new IUHCampus.Guardian.Backend.GuardianApiClient(tempCfg);
+                        apiClient = m_MobileLanApiClient;
+                    }
+                }
+
+                string targetClass = GetBackendTargetClass(m_CurrentPropIndex);
+                var task = PredictWithBackendAsync(apiClient, jpg, targetClass);
+                while (!task.IsCompleted) yield return null;
+                if (tempCfg != null) Destroy(tempCfg);
+
+                if (!task.IsFaulted && task.Result != null &&
+                    task.Result.Status == IUHCampus.Guardian.Backend.GuardianRequestStatus.Success)
+                {
+                    usedBackend = true;
+                    var pred = task.Result;
+                    if (pred.TargetFound)
+                    {
+                        float conf = Mathf.Clamp((float)(pred.BestConfidence ?? 0.85) * 100f, 70f, 99f);
+                        result = new ARAnalysisResult
+                        {
+                            isSuccess = true,
+                            detectedPropIndex = m_CurrentPropIndex,
+                            confidence = conf,
+                            message = $"ĐÃ KHÓA MỤC TIÊU (YOLOv8): {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}"
+                        };
+                    }
+                    else
+                    {
+                        string seen = (pred.Detections != null && pred.Detections.Length > 0)
+                            ? $" (AI thấy: {pred.Detections[0].label})"
+                            : " (Không thấy vật thể mục tiêu - có thể là vách tường)";
+                        result = FailedAnalysis(m_CurrentPropIndex, 15f,
+                            $"KHÔNG PHẢI {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}!{seen}");
+                    }
+                }
+            }
+
+            if (!usedBackend)
+            {
+                result = PerformRealCameraAnalysis(m_CurrentPropIndex);
+            }
+
             if (!result.isSuccess)
             {
                 HandleScanFailure(result);
@@ -913,7 +1006,7 @@ namespace IUHCampus.Guardian.AR
             }
             if (m_BtnManualScan != null) m_BtnManualScan.gameObject.SetActive(false);
 
-            OnObjectDetectedSuccessfully();
+            OnObjectDetectedSuccessfully(result, usedBackend);
         }
 
         private IEnumerator AnimateScanProgressRoutine(string targetName, float scanDuration)
@@ -980,7 +1073,7 @@ namespace IUHCampus.Guardian.AR
             }
         }
 
-        private void OnObjectDetectedSuccessfully()
+        private void OnObjectDetectedSuccessfully(ARAnalysisResult result = default, bool fromBackend = false)
         {
             m_TargetDetected = true;
             m_AutoFightTimer = 0f;
@@ -991,7 +1084,8 @@ namespace IUHCampus.Guardian.AR
 
             string propName = GetPropDisplayName(m_CurrentPropIndex);
             string propClass = m_CurrentPropIndex == 1 ? "laptop" : (m_CurrentPropIndex == 0 ? "backpack" : "book");
-            float conf = UnityEngine.Random.Range(0.962f, 0.994f);
+            float conf = result.confidence > 0f ? (result.confidence / 100f) : 0.85f;
+            string sourceTag = fromBackend ? "YOLOv8" : "On-Device AI";
             m_DetectedLabel = propClass;
             m_DetectedConfidence = conf;
 
@@ -1003,9 +1097,11 @@ namespace IUHCampus.Guardian.AR
 
             if (m_AiConfidenceText != null)
             {
-                m_AiConfidenceText.text = $"✓ ĐÃ KHÓA MỤC TIÊU: {propName.ToUpper()} (YOLOv8 • {conf * 100f:F1}%)";
+                m_AiConfidenceText.text = $"✓ ĐÃ KHÓA MỤC TIÊU: {propName.ToUpper()} ({sourceTag} • {conf * 100f:F1}%)";
                 m_AiConfidenceText.color = new Color(0.3f, 1f, 0.5f);
             }
+
+            SendScanConfirmedToCloud(propClass, conf);
             if (m_AiScanStatusText != null)
             {
                 m_AiScanStatusText.text = $"⚠️ ĐÃ PHÁT HIỆN DỊ TƯỢNG: Tiểu Quỷ Dữ Liệu đang chiếm giữ [{propName}]!";
@@ -1021,6 +1117,21 @@ namespace IUHCampus.Guardian.AR
             {
                 IUHCombatFloatingText.Spawn(m_ARCamera.transform.position + m_ARCamera.transform.forward * 2f,
                     $"⚡ XUẤT HIỆN QUÁI VẬT DỮ LIỆU TẠI {propName.ToUpper()}!", new Color(1f, 0.25f, 0.25f), 2.5f);
+            }
+        }
+
+        private async void SendScanConfirmedToCloud(string propClass, float conf)
+        {
+            try
+            {
+                var client = m_MobileLanApiClient ?? FindAnyObjectByType<IUHCampus.Guardian.Backend.GuardianBackendService>()?.Client;
+                if (client == null) return;
+                var ev = IUHCampus.Guardian.Backend.GuardianEventFactory.ScanConfirmed("ar_scan", "campus_ar", propClass, conf);
+                await client.PostEventAsync(ev);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[IUH AR] Cloud scan event sync skipped: " + ex.Message);
             }
         }
 

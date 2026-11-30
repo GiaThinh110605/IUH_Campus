@@ -3,6 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using IUHCampus.Guardian;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace IUHCampus.Combat
 {
@@ -45,10 +48,27 @@ namespace IUHCampus.Combat
         {
             FindPlayerAndDrones();
 
-            // All drones MUST start completely inactive across the entire campus
-            if (m_SkyDroneNorth != null) m_SkyDroneNorth.SetActive(false);
+            // All drones start inactive except on mobile where 1 patrol drone spawns in front of the plaza for immediate combat
             if (m_SkyDroneEast != null) m_SkyDroneEast.SetActive(false);
             if (m_SkyDroneWest != null) m_SkyDroneWest.SetActive(false);
+            bool isMobileActive = Application.isMobilePlatform ||
+                (IUHCampus.UI.IUHMobileControlsUI.Instance != null &&
+                 IUHCampus.UI.IUHMobileControlsUI.Instance.gameObject.activeInHierarchy);
+            if (m_SkyDroneNorth != null)
+            {
+                if (isMobileActive)
+                {
+                    Vector3 mobilePatrolPos = new Vector3(0f, 5.5f, -18f);
+                    m_SkyDroneNorth.transform.position = mobilePatrolPos;
+                    m_SkyDroneNorth.SetActive(true);
+                    var ai = m_SkyDroneNorth.GetComponent<IUHFlyingMonsterAI>();
+                    if (ai != null) ai.SetZoneAnchor(mobilePatrolPos);
+                }
+                else
+                {
+                    m_SkyDroneNorth.SetActive(false);
+                }
+            }
         }
 
         public void FindPlayerAndDrones()
@@ -75,8 +95,21 @@ namespace IUHCampus.Combat
                 if (m_PlayerTransform == null) return;
             }
 
-            // Optional Testing Shortcut [K]: Instantly summon a Sky Monster right in front of you
-            if (Cursor.lockState == CursorLockMode.Locked && Input.GetKeyDown(KeyCode.K))
+            // Testing Shortcut [K]: Instantly summon a Sky Monster right in front of you (Supports both Input Systems)
+            bool isKPressed = false;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame)
+            {
+                isKPressed = true;
+            }
+#endif
+            try
+            {
+                if (Input.GetKeyDown(KeyCode.K)) isKPressed = true;
+            }
+            catch {}
+
+            if (isKPressed)
             {
                 SummonSkyMonsterDirectlyOverhead();
             }
@@ -154,16 +187,24 @@ namespace IUHCampus.Combat
                     hp.ResetHealth();
                 }
 
-                targetDrone.transform.position = m_PlayerTransform.position + m_PlayerTransform.forward * 7.0f + Vector3.up * 3.6f;
+                Vector3 spawnPos = m_PlayerTransform.position + m_PlayerTransform.forward * 7.0f + Vector3.up * 4.0f;
+                Camera cam = Camera.main ?? FindAnyObjectByType<Camera>();
+                if (cam != null)
+                {
+                    spawnPos = cam.transform.position + cam.transform.forward * 14.0f;
+                    if (spawnPos.y < 3.5f) spawnPos.y = 4.0f;
+                }
+
+                targetDrone.transform.position = spawnPos;
                 targetDrone.SetActive(true);
 
                 var ai = targetDrone.GetComponent<IUHFlyingMonsterAI>();
-                if (ai != null) ai.SetZoneAnchor(m_PlayerTransform.position);
+                if (ai != null) ai.SetZoneAnchor(spawnPos);
 
                 IUHCombatAudio.PlaySkillBurst();
                 IUHCombatAudio.PlayBossRoar();
-                IUHCombatFloatingText.Spawn(m_PlayerTransform.position + Vector3.up * 2.5f,
-                    "🚨 [PHÍM K] ĐÃ TRIỆU HỒI PHI CƠ MÃ ĐỘC TRÊN ĐẦU BẠN!\nHÃY BẮN [Chuột Trái / F] HOẶC PHÓNG TÊN LỬA [Q]!", new Color(1f, 0.2f, 0.2f), 3.0f);
+                IUHCombatFloatingText.Spawn(spawnPos + Vector3.up * 2.0f,
+                    "🚨 [PHÍM K] ĐÃ TRIỆU HỒI PHI CƠ MÃ ĐỘC NGAY TRƯỚC MẶT BẠN!\nHÃY BẮN [Chuột Trái / F] HOẶC PHÓNG TÊN LỬA [Q]!", new Color(1f, 0.2f, 0.2f), 3.0f);
             }
         }
     }
