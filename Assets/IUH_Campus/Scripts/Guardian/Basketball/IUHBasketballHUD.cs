@@ -11,20 +11,23 @@ namespace IUHCampus.Guardian.Basketball
     {
         static readonly Color Green = new Color(.18f, .8f, .25f), Orange = new Color(1f, .6f, .1f), Red = new Color(.86f, .16f, .14f);
         static readonly Color Panel = new Color(.04f, .05f, .09f, .82f);
+        static readonly Color BallOrange = new Color(1f, .62f, .11f), Missed = new Color(.36f, .36f, .42f), Pending = new Color(.78f, .78f, .84f);
+        static readonly Color Gold = new Color(1f, .79f, .25f);
 
         GameObject m_Game, m_Prompt;
-        Text m_Status, m_Result;
+        Text m_Result, m_BallLabel, m_BestLabel;
+        readonly Text[] m_Dots = new Text[BasketballRules.BallsPerRound];
         Bar m_Direction, m_Power;
         float m_ResultUntil;
 
-        public string StatusText => m_Status.text;
+        public string StatusText => m_BallLabel.text + " · " + m_BestLabel.text;
         public string ResultText => m_Result.text;
 
         sealed class Bar
         {
             public RectTransform Root;
             public Image[] Zones = new Image[5];
-            public RectTransform Cursor;
+            public RectTransform Pointer;
             public CanvasGroup Group;
             public bool Vertical;
         }
@@ -47,10 +50,22 @@ namespace IUHCampus.Guardian.Basketball
             hud.m_Game.transform.SetParent(go.transform, false);
             Stretch((RectTransform)hud.m_Game.transform, Vector2.zero, Vector2.one);
 
-            // Below the drone-supply line that sits in the top-left corner.
-            var status = Box(hud.m_Game.transform, "Status", new Vector2(.015f, .72f), new Vector2(.27f, .84f));
-            hud.m_Status = Label(status, "", 28, TextAnchor.MiddleCenter, Color.white);
-            hud.m_Status.supportRichText = true;
+            // Scoreboard below the drone-supply line in the top-left corner: title, 5 balls, ball / best / reward.
+            var board = Box(hud.m_Game.transform, "Scoreboard", new Vector2(.015f, .655f), new Vector2(.235f, .845f));
+            var stripe = new GameObject("Stripe", typeof(RectTransform)).AddComponent<Image>();
+            stripe.transform.SetParent(board, false);
+            Stretch(stripe.rectTransform, new Vector2(0, .97f), Vector2.one);
+            stripe.color = BallOrange;
+            stripe.raycastTarget = false;
+            Label(Child(board, new Vector2(.06f, .72f), new Vector2(.94f, .95f)), "NÉM BÓNG RỔ", 24, TextAnchor.MiddleLeft, BallOrange).fontStyle = FontStyle.Bold;
+            for (int i = 0; i < hud.m_Dots.Length; i++)
+            {
+                float x0 = .06f + i * .176f;
+                hud.m_Dots[i] = Label(Child(board, new Vector2(x0, .32f), new Vector2(x0 + .17f, .74f)), "○", 64, TextAnchor.MiddleCenter, Pending);
+            }
+            hud.m_BallLabel = Label(Child(board, new Vector2(.06f, .04f), new Vector2(.36f, .32f)), "", 22, TextAnchor.MiddleLeft, Color.white);
+            hud.m_BestLabel = Label(Child(board, new Vector2(.36f, .04f), new Vector2(.68f, .32f)), "", 22, TextAnchor.MiddleLeft, Color.white);
+            Label(Child(board, new Vector2(.64f, .04f), new Vector2(.95f, .32f)), $"+{BasketballRules.GoldPerBasket} Vàng/quả", 20, TextAnchor.MiddleRight, Gold);
 
             var exit = Box(hud.m_Game.transform, "Exit", new Vector2(.89f, .92f), new Vector2(.985f, .975f));
             Label(exit, "<color=#FFC940>[Esc]</color> Thoát", 24, TextAnchor.MiddleCenter, Color.white).supportRichText = true;
@@ -61,9 +76,9 @@ namespace IUHCampus.Guardian.Basketball
             hud.m_Direction.Group = dirPanel.gameObject.AddComponent<CanvasGroup>();
             Label(Child(dirPanel, new Vector2(0, 0), new Vector2(1, .28f)), "[Space / Click] Chốt", 20, TextAnchor.MiddleCenter, new Color(.85f, .85f, .9f));
 
-            var powPanel = Box(hud.m_Game.transform, "Power", new Vector2(.885f, .25f), new Vector2(.96f, .8f));
-            Label(Child(powPanel, new Vector2(0, 0), new Vector2(.42f, 1)), "L\nỰ\nC", 26, TextAnchor.MiddleCenter, Color.white);
-            hud.m_Power = MakeBar(Child(powPanel, new Vector2(.45f, .04f), new Vector2(.9f, .96f)), true);
+            var powPanel = Box(hud.m_Game.transform, "Power", new Vector2(.895f, .25f), new Vector2(.965f, .8f));
+            Label(Child(powPanel, new Vector2(0, .91f), new Vector2(1, 1)), "LỰC", 26, TextAnchor.MiddleCenter, Color.white);
+            hud.m_Power = MakeBar(Child(powPanel, new Vector2(.22f, .03f), new Vector2(.62f, .89f)), true);
             hud.m_Power.Group = powPanel.gameObject.AddComponent<CanvasGroup>();
 
             var result = new GameObject("Result", typeof(RectTransform));
@@ -84,11 +99,14 @@ namespace IUHCampus.Guardian.Basketball
         /// <summary>ball: 1-based ball being thrown; results: per ball, true = basket, false = missed, null = not thrown.</summary>
         public void SetStatus(int ball, bool?[] results, int best)
         {
-            var dots = new System.Text.StringBuilder();
-            foreach (var r in results)
-                dots.Append(r == true ? "<color=#FF9F1C>●</color> " : r == false ? "<color=#5A5A66>●</color> " : "<color=#C9C9D1>○</color> ");
-            m_Status.text = $"{dots.ToString().TrimEnd()}\nBóng {Mathf.Min(ball, results.Length)}/{results.Length} · Kỷ lục {best}/{results.Length}" +
-                            $" · <color=#FFC940>+{BasketballRules.GoldPerBasket} Vàng</color>/quả";
+            for (int i = 0; i < m_Dots.Length && i < results.Length; i++)
+            {
+                bool current = results[i] == null && i == ball - 1;
+                m_Dots[i].text = results[i] == null && !current ? "○" : "●";
+                m_Dots[i].color = results[i] == true ? BallOrange : results[i] == false ? Missed : current ? Color.white : Pending;
+            }
+            m_BallLabel.text = $"Bóng <b>{Mathf.Min(ball, results.Length)}/{results.Length}</b>";
+            m_BestLabel.text = $"Kỷ lục <b>{best}/{results.Length}</b>";
         }
 
         public void SetDirection(float cursor, float green, bool active) => SetBar(m_Direction, cursor, green, active);
@@ -112,7 +130,9 @@ namespace IUHCampus.Guardian.Basketball
             float o = BasketballRules.OrangeWidth, g0 = .5f - green * .5f, g1 = .5f + green * .5f;
             float[] edges = { 0f, Mathf.Max(0f, g0 - o), g0, g1, Mathf.Min(1f, g1 + o), 1f };
             for (int i = 0; i < 5; i++) Place(bar.Zones[i].rectTransform, edges[i], edges[i + 1], bar.Vertical);
-            Place(bar.Cursor, cursor - .008f, cursor + .008f, bar.Vertical, -.25f, 1.25f);
+            // Arrow pointing at the bar: ▼ above the direction bar, ◄ right of the power bar.
+            if (bar.Vertical) Place(bar.Pointer, cursor - .06f, cursor + .06f, true, 1.0f, 2.1f);
+            else Place(bar.Pointer, cursor - .05f, cursor + .05f, false, .3f, 1.4f);
         }
 
         static void Place(RectTransform rect, float from, float to, bool vertical, float crossMin = 0f, float crossMax = 1f)
@@ -134,11 +154,12 @@ namespace IUHCampus.Guardian.Basketball
                 img.raycastTarget = false;
                 bar.Zones[i] = img;
             }
-            var cursor = new GameObject("Cursor", typeof(RectTransform)).AddComponent<Image>();
-            cursor.transform.SetParent(root, false);
-            cursor.color = Color.white;
-            cursor.raycastTarget = false;
-            bar.Cursor = cursor.rectTransform;
+            var arrow = Label(root, vertical ? "◄" : "▼", 40, vertical ? TextAnchor.MiddleLeft : TextAnchor.LowerCenter, Color.white);
+            arrow.name = "Pointer";
+            var shadow = arrow.gameObject.AddComponent<Outline>();
+            shadow.effectColor = new Color(0, 0, 0, .9f);
+            shadow.effectDistance = new Vector2(2, -2);
+            bar.Pointer = arrow.rectTransform;
             return bar;
         }
 

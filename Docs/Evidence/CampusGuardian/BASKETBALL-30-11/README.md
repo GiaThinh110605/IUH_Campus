@@ -29,3 +29,12 @@
 - `BasketballCourtSceneTests` (EditMode, 5 test): RED → GREEN. Gồm `CourtFloor_IsAboveThePaving` và `Apply_IsIdempotent`.
 - Chạy chung tất cả thì `IUHIconSetPlayModeTests` fail: test bóng rổ hủy inventory tạm nhưng `IUHGuardianInventory.Instance` vẫn trỏ vào object đã hủy. Đã sửa trong phần dọn dẹp sau test của bóng rổ.
 - **Toàn bộ:** PlayMode **123/123**. EditMode **222/228**: 6 test `IUHARVisionTests` fail, có sẵn trên `main` từ commit "complete the project", không thuộc nhánh này. Console 0 lỗi.
+
+## Chỉnh HUD theo góp ý (30/11)
+- Chữ "LỰC" đặt phía trên thanh lực, thay vì xếp dọc bên cạnh.
+- Thanh HƯỚNG dùng mũi tên ▼ chỉ vào thanh, thanh LỰC dùng mũi tên ◄, thay cho vạch trắng.
+- Bảng điểm bên trái:
+  - Viền cam phía trên, tiêu đề "NÉM BÓNG RỔ".
+  - 5 chấm bóng cỡ lớn: cam = vào, xám = trượt, trắng = quả đang ném, rỗng = chưa ném.
+  - Hàng dưới: "Bóng 3/5 · Kỷ lục 4/5 · +5 Vàng/quả".
+- Ảnh `hud-direction.png` và `hud-power.png` đã được chụp lại. Test bóng rổ 17/17, Console 0 lỗi.
