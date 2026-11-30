@@ -47,7 +47,8 @@ namespace IUHCampus.Guardian.Basketball
             hud.m_Game.transform.SetParent(go.transform, false);
             Stretch((RectTransform)hud.m_Game.transform, Vector2.zero, Vector2.one);
 
-            var status = Box(hud.m_Game.transform, "Status", new Vector2(.015f, .86f), new Vector2(.27f, .975f));
+            // Below the drone-supply line that sits in the top-left corner.
+            var status = Box(hud.m_Game.transform, "Status", new Vector2(.015f, .72f), new Vector2(.27f, .84f));
             hud.m_Status = Label(status, "", 28, TextAnchor.MiddleCenter, Color.white);
             hud.m_Status.supportRichText = true;
 

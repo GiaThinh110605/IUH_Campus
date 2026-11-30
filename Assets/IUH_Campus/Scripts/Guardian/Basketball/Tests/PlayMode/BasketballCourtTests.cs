@@ -59,7 +59,12 @@ public sealed class BasketballCourtTests
         if (hadBest) PlayerPrefs.SetInt(BestKey, bestBefore); else PlayerPrefs.DeleteKey(BestKey);
         SetRaid(false);
         UnityEngine.Object.Destroy(courtGo); UnityEngine.Object.Destroy(player);
-        if (inventoryGo != null) UnityEngine.Object.Destroy(inventoryGo);
+        if (inventoryGo != null)
+        {
+            // The inventory singleton does not clear Instance when destroyed; later tests check it as a plain object.
+            UnityEngine.Object.DestroyImmediate(inventoryGo);
+            inventory.GetType().GetProperty("Instance").GetSetMethod(true).Invoke(null, new object[] { null });
+        }
     }
 
     static void SetRaid(bool running) =>

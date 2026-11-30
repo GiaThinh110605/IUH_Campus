@@ -207,7 +207,8 @@ namespace IUHCampus.Guardian.Basketball
         Vector3 HandPosition()
         {
             Transform from = m_Player != null ? m_Player : m_ThrowSpot;
-            return from.position + Vector3.up * 1.45f + from.forward * .45f;
+            // Held over the head (set shot): the camera behind the player would not see it in front of the chest.
+            return from.position + Vector3.up * 2.05f + from.forward * .2f;
         }
 
         GameObject CreateBall()

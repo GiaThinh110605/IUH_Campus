@@ -1,0 +1,31 @@
+# Minigame ném bóng rổ — bằng chứng (30/11/2026)
+
+- **Nhánh:** `minhnhat/basketball-minigame` (rẽ từ `minhnhat/fix-billboard-raid-nginx` @ fd58706).
+- **Môi trường:** Windows 11, Unity 6000.5.8f1, Editor play mode, điều khiển qua Unity MCP.
+- **Thiết kế:** `Docs/superpowers/specs/2026-11-30-basketball-minigame-design.md`. **Kế hoạch:** `Docs/superpowers/plans/2026-11-30-basketball-minigame.md`.
+
+## Đã làm
+- **Sân 8 × 10 m** ở góc khu thể thao, tâm (34, 0, 26). Menu dựng sân: `IUH/Campus/Add Basketball Court`, chạy lại không tạo trùng.
+  - Nền sân ở độ cao 0.07 m. Bản đầu đặt ở 0.02 m thì bị lớp gạch lát 0.045–0.05 m (chỉ có hình, không có va chạm) che mất.
+  - Có vùng cấm cam, vạch trắng, cột, bảng, vành cao 3.05 m, vòng ném màu cyan cách vành 4.5 m.
+  - Ảnh: `court-overview.png`.
+- **Cách chơi:**
+  - Đứng trong vòng ném, bấm `[E]` để bắt đầu. Mỗi lượt 5 quả; mỗi quả chốt thanh HƯỚNG rồi thanh LỰC bằng Space hoặc click.
+  - Xanh + xanh: vào rổ. Có cam: chạm vành bật ra. Có đỏ: trượt (trái, phải, ngắn, hoặc đập bảng).
+  - Mỗi quả vào thì vùng xanh hẹp lại và con trỏ nhanh hơn.
+  - Thưởng 5 Vàng mỗi quả vào, vào cả 5/5 thêm 10 Vàng. Lưu kỷ lục.
+  - `[Esc]` thoát bất cứ lúc nào. Tập kích bầu trời bắt đầu thì tự thoát.
+  - Ảnh: `hud-direction.png`, `hud-power.png`, `ball-in-hoop.png`.
+
+## Chơi thật trong play mode
+- Đứng ở (34, 25.1), gọi `TryStart`: nhân vật bị khóa di chuyển, camera nhìn về rổ, HUD tiếng Việt hiện ra.
+- Một lượt 5 quả: vào 4. Vàng 7091 → 7111 (**+20**, đúng 4 × 5), kỷ lục = 4.
+- Sau lượt: nhân vật được bật lại, chuột khóa lại (`Locked`), đi tiếp được (z 28.1 → 30.9).
+- Sửa sau lần chơi đầu: khung trạng thái đè lên dòng "TIẾP TẾ DRONE"; bóng trước ngực bị thân nhân vật che, nên đưa lên trên đầu.
+
+## Test
+- `BasketballRulesTests` (EditMode, 5 test): RED (chưa biên dịch) → GREEN.
+- `BasketballCourtTests` (PlayMode, 7 test): RED → GREEN. Gồm: một lần bấm chỉ chốt một thanh; Esc không mở khóa chuột ở đúng frame thoát; không bắt đầu được khi đang tập kích; tập kích bắt đầu thì phiên chơi kết thúc.
+- `BasketballCourtSceneTests` (EditMode, 5 test): RED → GREEN. Gồm `CourtFloor_IsAboveThePaving` và `Apply_IsIdempotent`.
+- Chạy chung tất cả thì `IUHIconSetPlayModeTests` fail: test bóng rổ hủy inventory tạm nhưng `IUHGuardianInventory.Instance` vẫn trỏ vào object đã hủy. Đã sửa trong phần dọn dẹp sau test của bóng rổ.
+- **Toàn bộ:** PlayMode **123/123**. EditMode **222/228**: 6 test `IUHARVisionTests` fail, có sẵn trên `main` từ commit "complete the project", không thuộc nhánh này. Console 0 lỗi.
