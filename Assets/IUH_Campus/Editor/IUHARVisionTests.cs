@@ -13,14 +13,15 @@ namespace IUHCampus.Editor
             // Tình huống: Người chơi quét màn hình Laptop đang mở trang web / tài liệu / code màu sáng
             var f = new VisionFeatures
             {
-                globalContrast = 85f,
-                avgPatchStdDev = 7.5f,
-                maxPatchStdDev = 16.0f,
-                richTexturePatchCount = 5,
+                globalContrast = 160f,
+                avgPatchStdDev = 30f,
+                maxPatchStdDev = 60f,
+                richTexturePatchCount = 24,
                 brightPaperRatio = 0.55f, // Trình duyệt/tài liệu nền sáng
-                darkPixelsRatio = 0.12f,  // Viền bezel máy tính / thanh tiêu đề / dock
+                darkPixelsRatio = 0.12f,  // Chữ trên trang (vùng giữa khung hình)
+                darkBorderRatio = 0.70f,  // Viền bezel đen quanh màn hình
                 avgColorSat = 0.15f,
-                microEdgeFraction = 0.042f,
+                microEdgeFraction = 0.12f,
                 highFreqTextLines = 3,    // Chữ in trên trang web
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 32
@@ -45,7 +46,7 @@ namespace IUHCampus.Editor
                 globalContrast = 110f,
                 avgPatchStdDev = 9.2f,
                 maxPatchStdDev = 22.0f,
-                richTexturePatchCount = 8,
+                richTexturePatchCount = 12,
                 brightPaperRatio = 0.05f,
                 darkPixelsRatio = 0.25f, // Bàn phím tối màu
                 avgColorSat = 0.08f,
@@ -70,13 +71,13 @@ namespace IUHCampus.Editor
             var f = new VisionFeatures
             {
                 globalContrast = 135f,
-                avgPatchStdDev = 8.0f,
-                maxPatchStdDev = 18.5f,
-                richTexturePatchCount = 7,
+                avgPatchStdDev = 12.0f,
+                maxPatchStdDev = 25.0f,
+                richTexturePatchCount = 14,
                 brightPaperRatio = 0.02f,
                 darkPixelsRatio = 0.58f, // Nền tối
                 avgColorSat = 0.22f,     // Syntax highlighting
-                microEdgeFraction = 0.048f,
+                microEdgeFraction = 0.060f,
                 highFreqTextLines = 4,
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 40
@@ -95,14 +96,14 @@ namespace IUHCampus.Editor
             // Tình huống: Quét sách giáo trình thật khi đang chọn Tab Sách (targetPropIndex = 2)
             var f = new VisionFeatures
             {
-                globalContrast = 72f,
-                avgPatchStdDev = 6.8f,
-                maxPatchStdDev = 15.0f,
-                richTexturePatchCount = 5,
+                globalContrast = 90f,
+                avgPatchStdDev = 10.0f,
+                maxPatchStdDev = 20.0f,
+                richTexturePatchCount = 10,
                 brightPaperRatio = 0.70f, // Trang sách giấy trắng
                 darkPixelsRatio = 0.04f,  // Chỉ có mực in, không có viền bezel máy tính
                 avgColorSat = 0.04f,
-                microEdgeFraction = 0.045f,
+                microEdgeFraction = 0.065f, // Nét chữ in dày đặc
                 highFreqTextLines = 3,    // Dòng chữ in
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 36
@@ -149,13 +150,13 @@ namespace IUHCampus.Editor
             var f = new VisionFeatures
             {
                 globalContrast = 75f,
-                avgPatchStdDev = 5.2f,
-                maxPatchStdDev = 14.5f,
-                richTexturePatchCount = 3,
+                avgPatchStdDev = 10.0f,
+                maxPatchStdDev = 20.0f,
+                richTexturePatchCount = 9,
                 brightPaperRatio = 0.06f,
                 darkPixelsRatio = 0.38f, // Vải balo tối màu
                 avgColorSat = 0.12f,
-                microEdgeFraction = 0.040f,
+                microEdgeFraction = 0.045f,
                 highFreqTextLines = 0,
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 8
@@ -234,6 +235,48 @@ namespace IUHCampus.Editor
             Debug.Log($"[PASS] Test_SynthesizedPixels_LaptopScreenWithBezel: {result.message} ({result.confidence:F0}%)");
         }
 
+        // 30/11: ngưỡng được siết để camera iPhone không nhận nhầm tường/mặt bàn ít chi tiết.
+        // Các bộ đặc trưng "yếu" trước đây được chấp nhận nay phải bị từ chối.
+        [Test]
+        public static void Test_WeakTexture_RejectedForAllTargets()
+        {
+            var f = new VisionFeatures
+            {
+                globalContrast = 75f,
+                avgPatchStdDev = 5.2f,
+                maxPatchStdDev = 14.5f,
+                richTexturePatchCount = 3,
+                brightPaperRatio = 0.06f,
+                darkPixelsRatio = 0.38f,
+                avgColorSat = 0.12f,
+                microEdgeFraction = 0.040f,
+                highFreqTextLines = 0,
+                mediumFreqKeyLines = 0,
+                totalScanTransitions = 8
+            };
+
+            for (int target = 0; target <= 2; target++)
+                Assert.IsFalse(IUHARVisionAnalyzer.Analyze(f, target).isSuccess, $"Bề mặt ít chi tiết không được nhận là mục tiêu {target}!");
+        }
+
+        // Trang sách in chữ, không có viền tối quanh khung hình: không phải laptop.
+        [Test]
+        public static void Test_SynthesizedPixels_BookPageWithoutBezel_NotLaptop()
+        {
+            int w = 128, h = 128;
+            Color32[] pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    bool isTextLine = (y % 14 >= 5 && y % 14 <= 7) && (x % 8 >= 2 && x % 8 <= 5);
+                    pixels[y * w + x] = isTextLine ? new Color32(30, 30, 40, 255) : new Color32(230, 228, 220, 255);
+                }
+
+            VisionFeatures f = IUHARVisionAnalyzer.ExtractFeatures(pixels, w, h);
+            Assert.IsFalse(IUHARVisionAnalyzer.Analyze(f, targetPropIndex: 1).isSuccess, "Trang sách không viền bezel không được nhận là LAPTOP!");
+            Assert.IsTrue(IUHARVisionAnalyzer.Analyze(f, targetPropIndex: 2).isSuccess, "Trang sách in chữ phải được nhận là SÁCH!");
+        }
+
         /// <summary>
         /// Phương thức thực thi toàn bộ test từ Unity CommandLine (batchmode)
         /// </summary>
@@ -269,6 +312,8 @@ namespace IUHCampus.Editor
             run("Test_Backpack_DetectedAsBackpack", Test_Backpack_DetectedAsBackpack);
             run("Test_PlainWall_RejectedForAllTargets", Test_PlainWall_RejectedForAllTargets);
             run("Test_SynthesizedPixels_LaptopScreenWithBezel", Test_SynthesizedPixels_LaptopScreenWithBezel);
+            run("Test_WeakTexture_RejectedForAllTargets", Test_WeakTexture_RejectedForAllTargets);
+            run("Test_SynthesizedPixels_BookPageWithoutBezel_NotLaptop", Test_SynthesizedPixels_BookPageWithoutBezel_NotLaptop);
 
             Debug.Log("==================================================");
             Debug.Log($"KET QUA: {pass} PASSED, {fail} FAILED");
