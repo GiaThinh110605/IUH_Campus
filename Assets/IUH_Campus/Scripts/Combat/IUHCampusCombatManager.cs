@@ -407,8 +407,11 @@ namespace IUHCampus.Combat
 
             if (m_CinemachineFollow != null)
             {
-                Vector3 targetOffset = m_IsAiming ? new Vector3(0.65f, 0.45f, 0f) : new Vector3(0.5f, 0.45f, 0f);
-                float targetDist = m_IsAiming ? 2.2f : 3.6f;
+                // Mouse wheel zooms on foot (not while aiming, in menus, match-3 or flying the drone).
+                if (!m_IsAiming && !IsOnFootCombatBlocked && Cursor.lockState == CursorLockMode.Locked)
+                    IUHCampus.Core.IUHCameraZoom.HandleWheel();
+                Vector3 targetOffset = m_IsAiming ? new Vector3(0.65f, 0.45f, 0f) : IUHCampus.Core.IUHCameraZoom.NormalShoulderOffset;
+                float targetDist = m_IsAiming ? 2.2f : IUHCampus.Core.IUHCameraZoom.Distance;
                 m_CinemachineFollow.ShoulderOffset = Vector3.Lerp(m_CinemachineFollow.ShoulderOffset, targetOffset, Time.deltaTime * m_AimTransitionSpeed);
                 m_CinemachineFollow.CameraDistance = Mathf.Lerp(m_CinemachineFollow.CameraDistance, targetDist, Time.deltaTime * m_AimTransitionSpeed);
             }

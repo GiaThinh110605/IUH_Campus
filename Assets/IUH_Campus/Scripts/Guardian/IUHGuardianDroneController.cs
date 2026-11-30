@@ -77,6 +77,11 @@ namespace IUHCampus.Guardian
                 return;
             }
 
+            // The drone hovers right behind the player. Its parts are decoration only, so the follow
+            // camera and the player's aim rays must not bump into them (playtest 30/11).
+            int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");
+            foreach (var part in GetComponentsInChildren<Collider>(true)) part.gameObject.layer = ignoreRaycast;
+
             m_CurrentYaw = transform.eulerAngles.y;
         }
 

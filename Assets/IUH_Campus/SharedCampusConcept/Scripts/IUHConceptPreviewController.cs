@@ -115,11 +115,8 @@ namespace IUHCampus.World
                     perlin.FrequencyGain = 0f;
                 }
                 var followComp = vcam.GetComponent<CinemachineThirdPersonFollow>();
-                if (followComp != null)
-                {
-                    followComp.AvoidObstacles.Enabled = false;
-                    followComp.Damping = new Vector3(0.02f, 0.02f, 0.02f);
-                }
+                // Whole body in view, wheel zoom distance, and the camera stays out of walls.
+                IUHCampus.Core.IUHCameraZoom.ConfigureFollow(followComp);
                 // Avoidance is off, so keep the camera out of the floor when the player looks up.
                 if (vcam.GetComponent<IUHCampus.Core.IUHCameraGroundGuard>() == null)
                     vcam.gameObject.AddComponent<IUHCampus.Core.IUHCameraGroundGuard>();

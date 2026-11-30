@@ -119,8 +119,9 @@ public sealed class SkyRaidDroneTests
         var raider = Spawn(model, "Raider", Target(Vector3.zero), new Vector3(0, 20, 20));
         var boss = Spawn(model, "Boss", Target(new Vector3(50, 0, 0)), new Vector3(50, 22, 20));
         yield return null;
-        float raiderSize = raider.transform.Find("Model").GetComponentInChildren<Renderer>().bounds.size.magnitude;
-        float bossSize = boss.transform.Find("Model").GetComponentInChildren<Renderer>().bounds.size.magnitude;
+        // Compare scale, not world bounds: an axis-aligned box changes with the drone's heading (flaky).
+        float raiderSize = raider.transform.Find("Model").lossyScale.x;
+        float bossSize = boss.transform.Find("Model").lossyScale.x;
         Assert.AreEqual(SkyRaidRules.BossScale, bossSize / raiderSize, 0.05f);
     }
 
