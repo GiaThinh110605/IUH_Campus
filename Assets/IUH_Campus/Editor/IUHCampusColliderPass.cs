@@ -16,7 +16,7 @@ namespace IUHCampus.EditorTools
     {
         public const string WorldRoot = "CAMPUS_ADVENTURE_SHARED_WORLD";
         public const string PotsRoot = "NATURE_POT_FLOWERS";
-        const float MinHeight = 0.35f;
+        const float MinHeight = 0.1f;   // paving/garden stone 0.12-0.32 m (feet sank into it)
         const float MaxBottom = 2.5f;
 
         [MenuItem("IUH/Campus/Add Missing Colliders")]
@@ -66,7 +66,27 @@ namespace IUHCampus.EditorTools
                     added++;
                 }
             }
+            added += AddPorticoLanding(world);
             return added;
+        }
+
+        /// <summary>The portico steps rose to 0.6 m and dropped back to the ground before the building.</summary>
+        static int AddPorticoLanding(GameObject world)
+        {
+            var portico = world != null ? world.transform.Find("University entrance portico_100") : null;
+            var steps = portico != null ? portico.Find("Warm granite") : null;
+            if (steps == null || portico.Find("Portico landing") != null) return 0;
+            var s = steps.GetComponent<Renderer>().bounds;               // 3 steps, top at 0.6 m
+            const float buildingFront = 57.8f;                          // Central university plinth
+            var landing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Undo.RegisterCreatedObjectUndo(landing, "Portico landing");
+            landing.name = "Portico landing";
+            landing.transform.SetParent(portico, true);
+            landing.transform.position = new Vector3(s.center.x, s.max.y * 0.5f, (s.max.z + buildingFront) * 0.5f);
+            landing.transform.rotation = Quaternion.identity;
+            landing.transform.localScale = new Vector3(s.size.x, s.max.y, buildingFront - s.max.z);
+            landing.GetComponent<Renderer>().sharedMaterial = steps.GetComponent<Renderer>().sharedMaterial;
+            return 1;
         }
 
         static bool IsWalkThrough(Transform t)

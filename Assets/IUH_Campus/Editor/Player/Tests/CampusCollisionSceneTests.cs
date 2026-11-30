@@ -12,7 +12,9 @@ using UnityEngine.SceneManagement;
 public sealed class CampusCollisionSceneTests
 {
     const string ScenePath = "Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity";
-    const float MinHeight = 0.35f;   // lower than this the player steps over it anyway
+    // Playtest 30/11 (2): paving and garden stone 0.12-0.32 m high had no collider either, so the
+    // player walked on the ground below them with the feet sunk in. Anything above 0.1 m collides.
+    const float MinHeight = 0.1f;
     const float MaxBottom = 2.5f;    // higher than this it is above the player's head
 
     static void WithScene(Action<Scene> body)
@@ -99,6 +101,21 @@ public sealed class CampusCollisionSceneTests
             Assert.AreEqual(3, Count("PF_Campus_WoodTable"));
             Assert.AreEqual(18, Count("PF_Campus_WoodStool"));
             Assert.AreEqual(3, Count("PF_Campus_PatioUmbrella"));
+        });
+    }
+
+    // The three portico steps rose to 0.6 m and then dropped back to the ground in front of the building.
+    [Test] public void PorticoSteps_LeadToALanding()
+    {
+        WithScene(scene =>
+        {
+            Physics.SyncTransforms();
+            foreach (float x in new[] { -6f, 0f, 6f })
+                foreach (float z in new[] { 55.8f, 56.6f, 57.4f })
+                {
+                    Assert.IsTrue(Physics.Raycast(new Vector3(x, 3f, z), Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore));
+                    Assert.Greater(hit.point.y, 0.5f, $"landing behind the portico steps at ({x}, {z})");
+                }
         });
     }
 
