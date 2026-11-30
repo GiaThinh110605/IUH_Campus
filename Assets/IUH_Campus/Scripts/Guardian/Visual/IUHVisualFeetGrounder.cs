@@ -12,7 +12,9 @@ namespace IUHCampus.Guardian.Visual
         private const float SoleBand = .035f;
         private const float ProbeHeight = 3f;
         private const float MaximumVisibleGroundSeparation = .4f;
-        private const float MaximumCalibrationDrift = .15f;
+        // The production controller counts the root as grounded while it hovers up to 0.45 m above the floor
+        // (ThirdPersonController.GroundedCheck), so the visual offset must be able to cover that whole range.
+        private const float MaximumCalibrationDrift = .45f;
         private const float OffsetSpeed = 1f;
         private const float AirborneRiseSpeed = .15f;
         private const float JumpHoldSeconds = .3f;
@@ -193,6 +195,7 @@ namespace IUHCampus.Guardian.Visual
             bool supported = TryPlayerSupport(out float physicalGround);
             bool airborne = !supported || Time.time < jumpUntil;
             if (!calibrated && !airborne) CalibratePlayer(rootY, physicalGround);
+            if (calibrated && !airborne && IsStandingStill()) RemeasureSole(rootY);
             if (calibrated && !airborne)
             {
                 float visible = SelectSupportedVisibleGround(physicalGround, visualGroundGap);
@@ -211,9 +214,22 @@ namespace IUHCampus.Guardian.Visual
             float visible = SelectSupportedVisibleGround(physicalGround, 0f);
             calibratedSoleLocalY = sole - rootY;
             visualGroundGap = visible - physicalGround;
-            calibrationOffset = Mathf.Clamp(visible + soleClearance - sole, -maximumOffset, maximumOffset);
-            lastOffset = calibrationOffset;
+            // Reference offset for a root that rests on the physical ground. Calibrating against the current root
+            // height instead baked in the hover at spawn (-0.4 m) and sank the feet once the root landed (playtest 30/11).
+            calibrationOffset = Mathf.Clamp(visualGroundGap + soleClearance - calibratedSoleLocalY, -maximumOffset, maximumOffset);
+            lastOffset = Mathf.Clamp(visible + soleClearance - sole, -maximumOffset, maximumOffset);
             calibrated = true;
+        }
+
+        // The first supported frame at spawn can still be the falling pose (feet hang ~0.11 m lower); keeping that
+        // sole height made the feet float above every floor. Standing still gives the true idle sole (playtest 30/11).
+        private bool IsStandingStill() =>
+            (inputs == null || inputs.move.sqrMagnitude < .0001f) && (controller == null || controller.Grounded);
+
+        private void RemeasureSole(float rootY)
+        {
+            calibratedSoleLocalY = FindSoleHeight() - rootY;
+            calibrationOffset = Mathf.Clamp(visualGroundGap + soleClearance - calibratedSoleLocalY, -maximumOffset, maximumOffset);
         }
 
         private float SelectSupportedVisibleGround(float physicalGround, float fallbackGap)

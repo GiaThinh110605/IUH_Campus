@@ -82,3 +82,17 @@ Chưa kiểm tra tay: cảm giác camera khi chạy qua cây/cột (có thể gi
 - Đi thử vào kính cửa sổ của mọi tòa nhà: không lọt (ảnh 1 trong playtest là bước lên bệ cửa sổ thấp hơn 0.35 m).
 - **Quái combat:** `Match3BattleStage` cao quái 2.3 → 3.0 m, phần màn hình cho vật cao nhất 0.6 → 0.78, chân 0.1 → 0.04. Sinh viên giữ 47% chiều cao màn hình; quái 78% (trước 60%), đầu dưới thanh HP. Ảnh `combat-monster-bigger.png`.
 - Test: `CampusCollisionSceneTests` (MinHeight 0.1, `PorticoSteps_LeadToALanding`), `BattleStageFramingTests` (RED → GREEN); `ArenaFramingTests` đổi kỳ vọng 2.3 → 3. EditMode **213/213**, PlayMode **112/112**.
+
+## Playtest 30/11 (đợt 4): chân vẫn lún ở canteen và sân khấu
+
+Nguyên nhân không phải collider (sân khấu: va chạm 0.70 m = mặt nhìn thấy 0.70 m) mà ở `IUHVisualFeetGrounder` (dịch model cho chân chạm mặt sàn nhìn thấy):
+
+1. `ThirdPersonController` (Starter Assets, đã chỉnh từ trước, không sửa theo AGENTS.md) coi là chạm đất khi gốc lơ lửng tới 0.45 m. Lúc xuất hiện gốc lơ lửng ~0.4 m.
+2. Grounder hiệu chỉnh 1 lần lúc đó (offset −0.4 m) và chỉ cho lệch ±0.15 m → khi gốc đứng đúng sàn (canteen, sân khấu) model vẫn bị hạ ≥0.25 m: **lún −0.248 m** (đo trong test).
+3. Lần đo đế giày đầu tiên còn là tư thế rơi (chân thấp hơn 0.11 m) → sau khi sửa (1)(2) chân lại **nổi 0.11–0.14 m**.
+
+Sửa: mốc hiệu chỉnh theo đế giày so với gốc (không phụ thuộc lơ lửng), biên độ ±0.45 m, đo lại đế giày mỗi khi đứng yên trên đất.
+
+Đo trong game (Body mesh bake, đế giày − mặt sàn khi đứng yên): xuất hiện 0.032, sân khấu 0.032, canteen 0.032, quảng trường khi gốc lơ lửng 0.45 m: 0.032 (khe 0.03 = độ cao mặt lát nhìn thấy so với mặt va chạm). Ảnh `stage-feet-after.png`.
+
+Test: `ActualPlayerStableGroundingPlayModeTests.CalibratedWhileHovering_SoleStillMeetsFloorOnceRootLands` (RED −0.248 → RED +0.114 → GREEN). EditMode **213/213**, PlayMode **113/113**, Console 0 lỗi.
