@@ -20,3 +20,7 @@
 ## UI Icons (29/11/2026)
 
 - game-icons.net — bộ 10 icon PNG cho nút Skill, Cửa hàng và Kho đồ (Lorc, Delapouite, sbed, Faithtoken và các tác giả khác trên game-icons.net), [nguồn](https://game-icons.net/), [chi tiết](../Assets/IUH_Campus/ThirdParty/Icons/GameIcons/SOURCE.md); CC BY 3.0.
+
+## Đạo cụ bàn ghế & dù sân trường (30/11/2026)
+
+- Poly Pizza — `Table` (Quaternius, CC0 1.0), `Stool` (iPoly3D, CC-BY 3.0), `Umbrella` (Poly by Google, CC-BY 3.0), [chi tiết](../Assets/IUH_Campus/ThirdParty/PolyPizza/CampusSeating/SOURCE.md).

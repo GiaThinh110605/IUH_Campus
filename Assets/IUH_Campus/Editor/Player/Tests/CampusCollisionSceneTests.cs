@@ -78,6 +78,30 @@ public sealed class CampusCollisionSceneTests
         });
     }
 
+    // 30/11: the canteen terrace's floating slab tables/stools and flat umbrellas are replaced by
+    // the Poly Pizza table, stool and patio umbrella (ThirdParty/PolyPizza/CampusSeating).
+    [Test] public void CanteenTerrace_UsesPolyPizzaSeating()
+    {
+        WithScene(scene =>
+        {
+            var terrace = Root(scene, "CAMPUS_ADVENTURE_SHARED_WORLD").transform.Find("Canteen terrace_9");
+            Assert.IsNull(terrace.Find("Teak timber"), "old slab tables and stools removed");
+            Assert.IsNull(terrace.Find("Dark bronze"), "old umbrella poles removed");
+
+            var awning = terrace.Find("Canteen awning").GetComponent<MeshFilter>().sharedMesh;
+            var awningTf = terrace.Find("Canteen awning");
+            foreach (var v in awning.vertices)
+                Assert.Greater(awningTf.TransformPoint(v).z, -19.5f, "old flat umbrellas cut out of the awning mesh");
+
+            int Count(string prefab) => terrace.GetComponentsInChildren<Transform>()
+                .Count(t => UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) &&
+                            UnityEditor.PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject).EndsWith(prefab + ".prefab"));
+            Assert.AreEqual(3, Count("PF_Campus_WoodTable"));
+            Assert.AreEqual(18, Count("PF_Campus_WoodStool"));
+            Assert.AreEqual(3, Count("PF_Campus_PatioUmbrella"));
+        });
+    }
+
     [Test] public void FlowerPots_AreSolid()
     {
         WithScene(scene =>

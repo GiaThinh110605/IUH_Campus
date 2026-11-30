@@ -64,3 +64,11 @@ Kết quả chạy trong Editor: EditMode **210/210**, PlayMode **112/112**, Con
 Ảnh: `camera-before-drone-blocks.png` (drone kéo camera sát lưng), `camera-after-whole-body.png` (6 m, thấy toàn thân), `camera-after-wall.png` (đứng sát tường canteen, camera dừng trước tường).
 
 Chưa kiểm tra tay: cảm giác camera khi chạy qua cây/cột (có thể giật nhẹ khi vật đi ngang camera).
+
+## Bàn ghế dù hiên canteen (Poly Pizza)
+
+- Bỏ mặt bàn tròn 2.6 m lơ lửng, 12 tấm ghế không chân, 3 cột đồng (mesh `Teak timber`, `Dark bronze`) và cắt 3 tán dù phẳng khỏi mesh `Canteen awning` (264 → 120 đỉnh; mái hiên sọc của tòa nhà giữ nguyên).
+- Đặt 3 bộ `PF_Campus_WoodTable` + 6 `PF_Campus_WoodStool` + `PF_Campus_PatioUmbrella` tại x = −44, −33, −22 trên mặt lát gạch (y 0.24), tránh rương, 2 NPC, quái Orc và tường bồn cỏ (kiểm tra OverlapBox: 0 chồng lấn).
+- Nguồn và license: `Assets/IUH_Campus/ThirdParty/PolyPizza/CampusSeating/SOURCE.md`, `Docs/Credits.md`.
+- Test: `CampusCollisionSceneTests.CanteenTerrace_UsesPolyPizzaSeating` (RED → GREEN). EditMode 211/211.
+- Ảnh: `canteen-seating-overview.png`, `canteen-seating-ingame.png`.
