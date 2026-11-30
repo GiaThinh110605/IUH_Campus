@@ -45,3 +45,22 @@
 ## Chưa kiểm
 - Chưa chơi tay: vào trận match-3 trong lúc tập kích, lái drone và bắn.
 - Chưa build để xem các bảng gợi ý xoay theo camera trong bản build.
+
+## Playtest 30/11 (đợt 2): tập kích + match-3, đi xuyên vật thể, camera
+
+Môi trường: Unity 6000.5.8f1 Editor qua MCP, Windows 11. Commit `958a153`..`907073f`.
+
+| Lỗi | Nguyên nhân | Sửa | Test (RED → GREEN) |
+|---|---|---|---|
+| Tập kích và match-3 cùng lúc | Quái tự kéo vào match-3 sau 2 giây đứng gần, kể cả khi đang tập kích | `IUHMonsterEncounter`: không vào trận khi `IUHSkyRaidDirector.AnyRunning`, hiện "Đang bị tập kích: hạ drone trước!" | `SkyRaidDirectorTests.Raid_MonsterDoesNotStartMatch3` |
+| Đi xuyên canteen, thư viện, bàn ghế, chậu hoa | Mỗi tòa nhà chỉ có 1 hộp "Building shell" nhỏ hơn mesh; hiên canteen, sảnh cổng, gian hàng lễ hội, chậu hoa không có collider | `IUH/Campus/Add Missing Colliders`: thêm 52 MeshCollider + 10 hộp chậu hoa. Lá cây, cỏ, phản chiếu kính vẫn đi xuyên | `CampusCollisionSceneTests` (3 test) |
+| Camera sát nhân vật, không thấy toàn thân | Khoảng cách cố định 3.6 m | `IUHCameraZoom`: mặc định 6 m, lăn chuột 2.5–10 m (lưu PlayerPrefs), bật tránh tường | `CameraZoomTests` (4 test) |
+| Camera bị kéo sát 2 m khi bật tránh tường | Collider trang trí của drone Guardian bay sau lưng | Collider drone chuyển sang layer Ignore Raycast (tia ngắm súng cũng không còn trúng drone) | `CameraZoomTests.GuardianDrone_DoesNotPullCameraIn` |
+
+Collider mới làm 3 điểm tập kích chạm công trình (`Targets_ClearOfBuildingsAndSpreadOut`), đã dời: sân khấu +1.6 m, đài phun nước (0,2) → (3,−1.5), thư viện 1.6 m ra phía sân.
+
+Kết quả chạy trong Editor: EditMode **210/210**, PlayMode **112/112**, Console 0 lỗi. 26 điểm (người chơi, quái, NPC, vật phẩm) không bị kẹt trong collider mới.
+
+Ảnh: `camera-before-drone-blocks.png` (drone kéo camera sát lưng), `camera-after-whole-body.png` (6 m, thấy toàn thân), `camera-after-wall.png` (đứng sát tường canteen, camera dừng trước tường).
+
+Chưa kiểm tra tay: cảm giác camera khi chạy qua cây/cột (có thể giật nhẹ khi vật đi ngang camera).
