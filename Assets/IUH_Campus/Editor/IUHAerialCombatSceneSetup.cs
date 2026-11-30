@@ -183,8 +183,10 @@ namespace IUHCampus.EditorTools
             var origFloorCol = floor.GetComponent<Collider>();
             if (origFloorCol != null) UnityEngine.Object.DestroyImmediate(origFloorCol);
             var floorBox = floor.AddComponent<BoxCollider>();
-            floorBox.size = new Vector3(3.8f, 0.4f, 3.8f);
-            floorBox.center = new Vector3(0f, -0.1f, 0f);
+            // Local units: the cylinder is scaled 3.6 x 0.15 x 3.6, so 1 x 2 x 1 matches the visible floor.
+            // (3.8 here became a 13.7 m invisible step around the basket, playtest 30/11.)
+            floorBox.size = new Vector3(1f, 2f, 1f);
+            floorBox.center = Vector3.zero;
 
             // Thành giỏ (Railing Octagon / Cylindrical ring)
             GameObject railing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

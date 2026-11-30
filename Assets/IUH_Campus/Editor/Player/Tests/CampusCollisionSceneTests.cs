@@ -119,6 +119,26 @@ public sealed class CampusCollisionSceneTests
         });
     }
 
+    // Playtest 30/11 (6): an invisible step around the hot air balloon basket. Basket_Floor's box was sized 3.8 m in
+    // local units on a cylinder scaled 3.6, so it covered 13.7 m x 13.7 m, 0.3 m high, while the basket is 3.6 m wide.
+    [Test] public void BoxColliders_DoNotStickOutOfTheirOwnMesh()
+    {
+        WithScene(scene =>
+        {
+            var wide = new List<string>();
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var box in root.GetComponentsInChildren<BoxCollider>())
+                {
+                    var r = box.GetComponent<Renderer>();
+                    if (box.isTrigger || r == null || !r.enabled) continue;
+                    var c = box.bounds; var v = r.bounds;
+                    if (c.size.x > v.size.x + 1f || c.size.z > v.size.z + 1f)
+                        wide.Add($"{box.transform.parent?.name}/{box.name}: collider {c.size.x:F1}x{c.size.z:F1}, mesh {v.size.x:F1}x{v.size.z:F1}");
+                }
+            CollectionAssert.IsEmpty(wide, "invisible floor around:\n" + string.Join("\n", wide));
+        });
+    }
+
     [Test] public void FlowerPots_AreSolid()
     {
         WithScene(scene =>

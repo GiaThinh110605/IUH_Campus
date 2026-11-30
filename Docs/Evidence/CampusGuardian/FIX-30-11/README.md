@@ -115,3 +115,10 @@ Test:
 - `PlayerJumpSceneTests`: thời gian bay ≤ 0.7 s, cao ≥ 1 m, có snap; RED → GREEN.
 - `FallThroughRescueTests`: RED → GREEN.
 - EditMode **217/217**, PlayMode **116/116**, Console 0 lỗi.
+
+## Playtest 30/11 (đợt 6): bậc thang vô hình gần sân khấu
+
+- Mô phỏng `CharacterController.Move` theo 4 hướng, mỗi hướng đi các đường cách nhau 1.5 m, phủ vùng x −5..55, z −35..5. Tìm điểm gốc nhân vật cao hơn mặt sàn dưới tâm hơn 0.1 m và ghi vật đang đỡ. `Combat_Basket/Basket_Floor` có 453 điểm, xa nhất tới (1.3, −17), trong khi giỏ khinh khí cầu ở (6, −10).
+- Nguyên nhân: `IUHAerialCombatSceneSetup` đặt BoxCollider 3.8 × 0.4 × 3.8 theo đơn vị cục bộ trên khối trụ scale 3.6 × 0.15 × 3.6, thành hộp **13.7 × 13.7 m** cao 0.3 m quanh giỏ rộng 3.6 m.
+- Sửa scene và script: hộp 1 × 2 × 1 cục bộ = 3.6 × 0.3 × 3.6 m, mặt trên 0.45 m, khớp sàn giỏ nhìn thấy. Quét lại không còn điểm nào; các điểm còn lại là mép thật (bậc sân khấu, viền lát đài phun nước, ghế băng).
+- Test `CampusCollisionSceneTests.BoxColliders_DoNotStickOutOfTheirOwnMesh` (mọi BoxCollider không rộng hơn mesh của chính nó quá 1 m): RED (chỉ Basket_Floor) → GREEN. EditMode **218/218**, PlayMode **116/116**, Console 0 lỗi.
