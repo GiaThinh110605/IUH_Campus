@@ -59,12 +59,34 @@ namespace IUHCampus.Combat
 
             if (travelDist > 0.001f)
             {
-                RaycastHit hit;
                 int layerMask = ~LayerMask.GetMask("Ignore Raycast", "TransparentFX");
+                RaycastHit[] hits = Physics.SphereCastAll(m_LastPos, 0.35f, travelDir.normalized, travelDist, layerMask, QueryTriggerInteraction.Collide);
+                float bestDist = float.MaxValue;
+                RaycastHit bestHit = default;
+                bool found = false;
 
-                if (Physics.Raycast(m_LastPos, travelDir.normalized, out hit, travelDist, layerMask, QueryTriggerInteraction.Ignore))
+                for (int i = 0; i < hits.Length; i++)
                 {
-                    OnBulletImpact(hit.collider, hit.point, hit.normal);
+                    Collider col = hits[i].collider;
+                    if (col == null) continue;
+                    if (col.CompareTag("Player") || col.transform.root.CompareTag("Player") || col.name.Contains("Student"))
+                        continue;
+                    if (col.GetComponent<IUHPlasmaBullet>() != null || col.GetComponent<IUHAntiAirRocket>() != null)
+                        continue;
+                    if (col.isTrigger && col.GetComponentInParent<IUHRealtimeMonsterTarget>() == null)
+                        continue;
+
+                    if (hits[i].distance < bestDist)
+                    {
+                        bestDist = hits[i].distance;
+                        bestHit = hits[i];
+                        found = true;
+                    }
+                }
+
+                if (found)
+                {
+                    OnBulletImpact(bestHit.collider, bestHit.point, bestHit.normal);
                     return;
                 }
             }

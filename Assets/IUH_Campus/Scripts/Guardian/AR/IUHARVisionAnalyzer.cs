@@ -121,7 +121,7 @@ namespace IUHCampus.Guardian.AR
                     if (lum > maxLuma) maxLuma = lum;
 
                     totalSamples++;
-                    if (lum > 155f && Mathf.Abs(c.r - c.g) < 28 && Mathf.Abs(c.g - c.b) < 28) brightPaperCount++;
+                    if (lum > 125f && Mathf.Abs(c.r - c.g) < 35 && Mathf.Abs(c.g - c.b) < 35) brightPaperCount++;
                     if (lum < 75f) darkCount++;
 
                     float maxC = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
@@ -182,13 +182,53 @@ namespace IUHCampus.Guardian.AR
 
                 int transitions = CountScanLineTransitions(pixels, w, ly, startX, endX, scanStepX);
                 totalTrans += transitions;
-                if (transitions >= 12) highLines++;
-                else if (transitions >= 4 && transitions <= 11) medLines++;
+                if (transitions >= 10) highLines++;
+                else if (transitions >= 4 && transitions <= 9) medLines++;
             }
 
-            f.highFreqTextLines = highLines;
-            f.mediumFreqKeyLines = medLines;
-            f.totalScanTransitions = totalTrans;
+            // Quét thêm theo chiều dọc (hỗ trợ trường hợp camera iOS xoay 90° hoặc sách đặt dọc)
+            int lineStepX = Mathf.Max(2, regionW / (lineScanCount + 1));
+            int scanStepY = Mathf.Max(2, regionH / 50);
+            int vHigh = 0, vMed = 0, vTotal = 0;
+            for (int l = 1; l <= lineScanCount; l++)
+            {
+                int lx = startX + l * lineStepX;
+                if (lx >= endX) break;
+
+                int transitions = CountVerticalScanTransitions(pixels, w, lx, startY, endY, scanStepY);
+                vTotal += transitions;
+                if (transitions >= 10) vHigh++;
+                else if (transitions >= 4 && transitions <= 9) vMed++;
+            }
+
+            f.highFreqTextLines = Mathf.Max(highLines, vHigh);
+            f.mediumFreqKeyLines = Mathf.Max(medLines, vMed);
+            f.totalScanTransitions = Mathf.Max(totalTrans, vTotal);
+        }
+
+        private static int CountVerticalScanTransitions(Color32[] pixels, int w, int lx, int startY, int endY, int scanStepY)
+        {
+            int transitions = 0, prevSign = 0;
+            float prevVal = -1f;
+            for (int ly = startY; ly < endY; ly += scanStepY)
+            {
+                int pIdx = ly * w + lx;
+                if (pIdx < 0 || pIdx >= pixels.Length) continue;
+
+                float curVal = ComputeLuma(pixels[pIdx]);
+                if (prevVal >= 0f)
+                {
+                    float delta = curVal - prevVal;
+                    if (Mathf.Abs(delta) > 18f)
+                    {
+                        int curSign = delta > 0 ? 1 : -1;
+                        if (prevSign != 0 && curSign != prevSign) transitions++;
+                        prevSign = curSign;
+                    }
+                }
+                prevVal = curVal;
+            }
+            return transitions;
         }
 
         private static int CountScanLineTransitions(Color32[] pixels, int w, int ly, int startX, int endX, int scanStepX)
@@ -221,9 +261,11 @@ namespace IUHCampus.Guardian.AR
         /// </summary>
         public static bool IsPlainWall(VisionFeatures f)
         {
-            return (f.globalContrast < 40f && f.maxPatchStdDev < 12.0f)
-                || (f.richTexturePatchCount == 0 && f.maxPatchStdDev < 11.0f && f.microEdgeFraction < 0.028f)
-                || (f.avgPatchStdDev < 3.8f && f.maxPatchStdDev < 11.5f);
+            return f.avgPatchStdDev < 8.5f
+                || f.richTexturePatchCount < 6
+                || (f.globalContrast < 65f && f.maxPatchStdDev < 18.0f)
+                || (f.microEdgeFraction < 0.042f && f.mediumFreqKeyLines == 0 && f.highFreqTextLines == 0)
+                || (f.avgColorSat < 0.10f && f.microEdgeFraction < 0.055f && f.darkPixelsRatio < 0.12f);
         }
 
         /// <summary>
@@ -251,14 +293,14 @@ namespace IUHCampus.Guardian.AR
 
         private static VisionAnalysisResult AnalyzeLaptop(VisionFeatures f, bool isWall)
         {
-            if (isWall || (f.richTexturePatchCount < 2 && f.microEdgeFraction < 0.030f && f.globalContrast < 45f))
+            if (isWall)
             {
                 return MakeResult(1, false, 18f,
                     "KHÔNG PHẢI LAPTOP! Đây là Vách Tường/Mặt Trơn. Hãy hướng camera vào Laptop thật.",
                     $"Tương phản: {f.globalContrast:F0}, Ô chi tiết: {f.richTexturePatchCount}/36");
             }
 
-            bool isPurePhysicalPaperBook = f.brightPaperRatio >= 0.75f && f.darkPixelsRatio < 0.05f && f.mediumFreqKeyLines == 0 && f.richTexturePatchCount <= 4;
+            bool isPurePhysicalPaperBook = f.brightPaperRatio >= 0.60f && f.darkPixelsRatio < 0.10f && f.mediumFreqKeyLines == 0;
             if (isPurePhysicalPaperBook)
             {
                 return MakeResult(1, false, 25f,
@@ -266,14 +308,22 @@ namespace IUHCampus.Guardian.AR
                     $"Tỉ lệ giấy trắng cao ({f.brightPaperRatio * 100f:F0}%), không thấy viền bezel/bàn phím");
             }
 
-            bool hasLaptopScreen = f.globalContrast >= 45f && (f.richTexturePatchCount >= 2 || f.microEdgeFraction >= 0.030f) && f.maxPatchStdDev >= 11.0f;
-            bool hasLaptopKeyboard = (f.mediumFreqKeyLines >= 1 && (f.richTexturePatchCount >= 2 || f.darkPixelsRatio >= 0.08f))
-                || (f.totalScanTransitions >= 15 && f.darkPixelsRatio >= 0.08f);
+            bool hasLaptopScreen = f.globalContrast >= 85f
+                && f.darkPixelsRatio >= 0.18f
+                && f.richTexturePatchCount >= 12
+                && f.microEdgeFraction >= 0.055f
+                && f.avgPatchStdDev >= 11.0f
+                && f.maxPatchStdDev >= 22.0f;
+            bool hasLaptopKeyboard = f.darkPixelsRatio >= 0.18f
+                && f.globalContrast >= 75f
+                && f.richTexturePatchCount >= 10
+                && f.microEdgeFraction >= 0.050f
+                && (f.mediumFreqKeyLines >= 2 || (f.totalScanTransitions >= 28 && f.mediumFreqKeyLines >= 1));
 
             if (hasLaptopScreen || hasLaptopKeyboard)
             {
                 float baseConf = hasLaptopKeyboard ? 88f : 86f;
-                float conf = Mathf.Clamp(baseConf + (f.mediumFreqKeyLines * 2.5f) + (f.darkPixelsRatio * 15f) + (f.richTexturePatchCount * 0.8f), 86f, 98f);
+                float conf = Mathf.Clamp(baseConf + (f.mediumFreqKeyLines * 2.5f) + (f.darkPixelsRatio * 12f) + (f.richTexturePatchCount * 0.5f), 85f, 98f);
                 return MakeResult(1, true, conf, "ĐÃ KHÓA MỤC TIÊU: LAPTOP / MÁY TÍNH THẬT",
                     $"Màn hình/Bàn phím: {f.mediumFreqKeyLines} hàng phím, Viền/Vùng tối: {f.darkPixelsRatio * 100f:F0}%, Vi cạnh: {f.microEdgeFraction * 100f:F1}%");
             }
@@ -292,49 +342,59 @@ namespace IUHCampus.Guardian.AR
                     $"Độ nhẵn: {f.avgPatchStdDev:F1}, Tương phản: {f.globalContrast:F0}");
             }
 
-            if (f.brightPaperRatio > 0.50f && f.darkPixelsRatio < 0.20f)
+            if (f.brightPaperRatio > 0.45f && f.darkPixelsRatio < 0.20f)
             {
                 return MakeResult(0, false, 22f,
                     "KHÔNG PHẢI BALO! Đây là Sách / Trang Giấy Trắng. Hãy hướng camera vào Balo của bạn.");
             }
 
-            bool hasBackpackBody = (f.globalContrast >= 45f && f.maxPatchStdDev >= 11.0f)
-                || f.richTexturePatchCount >= 2
-                || (f.darkPixelsRatio >= 0.15f && f.avgPatchStdDev >= 4.2f);
+            bool hasBackpackBody = f.globalContrast >= 65f
+                && f.avgPatchStdDev >= 8.5f
+                && f.maxPatchStdDev >= 15.0f
+                && f.richTexturePatchCount >= 7
+                && f.microEdgeFraction >= 0.038f
+                && (f.darkPixelsRatio >= 0.12f || f.avgColorSat >= 0.12f);
 
             if (hasBackpackBody)
             {
-                float conf = Mathf.Clamp(86f + (f.maxPatchStdDev - 11f) * 0.5f + f.darkPixelsRatio * 12f, 86f, 98f);
+                float conf = Mathf.Clamp(85f + (f.maxPatchStdDev - 18f) * 0.4f + f.darkPixelsRatio * 10f, 85f, 97f);
                 return MakeResult(0, true, conf, "ĐÃ KHÓA MỤC TIÊU: BALO THẬT",
                     $"Vải/Quai đeo: {f.maxPatchStdDev:F1}, Vùng vải tối: {f.darkPixelsRatio * 100f:F0}%, Độ nổi khối: {f.globalContrast:F0}");
             }
 
             return MakeResult(0, false, 20f,
-                "KHÔNG PHẢI BALO! Hãy đưa camera lại gần Balo để bắt rõ quai đeo hoặc nếp gấp vải.");
+                "KHÔNG PHẢI BALO! Hãy đưa camera lại gần Balo để bắt rõ quai đeo, khóa kéo hoặc nếp vải.");
         }
 
         private static VisionAnalysisResult AnalyzeBook(VisionFeatures f, int targetPropIndex, bool isWall)
         {
-            if (isWall || f.richTexturePatchCount < 2)
+            if (isWall || f.richTexturePatchCount < 6)
             {
                 return MakeResult(targetPropIndex, false, 18f,
                     "KHÔNG PHẢI SÁCH! Đây là Vách Tường/Mặt Trơn. Hãy hướng camera vào Sách giáo trình.");
             }
 
-            bool hasBookFeatures = (f.highFreqTextLines >= 1 && f.brightPaperRatio >= 0.30f)
-                || (f.totalScanTransitions >= 25 && f.brightPaperRatio >= 0.30f)
-                || (f.highFreqTextLines >= 2 && f.microEdgeFraction >= 0.040f)
-                || (f.richTexturePatchCount >= 6 && f.microEdgeFraction >= 0.045f);
+            // Phân loại chéo: loại trừ Laptop (nhiều vùng tối bàn phím/bezel + hàng phím)
+            if (f.darkPixelsRatio >= 0.25f && f.mediumFreqKeyLines >= 2 && f.brightPaperRatio < 0.35f)
+            {
+                return MakeResult(targetPropIndex, false, 22f,
+                    "KHÔNG PHẢI SÁCH! Đây là Laptop / Máy tính. Hãy hướng camera vào Sách giáo trình.");
+            }
+
+            bool hasBookFeatures =
+                (f.brightPaperRatio >= 0.16f && f.microEdgeFraction >= 0.042f && (f.highFreqTextLines >= 1 || f.totalScanTransitions >= 24))
+                || (f.highFreqTextLines >= 2 && f.microEdgeFraction >= 0.050f && f.globalContrast >= 70f)
+                || (f.brightPaperRatio >= 0.28f && f.richTexturePatchCount >= 8 && f.microEdgeFraction >= 0.045f);
 
             if (hasBookFeatures)
             {
-                float conf = Mathf.Clamp(85f + (f.highFreqTextLines * 3f) + (f.richTexturePatchCount * 1.0f), 85f, 98f);
+                float conf = Mathf.Clamp(85f + (f.highFreqTextLines * 3f) + (f.richTexturePatchCount * 0.5f), 85f, 98f);
                 return MakeResult(targetPropIndex, true, conf, "ĐÃ KHÓA MỤC TIÊU: SÁCH GIÁO TRÌNH",
                     $"Dòng chữ in: {f.highFreqTextLines} dòng, Giấy: {f.brightPaperRatio * 100f:F0}%");
             }
 
             return MakeResult(targetPropIndex, false, 22f,
-                "KHÔNG PHẢI SÁCH! Hãy đưa camera lại gần trang sách có chữ in rõ nét.");
+                "KHÔNG PHẢI SÁCH! Hãy đưa camera lại gần trang sách hoặc bìa sách có chữ in rõ nét.");
         }
     }
 }

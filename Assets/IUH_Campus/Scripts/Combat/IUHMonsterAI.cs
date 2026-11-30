@@ -22,11 +22,19 @@ namespace IUHCampus.Combat
         private float m_NextAttackTime = 0f;
         private Vector3 m_SpawnPos;
         private string m_CurrentAnimState = "";
+        private bool m_HasAggroed = false;
 
         private void Start()
         {
             m_SpawnPos = transform.position;
             m_TargetStats = GetComponent<IUHRealtimeMonsterTarget>();
+            if (m_TargetStats != null)
+            {
+                m_TargetStats.OnHpChanged -= OnDamaged;
+                m_TargetStats.OnHpChanged += OnDamaged;
+            }
+            if (m_AggroRadius < 24.0f) m_AggroRadius = 24.0f;
+            if (m_MoveSpeed < 4.2f) m_MoveSpeed = 4.2f;
             if (m_Animator == null) m_Animator = GetComponentInChildren<Animator>();
             if (m_CharacterController == null) m_CharacterController = GetComponent<CharacterController>();
 
@@ -38,8 +46,34 @@ namespace IUHCampus.Combat
             FindPlayer();
         }
 
+        private void OnEnable()
+        {
+            m_HasAggroed = true;
+            if (m_TargetStats != null)
+            {
+                m_TargetStats.OnHpChanged -= OnDamaged;
+                m_TargetStats.OnHpChanged += OnDamaged;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (m_TargetStats != null) m_TargetStats.OnHpChanged -= OnDamaged;
+        }
+
+        private void OnDamaged(int cur, int max)
+        {
+            if (cur < max) m_HasAggroed = true;
+        }
+
         private void FindPlayer()
         {
+            var health = FindAnyObjectByType<IUHPlayerHealth>();
+            if (health != null)
+            {
+                m_PlayerTransform = health.transform;
+                return;
+            }
             var student = GameObject.Find("Campus Student") ?? GameObject.FindGameObjectWithTag("Player");
             if (student != null) m_PlayerTransform = student.transform;
             else if (Camera.main != null) m_PlayerTransform = Camera.main.transform;
@@ -89,10 +123,14 @@ namespace IUHCampus.Combat
             toPlayer.y = 0;
             float dist = toPlayer.magnitude;
 
-            if (dist > m_AggroRadius)
+            if (!m_HasAggroed)
             {
-                PlayAnim("Idle", 0.2f);
-                return;
+                if (dist > m_AggroRadius)
+                {
+                    PlayAnim("Idle", 0.2f);
+                    return;
+                }
+                m_HasAggroed = true;
             }
 
             FacePlayer(toPlayer);
@@ -143,9 +181,11 @@ namespace IUHCampus.Combat
             if (m_PlayerTransform == null) yield break;
 
             float dist = Vector3.Distance(transform.position, m_PlayerTransform.position);
-            if (dist <= m_AttackDistance + 1.2f) // In melee weapon reach
+            if (dist <= m_AttackDistance + 1.5f) // In melee weapon reach
             {
-                var playerHealth = m_PlayerTransform.GetComponent<IUHPlayerHealth>();
+                var playerHealth = m_PlayerTransform.GetComponentInParent<IUHPlayerHealth>()
+                    ?? m_PlayerTransform.GetComponentInChildren<IUHPlayerHealth>()
+                    ?? FindAnyObjectByType<IUHPlayerHealth>();
                 if (playerHealth != null && !playerHealth.IsDead)
                 {
                     int dmg = UnityEngine.Random.Range(18, 28);

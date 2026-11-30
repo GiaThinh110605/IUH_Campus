@@ -152,8 +152,8 @@ namespace IUHCampus.UI
         {
             WireJoystickAndLookZone();
             WireActionButtons();
-            WireDroneFlightButtons();
             WireTopRightButtons();
+            WireDroneFlightButtons();
             CleanupLegacyUtilityButtons();
             WirePlayerStatusWidgets();
         }
@@ -201,18 +201,158 @@ namespace IUHCampus.UI
             if (m_BtnFireworks == null) m_BtnFireworks = FindButton("HUD_Actions/Firework_Button", "BtnFireworks");
             if (m_BtnVehicle == null) m_BtnVehicle = FindButton("HUD_Actions/Vehicle_Button", "BtnVehicle");
             if (m_BtnAim == null) m_BtnAim = FindButton("HUD_Actions/BtnAim", "BtnAim");
+            if (m_BtnAim != null)
+            {
+                m_BtnAim.gameObject.SetActive(false);
+                Destroy(m_BtnAim.gameObject);
+                m_BtnAim = null;
+            }
+            IUHInputHelper.VirtualAimToggled = false;
             if (m_BtnMissile == null) m_BtnMissile = FindButton("HUD_Actions/BtnMissile", "BtnMissile");
+            EnsureMobileCombatButtons();
+        }
+
+        private void EnsureMobileCombatButtons()
+        {
+            Transform actionsRoot = transform.Find("HUD_Actions");
+            if (actionsRoot == null) return;
+
+            if (m_BtnMissile == null)
+            {
+                m_BtnMissile = CreateStyledCircleButton(
+                    actionsRoot, "BtnMissile", new Vector2(-390f, 145f), new Vector2(104f, 104f),
+                    new Color(0.95f, 0.35f, 0.12f, 0.95f), "missile", "Tên lửa");
+            }
+            if (m_BtnJump == null)
+            {
+                m_BtnJump = CreateStyledCircleButton(
+                    actionsRoot, "Jump_Button", new Vector2(-75f, 275f), new Vector2(96f, 96f),
+                    new Color(0.22f, 0.91f, 0.47f, 0.95f), "jump", "Nhảy");
+            }
+        }
+
+        private static Button CreateStyledCircleButton(
+            Transform parent, string name, Vector2 anchoredPos, Vector2 size,
+            Color ringColor, string iconKind, string labelText)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(1f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+
+            var bg = go.GetComponent<Image>();
+            bg.sprite = IUHMobileIconFactory.GetCircleFill();
+            bg.color = new Color(0.06f, 0.09f, 0.16f, 0.86f);
+            bg.raycastTarget = true;
+
+            CreateRingChild(go.transform, ringColor);
+            CreateIconChild(go.transform, iconKind);
+            CreateLabelChild(go.transform, labelText);
+
+            return go.GetComponent<Button>();
+        }
+
+        private static void CreateRingChild(Transform parent, Color ringColor)
+        {
+            var ringGo = new GameObject("Ring", typeof(RectTransform), typeof(Image));
+            ringGo.transform.SetParent(parent, false);
+            var rt = ringGo.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.sizeDelta = Vector2.zero;
+
+            var img = ringGo.GetComponent<Image>();
+            img.sprite = IUHMobileIconFactory.GetCircleRing();
+            img.color = ringColor;
+            img.raycastTarget = false;
+        }
+
+        private static void CreateIconChild(Transform parent, string iconKind)
+        {
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(parent, false);
+            var rt = iconGo.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.22f, 0.30f);
+            rt.anchorMax = new Vector2(0.78f, 0.84f);
+            rt.sizeDelta = Vector2.zero;
+
+            var img = iconGo.GetComponent<Image>();
+            img.sprite = IUHMobileIconFactory.GetIcon(iconKind);
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+        }
+
+        private static void CreateLabelChild(Transform parent, string labelText)
+        {
+            var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            txtGo.transform.SetParent(parent, false);
+            var txtRt = txtGo.GetComponent<RectTransform>();
+            txtRt.anchorMin = new Vector2(0.06f, 0.04f);
+            txtRt.anchorMax = new Vector2(0.94f, 0.34f);
+            txtRt.sizeDelta = Vector2.zero;
+
+            var txt = txtGo.GetComponent<Text>();
+            txt.text = labelText;
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
+            txt.fontSize = 15;
+            txt.fontStyle = FontStyle.Bold;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.color = Color.white;
+            txt.raycastTarget = false;
         }
 
         private void WireDroneFlightButtons()
         {
             if (m_BtnDroneLaunch == null)
             {
-                m_BtnDroneLaunch = FindButton("HUD_Actions/Drone_Button") ?? m_BtnVehicle;
+                m_BtnDroneLaunch = FindButton("HUD_Actions/Drone_Button", "HUD_Top/HUD_TopRight/Drone_Button") ?? m_BtnVehicle;
+            }
+            if (m_BtnDroneLaunch == null)
+            {
+                var tr = transform.Find("HUD_Top/HUD_TopRight");
+                if (tr != null && m_BtnSettings != null)
+                {
+                    var trRt = tr.GetComponent<RectTransform>();
+                    if (trRt != null) trRt.sizeDelta = new Vector2(470f, 90f);
+
+                    var droneGo = Instantiate(m_BtnSettings.gameObject, tr, false);
+                    droneGo.name = "Drone_Button";
+                    droneGo.GetComponent<RectTransform>().anchoredPosition = new Vector2(-360f, 0f);
+                    var bgImg = droneGo.GetComponent<Image>();
+                    if (bgImg != null) bgImg.raycastTarget = true;
+
+                    var txt = droneGo.GetComponentInChildren<Text>();
+                    if (txt != null)
+                    {
+                        txt.text = "Drone";
+                        txt.raycastTarget = false;
+                    }
+
+                    var icon = droneGo.transform.Find("Icon")?.GetComponent<Image>();
+                    if (icon != null)
+                    {
+                        icon.sprite = IUHMobileIconFactory.GetIcon("drone");
+                        icon.preserveAspect = true;
+                        icon.color = new Color(0.15f, 0.92f, 1f);
+                        icon.raycastTarget = false;
+                    }
+
+                    m_BtnDroneLaunch = droneGo.GetComponent<Button>();
+                }
             }
             if (m_DroneControlsRoot == null)
             {
                 m_DroneControlsRoot = transform.Find("HUD_DroneFlightControls")?.gameObject;
+            }
+            if (m_DroneControlsRoot == null)
+            {
+                m_DroneControlsRoot = CreateCompactDroneControls();
             }
             if (m_DroneControlsRoot == null) return;
 
@@ -220,6 +360,25 @@ namespace IUHCampus.UI
             m_BtnDroneDescend = m_DroneControlsRoot.transform.Find("Btn_DroneDescend")?.GetComponent<Button>();
             m_BtnDroneSupply = m_DroneControlsRoot.transform.Find("Btn_DroneSupply")?.GetComponent<Button>();
             m_BtnDroneExit = m_DroneControlsRoot.transform.Find("Btn_DroneExit")?.GetComponent<Button>();
+        }
+
+        private GameObject CreateCompactDroneControls()
+        {
+            var root = new GameObject("HUD_DroneFlightControls", typeof(RectTransform));
+            root.transform.SetParent(transform, false);
+            var rootRt = root.GetComponent<RectTransform>();
+            rootRt.anchorMin = Vector2.zero;
+            rootRt.anchorMax = Vector2.one;
+            rootRt.sizeDelta = Vector2.zero;
+
+            CreateStyledCircleButton(root.transform, "Btn_DroneAscend", new Vector2(-110f, 220f), new Vector2(96f, 96f),
+                new Color(0.15f, 0.82f, 0.98f, 0.95f), "up", "Lên");
+            CreateStyledCircleButton(root.transform, "Btn_DroneDescend", new Vector2(-110f, 110f), new Vector2(96f, 96f),
+                new Color(0.18f, 0.58f, 0.92f, 0.95f), "down", "Xuống");
+            CreateStyledCircleButton(root.transform, "Btn_DroneExit", new Vector2(-225f, 110f), new Vector2(100f, 96f),
+                new Color(0.95f, 0.30f, 0.28f, 0.95f), "exit", "Thoát");
+            root.SetActive(false);
+            return root;
         }
 
         private void WireTopRightButtons()
@@ -280,7 +439,13 @@ namespace IUHCampus.UI
             }
 
             var icon = arGo.transform.Find("Icon")?.GetComponent<Image>();
-            if (icon != null) icon.raycastTarget = false;
+            if (icon != null)
+            {
+                icon.sprite = IUHMobileIconFactory.GetIcon("ar_camera");
+                icon.preserveAspect = true;
+                icon.color = new Color(0.25f, 0.95f, 0.85f);
+                icon.raycastTarget = false;
+            }
 
             m_BtnAR = arGo.GetComponent<Button>();
         }
@@ -352,6 +517,7 @@ namespace IUHCampus.UI
             ProcessHeldFire();
 
             UpdateInteractContextLabel();
+            UpdateCombatButtonStates();
             UpdatePlayerStatusUI();
             SyncTouchLookZoneVisibility();
             SyncDroneFlightModeUI();
@@ -361,6 +527,40 @@ namespace IUHCampus.UI
             {
                 m_ForceShowOnPC = !m_ForceShowOnPC;
                 CheckPlatformVisibility();
+            }
+        }
+
+        private void OnDisable()
+        {
+            m_IsFiringHeld = false;
+            m_IsSprinting = false;
+            IUHInputHelper.VirtualFireHeld = false;
+            IUHInputHelper.VirtualTurboHeld = false;
+        }
+
+        private void UpdateCombatButtonStates()
+        {
+            if (m_BtnMissile != null && IUHCampusCombatManager.Instance != null)
+            {
+                bool ready = IUHCampusCombatManager.Instance.IsAntiAirMissileReady;
+                m_BtnMissile.interactable = ready;
+                var ring = m_BtnMissile.transform.Find("Ring")?.GetComponent<Image>();
+                if (ring != null)
+                {
+                    ring.color = ready
+                        ? new Color(0.95f, 0.35f, 0.12f, 0.95f)
+                        : new Color(0.45f, 0.30f, 0.25f, 0.65f);
+                }
+                var icon = m_BtnMissile.transform.Find("Icon")?.GetComponent<Image>();
+                if (icon != null)
+                {
+                    icon.color = ready ? Color.white : new Color(0.65f, 0.65f, 0.65f, 0.65f);
+                }
+                var txt = m_BtnMissile.GetComponentInChildren<Text>();
+                if (txt != null)
+                {
+                    txt.text = ready ? "Tên lửa" : $"{IUHCampusCombatManager.Instance.AntiAirMissileRemaining:0.0}s";
+                }
             }
         }
 
@@ -546,16 +746,16 @@ namespace IUHCampus.UI
                 var bState = IUHHotAirBalloonController.Instance.State;
                 if (bState == BalloonFlightState.Grounded)
                 {
-                    m_InteractBtnText.text = "LÊN KHINH KHÍ CẦU\n[E]";
+                    m_InteractBtnText.text = "LÊN KHINH KHÍ CẦU";
                 }
                 else
                 {
-                    m_InteractBtnText.text = "NHẢY XUỐNG\n[E]";
+                    m_InteractBtnText.text = "NHẢY XUỐNG";
                 }
             }
             else
             {
-                m_InteractBtnText.text = "Tương tác\n[E]";
+                m_InteractBtnText.text = "Tương tác";
             }
         }
 
@@ -616,6 +816,14 @@ namespace IUHCampus.UI
             var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
             up.callback.AddListener(onUp);
             trigger.triggers.Add(up);
+
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(onUp);
+            trigger.triggers.Add(exit);
+
+            var cancel = new EventTrigger.Entry { eventID = EventTriggerType.Cancel };
+            cancel.callback.AddListener(onUp);
+            trigger.triggers.Add(cancel);
         }
 
         private void SetupGameplayActionListeners()
@@ -648,7 +856,18 @@ namespace IUHCampus.UI
                     if (m_StarterInputs != null) m_StarterInputs.SprintInput(false);
                 });
 
-            BindClick(m_BtnJump, () => m_StarterInputs?.JumpInput(true));
+            BindHoldTrigger(
+                m_BtnJump,
+                _ =>
+                {
+                    IUHInputHelper.VirtualJumpPressed = true;
+                    m_StarterInputs?.JumpInput(true);
+                },
+                _ =>
+                {
+                    IUHInputHelper.VirtualJumpPressed = false;
+                    m_StarterInputs?.JumpInput(false);
+                });
             BindClick(m_BtnFireworks, () => IUHCampusFireworksManager.Instance?.TriggerPlayerFirework());
             BindClick(m_BtnVehicle, () => IUHInputHelper.VirtualVehiclePressed = true);
         }
@@ -720,7 +939,6 @@ namespace IUHCampus.UI
 
             BindClick(m_BtnMissile, () =>
             {
-                IUHInputHelper.VirtualMissilePressed = true;
                 IUHCampusCombatManager.Instance?.UseAntiAirMissile();
             });
         }

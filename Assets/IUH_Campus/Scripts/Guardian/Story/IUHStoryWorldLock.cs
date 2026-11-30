@@ -90,6 +90,27 @@ namespace IUHCampus.Guardian.Story
             }
         }
 
+        public void ReleaseCombatAmbush()
+        {
+            foreach (var entry in objects)
+            {
+                if (entry.Key == null) continue;
+                if (entry.Key.GetComponent<IUHBuildingMonsterSpawner>() != null ||
+                    entry.Key.GetComponent<IUHMonsterAI>() != null)
+                {
+                    entry.Key.SetActive(entry.Value);
+                }
+            }
+            foreach (var entry in behaviours)
+            {
+                if (entry.Key == null) continue;
+                if (entry.Key is IUHCampusZoneDirector || entry.Key is IUHCampusCombatManager)
+                {
+                    entry.Key.enabled = entry.Value;
+                }
+            }
+        }
+
         public void RestoreAll(Func<string, bool> isDefeated)
         {
             foreach (var entry in objects)
