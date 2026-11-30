@@ -15,7 +15,6 @@ namespace IUHCampus.Guardian.AR
         public int richTexturePatchCount;  // Số ô có chi tiết cao (stdDev >= 11.5f)
         public float brightPaperRatio;     // Tỉ lệ điểm ảnh giấy sáng trắng
         public float darkPixelsRatio;      // Tỉ lệ điểm ảnh tối (viền máy, bezel, bàn phím, vải tối)
-        public float darkBorderRatio;      // Tỉ lệ điểm tối ở dải 15% sát mép khung hình (viền bezel màn hình)
         public float avgColorSat;          // Độ bão hòa màu trung bình
         public float microEdgeFraction;    // Mật độ vi cạnh sắc nét
         public int highFreqTextLines;      // Số dòng quét có dao động tần số cao (chữ in san sát)
@@ -56,29 +55,7 @@ namespace IUHCampus.Guardian.AR
             AnalyzeGridPatches(pixels, w, startX, startY, regionW, regionH, ref f);
             f.microEdgeFraction = ComputeMicroEdgeFraction(pixels, w, startX, endX, startY, endY, regionW);
             ComputeScanLineMetrics(pixels, w, startX, endX, startY, endY, regionW, regionH, ref f);
-            f.darkBorderRatio = ComputeDarkBorderRatio(pixels, w, h);
             return f;
-        }
-
-        /// <summary>
-        /// Các đặc trưng khác chỉ đo ở 60% giữa khung hình nên không thấy viền bezel: một laptop mở trang tài liệu
-        /// sáng khi đó trông giống hệt trang sách. Đo riêng dải 15% sát mép.
-        /// </summary>
-        private static float ComputeDarkBorderRatio(Color32[] pixels, int w, int h)
-        {
-            int bandX = Mathf.Max(1, (int)(w * 0.15f)), bandY = Mathf.Max(1, (int)(h * 0.15f));
-            int step = Mathf.Max(1, Mathf.Min(w, h) / 64);
-            int dark = 0, total = 0;
-            for (int y = 0; y < h; y += step)
-            {
-                for (int x = 0; x < w; x += step)
-                {
-                    if (x >= bandX && x < w - bandX && y >= bandY && y < h - bandY) continue;
-                    total++;
-                    if (ComputeLuma(pixels[y * w + x]) < 75f) dark++;
-                }
-            }
-            return total > 0 ? (float)dark / total : 0f;
         }
 
         private static float ComputeLuma(Color32 c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
@@ -343,17 +320,7 @@ namespace IUHCampus.Guardian.AR
                 && f.microEdgeFraction >= 0.050f
                 && (f.mediumFreqKeyLines >= 2 || (f.totalScanTransitions >= 28 && f.mediumFreqKeyLines >= 1));
 
-            // Màn hình mở trang web/tài liệu nền sáng: vùng giữa chỉ có chữ (ít điểm tối như trang sách),
-            // nhưng có viền bezel tối quanh khung hình. Vẫn đòi chi tiết mạnh như màn hình tối.
-            bool hasBrightScreen = f.darkBorderRatio >= 0.35f
-                && f.brightPaperRatio >= 0.40f
-                && f.globalContrast >= 85f
-                && f.richTexturePatchCount >= 12
-                && f.microEdgeFraction >= 0.055f
-                && f.avgPatchStdDev >= 11.0f
-                && f.maxPatchStdDev >= 22.0f;
-
-            if (hasLaptopScreen || hasLaptopKeyboard || hasBrightScreen)
+            if (hasLaptopScreen || hasLaptopKeyboard)
             {
                 float baseConf = hasLaptopKeyboard ? 88f : 86f;
                 float conf = Mathf.Clamp(baseConf + (f.mediumFreqKeyLines * 2.5f) + (f.darkPixelsRatio * 12f) + (f.richTexturePatchCount * 0.5f), 85f, 98f);
