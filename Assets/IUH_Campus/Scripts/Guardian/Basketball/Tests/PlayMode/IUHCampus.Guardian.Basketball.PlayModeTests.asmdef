@@ -1,0 +1,10 @@
+{
+    "name": "IUHCampus.Guardian.Basketball.PlayModeTests",
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "references": [
+        "IUHCampus.Guardian.Basketball.Core",
+        "UnityEngine.UI"
+    ]
+}

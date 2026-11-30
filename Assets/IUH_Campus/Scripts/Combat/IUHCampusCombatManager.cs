@@ -137,6 +137,7 @@ namespace IUHCampus.Combat
             {
                 var match3 = IUHCampus.Guardian.Match3.Match3CombatManager.Instance;
                 if (match3 != null && match3.IsCombatActive) return true;
+                if (IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput) return true;
                 var drone = m_DroneController != null ? m_DroneController : IUHGuardianDroneController.Instance;
                 return drone != null && drone.IsControlled;
             }
