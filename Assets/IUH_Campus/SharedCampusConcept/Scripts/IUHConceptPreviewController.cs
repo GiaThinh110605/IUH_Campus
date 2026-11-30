@@ -174,6 +174,8 @@ namespace IUHCampus.World
                 return true;
             if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive)
                 return true;
+            if (IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput)
+                return true;
             return false;
         }
 
