@@ -22,6 +22,7 @@ namespace IUHCampus.Guardian.Wardrobe
         public const string LockedMessage = "Hoàn thành cốt truyện để mở Tủ đồ";
         const string BusyMessage = "Không mở Tủ đồ được lúc này";
         const float DragDegreesPerPixel = .35f;
+        const float PreviewDistance = 4.4f;   // closer than walking (6 m), whole body still in view
 
         [SerializeField] IUHWardrobeCatalog m_Catalog;
 
@@ -104,6 +105,7 @@ namespace IUHCampus.Guardian.Wardrobe
                 // Look back at the player's face, slightly down.
                 m_Controller.SetCameraOrientation(-m_Player.forward + Vector3.down * .12f);
             }
+            Core.IUHCameraZoom.TemporaryDistance = PreviewDistance;
             Index = State.IndexOf(State.Worn);
             m_HUD.ShowWardrobe(true);
             Refresh();
@@ -155,6 +157,7 @@ namespace IUHCampus.Guardian.Wardrobe
             s_LastCloseFrame = Time.frameCount;
             m_ReapplyFrame = Time.frameCount + 1;
             Show(State.IndexOf(State.Worn));
+            Core.IUHCameraZoom.TemporaryDistance = null;
             if (m_Player != null) m_Player.rotation = m_SavedRotation;
             if (m_Controller != null)
             {

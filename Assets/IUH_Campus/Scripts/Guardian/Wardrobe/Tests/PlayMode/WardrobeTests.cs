@@ -34,6 +34,7 @@ public sealed class WardrobeTests
         .GetSetMethod(true).Invoke(null, new object[] { running });
     static Mesh BodyOf(GameObject g) => g.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(r => r.name == "Body").sharedMesh;
     static GameObject Load(string p) => AssetDatabase.LoadAssetAtPath<GameObject>(p);
+    static float CameraDistance => (float)Find("IUHCampus.Core.IUHCameraZoom").GetProperty("Distance").GetValue(null);
 
     [SetUp] public void SetUp()
     {
@@ -97,6 +98,7 @@ public sealed class WardrobeTests
         MakeWardrobe();
         yield return null;
         Assert.That((bool)Call("TryOpen"), Is.True);
+        Assert.That(CameraDistance, Is.EqualTo(4.4f).Within(1e-4), "closer framing while choosing");
         Assert.That(tpc.enabled, Is.False);
         Assert.That(Blocks, Is.True);
         Assert.That((int)Get("Index"), Is.EqualTo(0));
@@ -143,11 +145,13 @@ public sealed class WardrobeTests
     {
         MakeWardrobe();
         yield return null;
+        float walking = CameraDistance;
         Call("TryOpen");
         Call("Next"); Call("Next");
         Call("Close");
         Assert.That(BodyOf(player), Is.SameAs(BodyOf(Load(Default))));
         Assert.That(tpc.enabled, Is.True);
+        Assert.That(CameraDistance, Is.EqualTo(walking), "the saved wheel distance comes back");
         Assert.That(Blocks, Is.True, "the [Esc] that closed it must not also free the cursor this frame");
         yield return null;
         Assert.That(Blocks, Is.False);

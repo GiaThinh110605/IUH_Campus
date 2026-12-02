@@ -14,18 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IUHCampus.Guardian.Wardrobe.IUHWardrobeCatalog
   outfits:
   - id: default
-    displayName: "Trang ph\u1EE5c g\u1ED1c"
+    displayName: "\u0110\u1ED3ng ph\u1EE5c"
     price: 0
     prefab: {fileID: 5992484535276038066, guid: 36ed4c20dff59794693272a2288a8151, type: 3}
   - id: shop1
-    displayName: "B\u1ED9 th\u1EE9 nh\u1EA5t"
+    displayName: "\u00C1o hoodie"
     price: 80
     prefab: {fileID: 7804608077093298607, guid: b96b6e0e2f46cfb458d8128720ecec1e, type: 3}
   - id: shop2
-    displayName: "B\u1ED9 th\u1EE9 hai"
+    displayName: "Vest l\u1ECBch l\u00E3m"
     price: 120
     prefab: {fileID: 6659165540520967776, guid: ab8343d0452355d47a18b1bbfad3c928, type: 3}
   - id: shop3
-    displayName: "B\u1ED9 th\u1EE9 ba"
+    displayName: "L\u1EC5 ph\u1EE5c qu\u00FD t\u1ED9c"
     price: 150
     prefab: {fileID: 6006697457398656999, guid: 5228d0d1b8c791f42862d493e74435c6, type: 3}

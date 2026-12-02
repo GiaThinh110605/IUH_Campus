@@ -15,10 +15,10 @@ public static class IUHWardrobeBuilder
 
     static readonly (string id, string name, int price)[] Outfits =
     {
-        ("default", "Trang phục gốc", 0),
-        ("shop1", "Bộ thứ nhất", 80),
-        ("shop2", "Bộ thứ hai", 120),
-        ("shop3", "Bộ thứ ba", 150),
+        ("default", "Đồng phục", 0),
+        ("shop1", "Áo hoodie", 80),
+        ("shop2", "Vest lịch lãm", 120),
+        ("shop3", "Lễ phục quý tộc", 150),
     };
 
     [MenuItem("IUH/Campus/Build Wardrobe Outfits")]
@@ -47,6 +47,25 @@ public static class IUHWardrobeBuilder
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
         Debug.Log("[Wardrobe] built " + (Outfits.Length - 1) + " outfits");
+    }
+
+    const string ScenePath = "Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity";
+
+    /// <summary>Adds (or refreshes) the WARDROBE root object in the campus scene. Safe to run again.</summary>
+    [MenuItem("IUH/Campus/Add Wardrobe")]
+    public static void AddToScene()
+    {
+        var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath);
+        if (!scene.isLoaded) scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath);
+        var root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "WARDROBE") ?? new GameObject("WARDROBE");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+        var wardrobe = root.GetComponent<IUHWardrobe>() ?? root.AddComponent<IUHWardrobe>();
+        var so = new SerializedObject(wardrobe);
+        so.FindProperty("m_Catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<IUHWardrobeCatalog>(CatalogPath);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Wardrobe] scene object ready");
     }
 
     static GameObject BuildOutfit(int n)

@@ -58,7 +58,8 @@ namespace IUHCampus.Guardian.Wardrobe
             var hints = Box(m_Wardrobe.transform, new Vector2(.80f, .885f), new Vector2(.985f, .955f));
             Label(hints, "<b>[Esc]</b> Thoát", 24, TextAnchor.MiddleCenter, Color.white);
 
-            var card = Box(m_Wardrobe.transform, new Vector2(.33f, .05f), new Vector2(.67f, .29f));
+            // Right of the player (the camera keeps the player in the centre), so the card never covers the outfit.
+            var card = Box(m_Wardrobe.transform, new Vector2(.655f, .34f), new Vector2(.965f, .62f));
             var stripe = Img(card, new Vector2(.03f, .955f), new Vector2(.97f, .985f), Accent);
             stripe.sprite = null;
 
@@ -79,7 +80,7 @@ namespace IUHCampus.Guardian.Wardrobe
                 TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, .85f));
             m_Wardrobe.SetActive(false);
 
-            var toast = Box(root, new Vector2(.32f, .72f), new Vector2(.68f, .79f));
+            var toast = Box(root, new Vector2(.32f, .76f), new Vector2(.68f, .83f));
             m_ToastGroup = toast.parent.gameObject.AddComponent<CanvasGroup>();
             m_ToastGroup.alpha = 0f;
             m_Toast = Label(toast, "", 28, TextAnchor.MiddleCenter, Color.white);
@@ -100,6 +101,7 @@ namespace IUHCampus.Guardian.Wardrobe
         public void ShowWardrobe(bool visible)
         {
             if (m_Wardrobe.activeSelf != visible) m_Wardrobe.SetActive(visible);
+            if (visible) m_ToastGroup.alpha = 0f;
         }
 
         public void SetOutfit(string name, int index, int count, int price, int gold, OutfitButton button)
