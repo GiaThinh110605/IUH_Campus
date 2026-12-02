@@ -53,6 +53,14 @@ namespace IUHCampus.Guardian.Visual
         }
 
         private void Awake() => Initialize();
+
+        /// <summary>Re-reads the model after the wardrobe swapped it; the next grounded frame recalibrates.</summary>
+        public void Reinitialize()
+        {
+            initialized = calibrated = playerOffsetApplied = false;
+            lastOffset = 0f;
+            Initialize();
+        }
         // Restore before animation and UniVRM's 11000 LateUpdate copies world poses.
         private void Update() { if (initialized) RestoreBranches(); }
         private void LateUpdate() => AlignNow();
