@@ -85,11 +85,20 @@ namespace IUHCampus.Guardian.Wardrobe
             return World.IUHConceptPreviewController.IsAnyUIOpen();
         }
 
+        // Opening disables the controller, which would leave the player hanging mid-jump or mid-flight.
+        bool InTheAir()
+        {
+            var controller = m_Player.GetComponent<ThirdPersonController>();
+            if (controller != null && !controller.Grounded) return true;
+            var flight = m_Player.GetComponent<Combat.IUHAerialFlightController>();
+            return flight != null && flight.IsFlying;
+        }
+
         public bool TryOpen()
         {
             if (IsOpen || State == null || FindPlayer() == null) return false;
             if (!StoryComplete) { Say(LockedMessage); return false; }
-            if (OtherActivityRunning()) { Say(BusyMessage); return false; }
+            if (OtherActivityRunning() || InTheAir()) { Say(BusyMessage); return false; }
 
             IsOpen = true;
             s_OpenCount++;

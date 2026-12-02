@@ -157,6 +157,17 @@ public sealed class WardrobeTests
         Assert.That(Blocks, Is.False);
     }
 
+    [UnityTest] public IEnumerator Open_IsRefusedInTheAir()
+    {
+        MakeWardrobe();
+        yield return null;
+        tpc.GetType().GetField("Grounded").SetValue(tpc, false);
+        Assert.That((bool)Call("TryOpen"), Is.False, "the controller would freeze the player mid-jump");
+        Assert.That(tpc.enabled, Is.True);
+        tpc.GetType().GetField("Grounded").SetValue(tpc, true);
+        Assert.That((bool)Call("TryOpen"), Is.True);
+    }
+
     [UnityTest] public IEnumerator Raid_ClosesTheWardrobe()
     {
         MakeWardrobe();

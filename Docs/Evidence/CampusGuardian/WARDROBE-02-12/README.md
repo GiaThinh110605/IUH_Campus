@@ -18,6 +18,7 @@ Spec: `Docs/superpowers/specs/2026-12-02-wardrobe-design.md`. Plan: `Docs/superp
 - EditMode: 239/245. 6 test fail là `IUHARVisionTests` (phần AR của Thịnh, fail sẵn trên `main`, không liên quan).
   - Mới: `WardrobeRulesTests` 9/9, `WardrobeOutfitTests` 4/4, `WardrobeSceneTests` 1/1.
 - PlayMode: 132/132 (Editor có cửa sổ). Mới: `OutfitSwapTests` 1/1, `WardrobeTests` 7/7.
+  - Sau đó thêm `Open_IsRefusedInTheAir` (không mở khi đang nhảy/bay): chạy lại `WardrobeTests` + `OutfitSwapTests` 9/9.
   - Ở batchmode, 2 test `ActualPlayerStableGroundingPlayModeTests` báo lỗi vì `WaitForEndOfFrame` không chạy trong batchmode; chạy có cửa sổ thì pass.
 
 ## Ghi chú kỹ thuật
