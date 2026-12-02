@@ -111,9 +111,12 @@ namespace IUHCampus.EditorTools
             Cube(root, "Hoop pad", new Vector3(0, 1.02f, poleZ), new Vector3(.24f, 1.85f, .24f), pad, false);
             Cube(root, "Hoop arm", new Vector3(0, 3.35f, (poleZ + boardZ) * .5f), new Vector3(.13f, .13f, poleZ - boardZ), pole, false);
 
-            // Diagonal support strut under the arm
-            var strut = Cube(root, "Hoop strut", new Vector3(0, 2.95f, (poleZ + boardZ) * .5f + .1f), new Vector3(.08f, .08f, 1.15f), pole, false);
-            strut.transform.localRotation = Quaternion.Euler(-38f, 0f, 0f);
+            // Diagonal support strut from the pole up to the horizontal arm
+            Vector3 strutBot = new Vector3(0f, 2.45f, poleZ);
+            Vector3 strutTop = new Vector3(0f, 3.35f, boardZ + .22f);
+            Vector3 strutDir = strutTop - strutBot;
+            var strut = Cube(root, "Hoop strut", (strutBot + strutTop) * .5f, new Vector3(.08f, .08f, strutDir.magnitude), pole, false);
+            strut.transform.localRotation = Quaternion.LookRotation(strutDir);
 
             // Backboard + dark metal outer frame + red shooter's square
             float boardCenterY = 2.9f + .525f;

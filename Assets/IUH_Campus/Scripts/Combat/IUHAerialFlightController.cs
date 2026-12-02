@@ -140,35 +140,6 @@ namespace IUHCampus.Combat
             if (toggleRequested)
             {
                 ToggleFlight();
-                return;
-            }
-
-            // 2. Nhấn đúp Space (Double-tap Space)
-            bool spacePressed = false;
-#if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            {
-                spacePressed = true;
-            }
-#endif
-            try
-            {
-                if (!spacePressed && Input.GetKeyDown(KeyCode.Space)) spacePressed = true;
-            }
-            catch {}
-
-            if (spacePressed)
-            {
-                float timeSinceLast = Time.time - m_LastSpacePressTime;
-                if (timeSinceLast <= DOUBLE_TAP_WINDOW && timeSinceLast > 0.02f)
-                {
-                    ToggleFlight();
-                    m_LastSpacePressTime = -1f;
-                }
-                else
-                {
-                    m_LastSpacePressTime = Time.time;
-                }
             }
         }
 

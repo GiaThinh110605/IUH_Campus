@@ -73,7 +73,8 @@ namespace IUHCampus.Garden
             if (!allowed) return;
             int wait = manager.GetSpot(candidate).SecondsUntilReady(manager.Clock());
             label.text = wait == 0 ? "[E] Tưới hoa" : $"Tưới lại sau {wait / 60}:{wait % 60:00}";
-            label.transform.position = EdgePoint(manager.GetArea(candidate), player.position) + Vector3.up * 1.4f;
+            var area = manager.GetArea(candidate);
+            label.transform.position = new Vector3(area.center.x, area.max.y + 1.4f, area.center.z);
             FaceCamera();
         }
 

@@ -17,3 +17,7 @@ Meta license trong model cho phép mọi người dùng avatar, sử dụng thư
 | allowAntisocialOrHateUsage | false |
 
 [Giấy phép VRM 1.0](https://vrm.dev/licenses/1.0/)
+
+## Trang phục Tủ đồ (02/12/2026)
+
+`IUH_Student_Outfit_Shop1.vrm`, `IUH_Student_Outfit_Shop2.vrm`, `IUH_Student_Outfit_Shop3.vrm`: cùng nhân vật trên, người dùng đổi quần áo trong VRoid Studio và xuất VRM 1.0 ngày 02/12/2026 (file gốc `shop1/2/3.vrm`). Tác giả trong meta: pixiv VRoid Project. Giấy phép giống bảng trên (avatarPermission everyone, commercialUsage corporation, allowRedistribution true, modification allowModificationRedistribution, creditNotation required). Khoảng 30.500–31.700 tam giác, 2 vật liệu, texture 2048.
