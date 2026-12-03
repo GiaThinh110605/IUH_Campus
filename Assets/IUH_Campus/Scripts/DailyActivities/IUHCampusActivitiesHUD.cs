@@ -265,8 +265,10 @@ namespace IUHCampus.DailyActivities
         public void OpenAlbum()
         {
             if (m_AlbumModalRoot == null) return;
-            PopulateAlbumCards();
             m_AlbumModalRoot.SetActive(true);
+            var modalRt = m_AlbumModalRoot.GetComponent<RectTransform>();
+            if (modalRt != null) LayoutRebuilder.ForceRebuildLayoutImmediate(modalRt);
+            PopulateAlbumCards();
             SetUIMode(true);
 
             if (m_CloseAlbumButton != null)
@@ -301,6 +303,8 @@ namespace IUHCampus.DailyActivities
             var mgr = IUHCampusDailyActivitiesManager.Instance;
             if (mgr == null) return;
 
+            EnsureAlbumGridLayout();
+
             // Clear old cards
             for (int i = m_AlbumCardsContainer.childCount - 1; i >= 0; i--)
             {
@@ -315,18 +319,49 @@ namespace IUHCampus.DailyActivities
             }
         }
 
+        private void EnsureAlbumGridLayout()
+        {
+            var containerGo = m_AlbumCardsContainer.gameObject;
+            var hlg = containerGo.GetComponent<HorizontalLayoutGroup>();
+            if (hlg != null) DestroyImmediate(hlg);
+            var vlg = containerGo.GetComponent<VerticalLayoutGroup>();
+            if (vlg != null) DestroyImmediate(vlg);
+
+            var grid = containerGo.GetComponent<GridLayoutGroup>() ?? containerGo.AddComponent<GridLayoutGroup>();
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
+            grid.spacing = new Vector2(14f, 12f);
+            grid.padding = new RectOffset(8, 8, 4, 24);
+            grid.childAlignment = TextAnchor.UpperCenter;
+
+            var rt = m_AlbumCardsContainer as RectTransform;
+            float w = rt != null && rt.rect.width > 100f ? rt.rect.width : 940f;
+            float h = rt != null && rt.rect.height > 100f ? rt.rect.height : 390f;
+            float cellW = Mathf.Floor((w - grid.padding.horizontal - grid.spacing.x * 2f) / 3f);
+            float cellH = Mathf.Floor((h - grid.padding.vertical - grid.spacing.y) / 2f);
+            grid.cellSize = new Vector2(Mathf.Max(220f, cellW), Mathf.Clamp(cellH, 136f, 185f));
+
+            if (m_CloseAlbumButton != null)
+            {
+                var btnRt = m_CloseAlbumButton.GetComponent<RectTransform>();
+                if (btnRt != null)
+                {
+                    btnRt.anchorMin = btnRt.anchorMax = new Vector2(0.5f, 0f);
+                    btnRt.pivot = new Vector2(0.5f, 0f);
+                    btnRt.anchoredPosition = new Vector2(0f, 14f);
+                }
+            }
+        }
+
         private GameObject CreateCardUI(CheckInRecord spot)
         {
             GameObject card = new GameObject("Card_" + spot.spotId, typeof(RectTransform), typeof(Image));
             var cardImg = card.GetComponent<Image>();
-            cardImg.color = spot.isUnlocked ? new Color(0.12f, 0.16f, 0.24f, 0.95f) : new Color(0.1f, 0.1f, 0.12f, 0.85f);
-
-            var rt = card.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(240f, 320f);
+            cardImg.color = spot.isUnlocked ? new Color(0.10f, 0.16f, 0.25f, 0.96f) : new Color(0.11f, 0.12f, 0.15f, 0.90f);
 
             // Outline / Frame
             var outline = card.AddComponent<Outline>();
-            outline.effectColor = spot.isUnlocked ? new Color(0f, 0.85f, 1f, 0.8f) : new Color(0.4f, 0.4f, 0.4f, 0.4f);
+            outline.effectColor = spot.isUnlocked ? new Color(0.15f, 0.85f, 1f, 0.85f) : new Color(0.45f, 0.45f, 0.5f, 0.45f);
             outline.effectDistance = new Vector2(2f, -2f);
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -346,14 +381,13 @@ namespace IUHCampus.DailyActivities
             titleTxt.fontSize = 15;
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.alignment = TextAnchor.MiddleCenter;
-            titleTxt.color = spot.isUnlocked ? new Color(1f, 0.9f, 0.3f) : new Color(0.6f, 0.6f, 0.6f);
+            titleTxt.color = spot.isUnlocked ? new Color(1f, 0.88f, 0.30f) : new Color(0.68f, 0.70f, 0.75f);
 
             var titleRt = titleGo.GetComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0f, 1f);
-            titleRt.anchorMax = new Vector2(1f, 1f);
-            titleRt.pivot = new Vector2(0.5f, 1f);
-            titleRt.anchoredPosition = new Vector2(0f, -12f);
-            titleRt.sizeDelta = new Vector2(-16f, 34f);
+            titleRt.anchorMin = new Vector2(0.05f, 0.74f);
+            titleRt.anchorMax = new Vector2(0.95f, 0.96f);
+            titleRt.offsetMin = Vector2.zero;
+            titleRt.offsetMax = Vector2.zero;
         }
 
         private static void CreateCardPhotoBox(Transform parent, CheckInRecord spot, Font font)
@@ -361,28 +395,29 @@ namespace IUHCampus.DailyActivities
             GameObject photoBox = new GameObject("PhotoBox", typeof(RectTransform), typeof(Image));
             photoBox.transform.SetParent(parent, false);
             var photoImg = photoBox.GetComponent<Image>();
-            photoImg.color = spot.isUnlocked ? new Color(0.15f, 0.35f, 0.5f, 1f) : new Color(0.2f, 0.2f, 0.2f, 0.8f);
+            photoImg.color = spot.isUnlocked ? new Color(0.12f, 0.34f, 0.48f, 0.95f) : new Color(0.19f, 0.20f, 0.23f, 0.85f);
 
             var photoRt = photoBox.GetComponent<RectTransform>();
-            photoRt.anchorMin = new Vector2(0.5f, 0.5f);
-            photoRt.anchorMax = new Vector2(0.5f, 0.5f);
-            photoRt.sizeDelta = new Vector2(210f, 130f);
-            photoRt.anchoredPosition = new Vector2(0f, 30f);
+            photoRt.anchorMin = new Vector2(0.06f, 0.52f);
+            photoRt.anchorMax = new Vector2(0.94f, 0.72f);
+            photoRt.offsetMin = Vector2.zero;
+            photoRt.offsetMax = Vector2.zero;
 
             GameObject stampGo = new GameObject("Stamp", typeof(RectTransform), typeof(Text));
             stampGo.transform.SetParent(photoBox.transform, false);
             var stampTxt = stampGo.GetComponent<Text>();
             stampTxt.font = font;
-            stampTxt.text = spot.isUnlocked ? "📸 ĐÃ CHECK-IN" : "🔒 CHƯA KHÁM PHÁ";
-            stampTxt.fontSize = 14;
+            stampTxt.text = spot.isUnlocked ? "ĐÃ CHECK-IN" : "CHƯA KHÁM PHÁ";
+            stampTxt.fontSize = 13;
             stampTxt.fontStyle = FontStyle.Bold;
             stampTxt.alignment = TextAnchor.MiddleCenter;
-            stampTxt.color = spot.isUnlocked ? new Color(0.3f, 1f, 0.5f) : new Color(0.7f, 0.7f, 0.7f);
+            stampTxt.color = spot.isUnlocked ? new Color(0.32f, 1f, 0.55f) : new Color(0.72f, 0.74f, 0.78f);
 
             var stampRt = stampGo.GetComponent<RectTransform>();
             stampRt.anchorMin = Vector2.zero;
             stampRt.anchorMax = Vector2.one;
-            stampRt.sizeDelta = Vector2.zero;
+            stampRt.offsetMin = Vector2.zero;
+            stampRt.offsetMax = Vector2.zero;
         }
 
         private static void CreateCardDescription(Transform parent, CheckInRecord spot, Font font)
@@ -391,17 +426,18 @@ namespace IUHCampus.DailyActivities
             descGo.transform.SetParent(parent, false);
             var descTxt = descGo.GetComponent<Text>();
             descTxt.font = font;
-            descTxt.text = spot.isUnlocked ? $"{spot.description}\n\n<i>{spot.badgeName}</i>" : "Hãy tìm đến địa điểm này trong khuôn viên để chụp ảnh và mở khóa kỷ niệm!";
+            descTxt.text = spot.isUnlocked ? $"{spot.description}\n<color=#FDE047><i>{spot.badgeName}</i></color>" : "Hãy tìm đến địa điểm này trong khuôn viên để check-in và mở khóa kỷ niệm!";
+            descTxt.supportRichText = true;
             descTxt.fontSize = 11;
-            descTxt.color = spot.isUnlocked ? new Color(0.9f, 0.95f, 1f, 0.9f) : new Color(0.5f, 0.5f, 0.5f, 0.8f);
+            descTxt.lineSpacing = 1.08f;
+            descTxt.color = spot.isUnlocked ? new Color(0.90f, 0.95f, 1f, 0.92f) : new Color(0.58f, 0.60f, 0.65f, 0.85f);
             descTxt.alignment = TextAnchor.UpperLeft;
 
             var descRt = descGo.GetComponent<RectTransform>();
-            descRt.anchorMin = new Vector2(0f, 0f);
-            descRt.anchorMax = new Vector2(1f, 0.5f);
-            descRt.pivot = new Vector2(0.5f, 0.5f);
-            descRt.anchoredPosition = new Vector2(0f, -50f);
-            descRt.sizeDelta = new Vector2(-20f, 75f);
+            descRt.anchorMin = new Vector2(0.06f, 0.05f);
+            descRt.anchorMax = new Vector2(0.94f, 0.48f);
+            descRt.offsetMin = Vector2.zero;
+            descRt.offsetMax = Vector2.zero;
         }
 
         // ================= SHUTTER FLASH ================= //

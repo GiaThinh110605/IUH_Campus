@@ -36,6 +36,16 @@ namespace IUHCampus.Guardian.Story
         public bool IsAftershockActive => aftershockSchedule != null && aftershockSchedule.IsActive;
         public bool IsDialogueBusy => ui != null && ui.IsBusy;
         public bool IsShopOpen => shop != null && shop.IsOpen;
+        public int CheckpointCount => m_StoryScript != null ? StoryCheckpoints.CheckpointCount(m_StoryScript.chapters.Length) : 0;
+        public int CurrentCheckpointIndex => m_StoryScript != null && progress != null
+            ? StoryCheckpoints.CheckpointOf(progress, m_StoryScript.chapters.Length) : -1;
+
+        public string GetCheckpointLabel(int checkpoint)
+        {
+            if (m_StoryScript == null) return "";
+            var titles = System.Array.ConvertAll(m_StoryScript.chapters, c => c.title);
+            return StoryCheckpoints.CheckpointLabel(checkpoint, m_StoryScript.chapters.Length, titles);
+        }
 
         /// <summary>Show lines in the story dialogue box; villain lines use GLITCH's name and red colour.</summary>
         public IEnumerator SayAs(IReadOnlyList<string> lines, bool villain) => villain ? SayVillain(lines) : Say(lines);
@@ -341,6 +351,23 @@ namespace IUHCampus.Guardian.Story
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        public void JumpToCheckpoint(int checkpoint)
+        {
+            if (m_StoryScript == null || progress == null)
+                return;
+            int chapterCount = m_StoryScript.chapters.Length;
+            int count = StoryCheckpoints.CheckpointCount(chapterCount);
+            if (checkpoint < 0 || checkpoint >= count)
+                return;
+            var nextProgress = StoryCheckpoints.CreateAtCheckpoint(checkpoint, m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
+            var titles = System.Array.ConvertAll(m_StoryScript.chapters, c => c.title);
+            pendingDemoCaption = StoryCheckpoints.CheckpointLabel(checkpoint, chapterCount, titles);
+            PlayerPrefs.SetString(ProgressKey, nextProgress.Serialize());
+            PlayerPrefs.Save();
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         void JumpCheckpoint(int delta)
         {
             if (m_StoryScript == null || progress == null)
@@ -349,22 +376,15 @@ namespace IUHCampus.Guardian.Story
             int count = StoryCheckpoints.CheckpointCount(chapterCount);
             int current = StoryCheckpoints.CheckpointOf(progress, chapterCount);
             int next = (current + delta + count) % count;
-            var nextProgress = StoryCheckpoints.CreateAtCheckpoint(next, m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
-            var titles = System.Array.ConvertAll(m_StoryScript.chapters, c => c.title);
-            pendingDemoCaption = StoryCheckpoints.CheckpointLabel(next, chapterCount, titles);
-            PlayerPrefs.SetString(ProgressKey, nextProgress.Serialize());
-            PlayerPrefs.Save();
-            Time.timeScale = 1;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            JumpToCheckpoint(next);
         }
 
         void Update()
         {
-            if (!Application.isEditor && !Debug.isDebugBuild)
-                return;
             bool resetPressed = false;
             bool f10Pressed = false;
             bool shiftHeld = false;
+            int directCheckpoint = -1;
 #if ENABLE_INPUT_SYSTEM
             var keyboard = Keyboard.current;
             if (keyboard != null)
@@ -372,13 +392,38 @@ namespace IUHCampus.Guardian.Story
                 resetPressed = keyboard.f9Key.wasPressedThisFrame;
                 f10Pressed = keyboard.f10Key.wasPressedThisFrame;
                 shiftHeld = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+                bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
+                if (altHeld)
+                {
+                    if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) directCheckpoint = 0;
+                    else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) directCheckpoint = 1;
+                    else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) directCheckpoint = 2;
+                    else if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame) directCheckpoint = 3;
+                    else if (keyboard.digit5Key.wasPressedThisFrame || keyboard.numpad5Key.wasPressedThisFrame) directCheckpoint = 4;
+                    else if (keyboard.digit6Key.wasPressedThisFrame || keyboard.numpad6Key.wasPressedThisFrame) directCheckpoint = 5;
+                    else if (keyboard.digit7Key.wasPressedThisFrame || keyboard.numpad7Key.wasPressedThisFrame) directCheckpoint = 6;
+                    else if (keyboard.digit8Key.wasPressedThisFrame || keyboard.numpad8Key.wasPressedThisFrame) directCheckpoint = 7;
+                }
             }
 #elif ENABLE_LEGACY_INPUT_MANAGER
             resetPressed = Input.GetKeyDown(KeyCode.F9);
             f10Pressed = Input.GetKeyDown(KeyCode.F10);
             shiftHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool altHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+            if (altHeld)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
+                    {
+                        directCheckpoint = i;
+                        break;
+                    }
+                }
+            }
 #endif
             if (resetPressed) ResetStory();
+            else if (directCheckpoint >= 0) JumpToCheckpoint(directCheckpoint);
             else if (f10Pressed) JumpCheckpoint(shiftHeld ? -1 : 1);
         }
     }
