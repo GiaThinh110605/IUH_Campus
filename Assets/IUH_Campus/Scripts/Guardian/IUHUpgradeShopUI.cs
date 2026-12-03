@@ -119,12 +119,15 @@ namespace IUHCampus.Guardian
                 if (m_IsOpen) CloseShop();
                 return;
             }
-            // Toggle with key 'B' or 'I' or mobile VirtualBackpackPressed
-            if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.I) || IUHCampus.Core.IUHInputHelper.VirtualBackpackPressed)
+            // [B] opens Upgrades tab (0); [I] or mobile backpack opens Inventory tab (1).
+            bool bPressed = Input.GetKeyDown(KeyCode.B);
+            bool iPressed = Input.GetKeyDown(KeyCode.I) || IUHCampus.Core.IUHInputHelper.VirtualBackpackPressed;
+            if (bPressed || iPressed)
             {
                 IUHCampus.Core.IUHInputHelper.VirtualBackpackPressed = false;
-                if (m_IsOpen) CloseShop();
-                else OpenShop();
+                int targetTab = iPressed && !bPressed ? 1 : 0;
+                if (m_IsOpen && m_CurrentTab == targetTab) CloseShop();
+                else OpenShop(targetTab);
             }
             else if (m_IsOpen && Input.GetKeyDown(KeyCode.Escape))
             {
