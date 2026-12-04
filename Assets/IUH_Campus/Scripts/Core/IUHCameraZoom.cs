@@ -21,11 +21,15 @@ namespace IUHCampus.Core
         private const string PrefKey = "IUH_CameraDistance";
         private static float? s_Distance;
 
+        /// <summary>Framing a screen needs for a while (the wardrobe), without changing the saved wheel distance.</summary>
+        public static float? TemporaryDistance { get; set; }
+
         /// <summary>Distance the player picked with the wheel (aiming still pulls in closer).</summary>
         public static float Distance
         {
             get
             {
+                if (TemporaryDistance.HasValue) return TemporaryDistance.Value;
                 if (s_Distance == null) s_Distance = Mathf.Clamp(PlayerPrefs.GetFloat(PrefKey, DefaultDistance), MinDistance, MaxDistance);
                 return s_Distance.Value;
             }

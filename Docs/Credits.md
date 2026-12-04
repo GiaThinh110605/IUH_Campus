@@ -19,8 +19,12 @@
 
 ## UI Icons (29/11/2026)
 
-- game-icons.net — bộ 10 icon PNG cho nút Skill, Cửa hàng và Kho đồ (Lorc, Delapouite, sbed, Faithtoken và các tác giả khác trên game-icons.net), [nguồn](https://game-icons.net/), [chi tiết](../Assets/IUH_Campus/ThirdParty/Icons/GameIcons/SOURCE.md); CC BY 3.0.
+- game-icons.net — bộ 10 icon PNG cho nút Skill, Cửa hàng và Kho đồ (Lorc, Delapouite, sbed, Faithtoken theo CC BY 3.0; Zeromancer theo CC0), [nguồn](https://game-icons.net/), [chi tiết](../Assets/IUH_Campus/ThirdParty/Icons/GameIcons/SOURCE.md).
 
 ## Đạo cụ bàn ghế & dù sân trường (30/11/2026)
 
 - Poly Pizza — `Table` (Quaternius, CC0 1.0), `Stool` (iPoly3D, CC-BY 3.0), `Umbrella` (Poly by Google, CC-BY 3.0), [chi tiết](../Assets/IUH_Campus/ThirdParty/PolyPizza/CampusSeating/SOURCE.md).
+
+## Trang phục Tủ đồ VRoid (02/12/2026)
+
+- pixiv VRoid Project, © pixiv Inc. — 3 bộ trang phục `IUH_Student_Outfit_Shop1.vrm`, `IUH_Student_Outfit_Shop2.vrm`, `IUH_Student_Outfit_Shop3.vrm` do người dùng xuất từ VRoid Studio ngày 02/12/2026. VRM 1.0 credit required; cho phép phân phối/chỉnh sửa theo metadata. [Nguồn và toàn bộ license](../Assets/IUH_Campus/ThirdParty/VRoid/Player/SOURCE.md) · [Giấy phép VRM 1.0](https://vrm.dev/licenses/1.0/).

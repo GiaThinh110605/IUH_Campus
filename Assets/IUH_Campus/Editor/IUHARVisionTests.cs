@@ -13,14 +13,14 @@ namespace IUHCampus.Editor
             // Tình huống: Người chơi quét màn hình Laptop đang mở trang web / tài liệu / code màu sáng
             var f = new VisionFeatures
             {
-                globalContrast = 85f,
-                avgPatchStdDev = 7.5f,
-                maxPatchStdDev = 16.0f,
-                richTexturePatchCount = 5,
+                globalContrast = 105f,
+                avgPatchStdDev = 12.5f,
+                maxPatchStdDev = 24.0f,
+                richTexturePatchCount = 14,
                 brightPaperRatio = 0.55f, // Trình duyệt/tài liệu nền sáng
-                darkPixelsRatio = 0.12f,  // Viền bezel máy tính / thanh tiêu đề / dock
+                darkPixelsRatio = 0.22f,  // Viền bezel máy tính / thanh tiêu đề / dock
                 avgColorSat = 0.15f,
-                microEdgeFraction = 0.042f,
+                microEdgeFraction = 0.062f,
                 highFreqTextLines = 3,    // Chữ in trên trang web
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 32
@@ -43,9 +43,9 @@ namespace IUHCampus.Editor
             var f = new VisionFeatures
             {
                 globalContrast = 110f,
-                avgPatchStdDev = 9.2f,
+                avgPatchStdDev = 11.5f,
                 maxPatchStdDev = 22.0f,
-                richTexturePatchCount = 8,
+                richTexturePatchCount = 12,
                 brightPaperRatio = 0.05f,
                 darkPixelsRatio = 0.25f, // Bàn phím tối màu
                 avgColorSat = 0.08f,
@@ -70,13 +70,13 @@ namespace IUHCampus.Editor
             var f = new VisionFeatures
             {
                 globalContrast = 135f,
-                avgPatchStdDev = 8.0f,
-                maxPatchStdDev = 18.5f,
-                richTexturePatchCount = 7,
+                avgPatchStdDev = 12.0f,
+                maxPatchStdDev = 24.5f,
+                richTexturePatchCount = 14,
                 brightPaperRatio = 0.02f,
                 darkPixelsRatio = 0.58f, // Nền tối
                 avgColorSat = 0.22f,     // Syntax highlighting
-                microEdgeFraction = 0.048f,
+                microEdgeFraction = 0.060f,
                 highFreqTextLines = 4,
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 40
@@ -95,14 +95,14 @@ namespace IUHCampus.Editor
             // Tình huống: Quét sách giáo trình thật khi đang chọn Tab Sách (targetPropIndex = 2)
             var f = new VisionFeatures
             {
-                globalContrast = 72f,
-                avgPatchStdDev = 6.8f,
-                maxPatchStdDev = 15.0f,
-                richTexturePatchCount = 5,
-                brightPaperRatio = 0.70f, // Trang sách giấy trắng
-                darkPixelsRatio = 0.04f,  // Chỉ có mực in, không có viền bezel máy tính
-                avgColorSat = 0.04f,
-                microEdgeFraction = 0.045f,
+                globalContrast = 95f,
+                avgPatchStdDev = 10.5f,
+                maxPatchStdDev = 20.0f,
+                richTexturePatchCount = 10,
+                brightPaperRatio = 0.65f, // Trang sách giấy trắng
+                darkPixelsRatio = 0.08f,  // Chỉ có mực in, không có viền bezel máy tính
+                avgColorSat = 0.05f,
+                microEdgeFraction = 0.065f,
                 highFreqTextLines = 3,    // Dòng chữ in
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 36
@@ -148,14 +148,14 @@ namespace IUHCampus.Editor
             // Tình huống: Quét Balo vải đen/xám có quai đeo và khối 3D (targetPropIndex = 0)
             var f = new VisionFeatures
             {
-                globalContrast = 75f,
-                avgPatchStdDev = 5.2f,
-                maxPatchStdDev = 14.5f,
-                richTexturePatchCount = 3,
+                globalContrast = 90f,
+                avgPatchStdDev = 10.2f,
+                maxPatchStdDev = 21.0f,
+                richTexturePatchCount = 10,
                 brightPaperRatio = 0.06f,
                 darkPixelsRatio = 0.38f, // Vải balo tối màu
-                avgColorSat = 0.12f,
-                microEdgeFraction = 0.040f,
+                avgColorSat = 0.14f,
+                microEdgeFraction = 0.048f,
                 highFreqTextLines = 0,
                 mediumFreqKeyLines = 0,
                 totalScanTransitions = 8
@@ -200,7 +200,8 @@ namespace IUHCampus.Editor
         [Test]
         public static void Test_SynthesizedPixels_LaptopScreenWithBezel()
         {
-            // Tạo ảnh tổng hợp 128x128 mô phỏng màn hình laptop: viền đen (bezel) xung quanh và nội dung sáng bên trong
+            // Tạo ảnh tổng hợp 128x128 mô phỏng màn hình laptop trong vùng ROI (20%..80%):
+            // viền đen (bezel) + thanh công cụ tối màu + nội dung chữ/UI tương phản cao bên trong
             int w = 128;
             int h = 128;
             Color32[] pixels = new Color32[w * h];
@@ -209,19 +210,19 @@ namespace IUHCampus.Editor
             {
                 for (int x = 0; x < w; x++)
                 {
-                    bool isBezel = (x < 12 || x > w - 12 || y < 12 || y > h - 12);
+                    bool isBezel = (x < 34 || x > w - 34 || y < 34 || y > h - 34);
                     if (isBezel)
                     {
-                        pixels[y * w + x] = new Color32(25, 25, 25, 255); // Viền đen bezel
+                        pixels[y * w + x] = new Color32(25, 25, 28, 255); // Viền đen bezel nằm trong ROI
                     }
                     else
                     {
-                        // Nội dung màn hình: nền sáng và các dòng chữ/cửa sổ
-                        bool isTextLine = (y % 14 >= 5 && y % 14 <= 7) && (x % 8 >= 2 && x % 8 <= 5);
+                        // Nội dung màn hình: nền sáng và các dòng chữ/cửa sổ sắc nét
+                        bool isTextLine = (y % 8 >= 2 && y % 8 <= 4) && (x % 6 >= 1 && x % 6 <= 3);
                         if (isTextLine)
-                            pixels[y * w + x] = new Color32(30, 30, 40, 255); // Chữ tối
+                            pixels[y * w + x] = new Color32(25, 30, 45, 255); // Chữ tối
                         else
-                            pixels[y * w + x] = new Color32(230, 235, 240, 255); // Nền sáng
+                            pixels[y * w + x] = new Color32(235, 240, 248, 255); // Nền sáng
                     }
                 }
             }

@@ -62,7 +62,11 @@ namespace IUHCampus.Guardian.Basketball
 
         float CurrentCursor => BasketballRules.Cursor(Time.time - m_PhaseStart, BasketballRules.CursorSpeed(Made));
 
-        void Awake() => m_HUD = IUHBasketballHUD.Create();
+        void Awake()
+        {
+            m_HUD = IUHBasketballHUD.Create();
+            m_HUD.OnExitClicked += Exit;
+        }
 
         void OnDestroy()
         {
@@ -504,6 +508,8 @@ namespace IUHCampus.Guardian.Basketball
 
         static bool ClickPressed()
         {
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+                return false;
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;
 #endif

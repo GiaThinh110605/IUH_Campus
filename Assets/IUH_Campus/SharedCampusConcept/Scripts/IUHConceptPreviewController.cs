@@ -178,6 +178,8 @@ namespace IUHCampus.World
                 return true;
             if (IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth.BlocksExplorationInput)
                 return true;
+            if (IUHCampus.Guardian.Wardrobe.IUHWardrobe.BlocksExplorationInput)
+                return true;
             return false;
         }
 

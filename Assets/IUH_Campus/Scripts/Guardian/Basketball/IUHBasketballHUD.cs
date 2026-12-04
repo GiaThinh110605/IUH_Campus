@@ -38,6 +38,7 @@ namespace IUHCampus.Guardian.Basketball
 
         public string StatusText => m_BallLabel.text + " · " + m_BestLabel.text;
         public string ResultText => m_Result.text;
+        public event System.Action OnExitClicked;
 
         sealed class Bar
         {
@@ -56,6 +57,7 @@ namespace IUHCampus.Guardian.Basketball
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            go.AddComponent<GraphicRaycaster>();
             var hud = go.AddComponent<IUHBasketballHUD>();
             hud.Build(go.transform);
             return hud;
@@ -102,9 +104,17 @@ namespace IUHCampus.Guardian.Basketball
             m_BestLabel = Label(Child(board, new Vector2(.36f, .05f), new Vector2(.67f, .31f)), "", 21, TextAnchor.MiddleLeft, Color.white);
             Label(Child(board, new Vector2(.64f, .05f), new Vector2(.94f, .31f)), $"+{BasketballRules.GoldPerBasket} Vàng/quả", 19, TextAnchor.MiddleRight, Gold);
 
-            // Exit hint (top-right)
+            // Exit hint (top-right, clickable)
             var exit = RoundedBox(m_Game.transform, "Exit", new Vector2(.885f, .92f), new Vector2(.985f, .975f), Panel, PanelBorder);
             Label(exit, "<color=#FFC940><b>[Esc]</b></color> Thoát", 23, TextAnchor.MiddleCenter, Color.white);
+            var exitImg = exit.GetComponent<Image>();
+            if (exitImg != null)
+            {
+                exitImg.raycastTarget = true;
+                var exitBtn = exit.gameObject.AddComponent<Button>();
+                exitBtn.targetGraphic = exitImg;
+                exitBtn.onClick.AddListener(() => OnExitClicked?.Invoke());
+            }
 
             // Direction fuel-gauge (bottom-centre)
             var dirPanel = RoundedBox(m_Game.transform, "DirectionGauge", new Vector2(.34f, .025f), new Vector2(.66f, .285f), Panel, PanelBorder);
