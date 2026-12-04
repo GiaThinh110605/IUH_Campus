@@ -53,7 +53,14 @@ namespace IUHCampus.Guardian.Wardrobe
             m_Player = player;
         }
 
-        void Awake() => m_HUD = IUHWardrobeHUD.Create();
+        void Awake()
+        {
+            m_HUD = IUHWardrobeHUD.Create();
+            m_HUD.OnPrevClicked += Prev;
+            m_HUD.OnNextClicked += Next;
+            m_HUD.OnConfirmClicked += Confirm;
+            m_HUD.OnCloseClicked += Close;
+        }
 
         void Start()
         {

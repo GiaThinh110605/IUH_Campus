@@ -30,6 +30,11 @@ namespace IUHCampus.Guardian.Wardrobe
         public string ActionText => m_Action.text;
         public string ToastText => m_ToastGroup.alpha > 0f ? m_Toast.text : "";
 
+        public event System.Action OnPrevClicked;
+        public event System.Action OnNextClicked;
+        public event System.Action OnConfirmClicked;
+        public event System.Action OnCloseClicked;
+
         public static IUHWardrobeHUD Create()
         {
             var go = new GameObject("Wardrobe HUD", typeof(RectTransform));
@@ -39,6 +44,7 @@ namespace IUHCampus.Guardian.Wardrobe
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            go.AddComponent<GraphicRaycaster>();
             var hud = go.AddComponent<IUHWardrobeHUD>();
             hud.Build(go.transform);
             return hud;
@@ -57,14 +63,21 @@ namespace IUHCampus.Guardian.Wardrobe
 
             var hints = Box(m_Wardrobe.transform, new Vector2(.80f, .885f), new Vector2(.985f, .955f));
             Label(hints, "<b>[Esc]</b> Thoát", 24, TextAnchor.MiddleCenter, Color.white);
+            MakeClickable(hints, () => OnCloseClicked?.Invoke());
 
             // Right of the player (the camera keeps the player in the centre), so the card never covers the outfit.
             var card = Box(m_Wardrobe.transform, new Vector2(.655f, .34f), new Vector2(.965f, .62f));
             var stripe = Img(card, new Vector2(.03f, .955f), new Vector2(.97f, .985f), Accent);
             stripe.sprite = null;
 
-            Label(Area(card, new Vector2(.02f, .64f), new Vector2(.14f, .92f)), "◀", 44, TextAnchor.MiddleCenter, Accent);
-            Label(Area(card, new Vector2(.86f, .64f), new Vector2(.98f, .92f)), "▶", 44, TextAnchor.MiddleCenter, Accent);
+            var prevArea = Area(card, new Vector2(.02f, .64f), new Vector2(.14f, .92f));
+            Label(prevArea, "◀", 44, TextAnchor.MiddleCenter, Accent);
+            MakeClickable(prevArea, () => OnPrevClicked?.Invoke());
+
+            var nextArea = Area(card, new Vector2(.86f, .64f), new Vector2(.98f, .92f));
+            Label(nextArea, "▶", 44, TextAnchor.MiddleCenter, Accent);
+            MakeClickable(nextArea, () => OnNextClicked?.Invoke());
+
             m_Name = Label(Area(card, new Vector2(.14f, .66f), new Vector2(.86f, .93f)), "", 36, TextAnchor.MiddleCenter, Color.white);
             m_Name.fontStyle = FontStyle.Bold;
             m_Count = Label(Area(card, new Vector2(.14f, .55f), new Vector2(.86f, .68f)), "", 20, TextAnchor.MiddleCenter, new Color(.75f, .78f, .85f));
@@ -74,6 +87,7 @@ namespace IUHCampus.Guardian.Wardrobe
             m_ActionFill = Img(card, new Vector2(.22f, .08f), new Vector2(.78f, .33f), BuyGreen);
             m_Action = Label(m_ActionFill.transform, "", 28, TextAnchor.MiddleCenter, Color.white);
             m_Action.fontStyle = FontStyle.Bold;
+            MakeClickable(m_ActionFill.rectTransform, () => OnConfirmClicked?.Invoke());
 
             var help = Area(m_Wardrobe.transform, new Vector2(.25f, .005f), new Vector2(.75f, .048f));
             Label(help, "<b>[A/D]</b> Đổi bộ   ·   <b>[Kéo chuột]</b> Xoay nhân vật   ·   <b>[E]</b> Mua / Mặc", 20,
@@ -148,6 +162,20 @@ namespace IUHCampus.Guardian.Wardrobe
             img.color = color;
             img.raycastTarget = false;
             return img;
+        }
+
+        static void MakeClickable(RectTransform target, System.Action onClick)
+        {
+            var img = target.GetComponent<Image>();
+            if (img == null)
+            {
+                img = target.gameObject.AddComponent<Image>();
+                img.color = Color.clear;
+            }
+            img.raycastTarget = true;
+            var btn = target.gameObject.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.onClick.AddListener(() => onClick?.Invoke());
         }
 
         static RectTransform Area(Transform parent, Vector2 min, Vector2 max)
