@@ -176,6 +176,8 @@ namespace IUHCampus.World
                 return true;
             if (IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput)
                 return true;
+            if (IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth.BlocksExplorationInput)
+                return true;
             return false;
         }
 
