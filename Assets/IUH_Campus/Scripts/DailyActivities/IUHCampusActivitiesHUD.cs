@@ -163,11 +163,19 @@ namespace IUHCampus.DailyActivities
             var studentGo = GameObject.Find("Campus Student");
             if (studentGo != null)
             {
-                var previewCtrl = studentGo.GetComponent<IUHCampus.World.IUHConceptPreviewController>();
-                if (previewCtrl != null) previewCtrl.Apply();
-
                 var tpc = studentGo.GetComponent<StarterAssets.ThirdPersonController>();
-                if (tpc != null) tpc.enabled = !isOpen;
+                if (tpc != null)
+                {
+                    tpc.ResetMotion();
+                    tpc.enabled = !isOpen;
+                }
+
+                var previewCtrl = studentGo.GetComponent<IUHCampus.World.IUHConceptPreviewController>();
+                if (previewCtrl != null)
+                {
+                    if (!isOpen) previewCtrl.ClearFreeCursor();
+                    else previewCtrl.Apply();
+                }
             }
         }
 

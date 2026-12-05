@@ -216,7 +216,11 @@ namespace IUHCampus.Combat
             m_IsDead = true;
 
             // Disable player control
-            if (m_ThirdPersonController != null) m_ThirdPersonController.enabled = false;
+            if (m_ThirdPersonController != null)
+            {
+                m_ThirdPersonController.ResetMotion();
+                m_ThirdPersonController.enabled = false;
+            }
 
             // Play Death Animation
             if (m_Animator != null)
