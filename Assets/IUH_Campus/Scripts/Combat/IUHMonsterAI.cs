@@ -113,6 +113,12 @@ namespace IUHCampus.Combat
                 return;
             }
 
+            if (IUHCampus.Guardian.Story.IUHStoryDirector.Instance != null && IUHCampus.Guardian.Story.IUHStoryDirector.Instance.IsDialogueBusy)
+            {
+                PlayAnim("Idle", 0.2f);
+                return;
+            }
+
             if (m_PlayerTransform == null)
             {
                 FindPlayer();

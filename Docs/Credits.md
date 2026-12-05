@@ -28,3 +28,7 @@
 ## Trang phục Tủ đồ VRoid (02/12/2026)
 
 - pixiv VRoid Project, © pixiv Inc. — 3 bộ trang phục `IUH_Student_Outfit_Shop1.vrm`, `IUH_Student_Outfit_Shop2.vrm`, `IUH_Student_Outfit_Shop3.vrm` do người dùng xuất từ VRoid Studio ngày 02/12/2026. VRM 1.0 credit required; cho phép phân phối/chỉnh sửa theo metadata. [Nguồn và toàn bộ license](../Assets/IUH_Campus/ThirdParty/VRoid/Player/SOURCE.md) · [Giấy phép VRM 1.0](https://vrm.dev/licenses/1.0/).
+
+## Vũ khí Plasma Blaster (05/12/2026)
+
+- Blaster Kit (2.1) — Kenney, [nguồn](https://kenney.nl/assets/blaster-kit), [chi tiết](../Assets/IUH_Campus/ThirdParty/Kenney/BlasterKit/SOURCE.md), [giấy phép](../Assets/IUH_Campus/ThirdParty/Kenney/BlasterKit/LICENSE.txt); CC0 1.0. Dùng 1 model: `blaster-g.glb` làm vũ khí cầm tay cho nhân vật sinh viên.

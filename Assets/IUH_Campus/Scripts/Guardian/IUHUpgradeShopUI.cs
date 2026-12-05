@@ -169,13 +169,23 @@ namespace IUHCampus.Guardian
         {
             if (m_PlayerController == null || m_PlayerInputs == null) FindPlayer();
 
-            if (m_PlayerController != null) m_PlayerController.enabled = enabled;
+            if (m_PlayerController != null)
+            {
+                m_PlayerController.ResetMotion();
+                m_PlayerController.enabled = enabled;
+            }
             if (m_PlayerInputs != null)
             {
                 m_PlayerInputs.cursorLocked = enabled;
                 m_PlayerInputs.cursorInputForLook = enabled;
                 m_PlayerInputs.move = Vector2.zero;
                 m_PlayerInputs.look = Vector2.zero;
+            }
+
+            if (enabled && m_PlayerController != null)
+            {
+                var previewCtrl = m_PlayerController.GetComponent<IUHCampus.World.IUHConceptPreviewController>();
+                if (previewCtrl != null) previewCtrl.ClearFreeCursor();
             }
 
             Cursor.lockState = enabled ? CursorLockMode.Locked : CursorLockMode.None;

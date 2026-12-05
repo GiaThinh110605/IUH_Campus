@@ -23,6 +23,19 @@ namespace IUHCampus.Guardian.Wardrobe
             var visualNames = new HashSet<string>();
             foreach (Transform child in copy.transform) visualNames.Add(child.name);
 
+            // Preserve equipped hand weapon across outfit swaps so changing clothes never deletes the blaster.
+            Transform weapon = FindDeep(root, "IUH_CYBER_PLASMA_RIFLE");
+            Vector3 weaponLocalPos = Vector3.zero;
+            Quaternion weaponLocalRot = Quaternion.identity;
+            Vector3 weaponLocalScale = Vector3.one;
+            if (weapon != null)
+            {
+                weaponLocalPos = weapon.localPosition;
+                weaponLocalRot = weapon.localRotation;
+                weaponLocalScale = weapon.localScale;
+                weapon.SetParent(root, false);
+            }
+
             // Vrm10Instance caches the old skeleton privately, so it is replaced, not reused (one per object).
             var oldVrm = player.GetComponent<UniVRM10.Vrm10Instance>();
             bool hadVrm = oldVrm != null;
@@ -52,10 +65,26 @@ namespace IUHCampus.Guardian.Wardrobe
                 animator.avatar = source.avatar;
                 animator.Rebind();
             }
+
+            if (weapon != null)
+            {
+                Transform newRightHand = animator != null ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+                if (newRightHand == null) newRightHand = FindDeep(root, "J_Bip_R_Hand");
+                if (newRightHand != null)
+                {
+                    weapon.SetParent(newRightHand, false);
+                    weapon.localPosition = weaponLocalPos;
+                    weapon.localRotation = weaponLocalRot;
+                    weapon.localScale = weaponLocalScale;
+                }
+            }
             Object.Destroy(holder);
 
             var grounder = player.GetComponent<Visual.IUHVisualFeetGrounder>();
             if (grounder != null) grounder.Reinitialize();
+
+            var blasterPose = player.GetComponent<IUHCampus.Combat.IUHBlasterHandPose>();
+            if (blasterPose != null) blasterPose.RebindSkeleton();
         }
 
         // References inside the copy point at the moved objects, so a JSON round trip re-targets them.
@@ -63,6 +92,18 @@ namespace IUHCampus.Guardian.Wardrobe
         {
             if (from == null || to == null) return;
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(from), to);
+        }
+
+        static Transform FindDeep(Transform parent, string name)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform c = parent.GetChild(i);
+                if (c.name == name) return c;
+                Transform found = FindDeep(c, name);
+                if (found != null) return found;
+            }
+            return null;
         }
     }
 }

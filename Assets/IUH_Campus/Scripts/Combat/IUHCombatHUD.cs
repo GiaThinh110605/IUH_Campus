@@ -269,10 +269,18 @@ namespace IUHCampus.Combat
             if (student != null)
             {
                 var tpc = student.GetComponent<StarterAssets.ThirdPersonController>();
-                if (tpc != null) tpc.enabled = !isOpen;
+                if (tpc != null)
+                {
+                    tpc.ResetMotion();
+                    tpc.enabled = !isOpen;
+                }
 
                 var previewCtrl = student.GetComponent<IUHCampus.World.IUHConceptPreviewController>();
-                if (previewCtrl != null) previewCtrl.Apply();
+                if (previewCtrl != null)
+                {
+                    if (!isOpen) previewCtrl.ClearFreeCursor();
+                    else previewCtrl.Apply();
+                }
             }
         }
     }

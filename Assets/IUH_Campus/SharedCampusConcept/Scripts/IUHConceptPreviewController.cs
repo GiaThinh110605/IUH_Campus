@@ -172,7 +172,11 @@ namespace IUHCampus.World
             }
             if (IUHCampus.Combat.IUHCombatHUD.Instance != null && IUHCampus.Combat.IUHCombatHUD.Instance.IsGuideOpen)
                 return true;
-            if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive)
+            if (IUHCampus.Guardian.IUHUpgradeShopUI.Instance != null && IUHCampus.Guardian.IUHUpgradeShopUI.Instance.IsOpen)
+                return true;
+            if (IUHCampus.Guardian.IUHBackendSettingsPanel.IsAnyOpen)
+                return true;
+            if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.BlocksExplorationInput)
                 return true;
             if (IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput)
                 return true;
@@ -181,6 +185,44 @@ namespace IUHCampus.World
             if (IUHCampus.Guardian.Wardrobe.IUHWardrobe.BlocksExplorationInput)
                 return true;
             return false;
+        }
+
+        public void ClearFreeCursor()
+        {
+            freeCursor = false;
+            Apply();
+        }
+
+        private static bool IsMoveKeyDown()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null && (kb.wKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ||
+                kb.sKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame ||
+                kb.upArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame ||
+                kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
+                return true;
+#else
+            if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.A) ||
+                Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.D) ||
+                Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow) ||
+                Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow))
+                return true;
+#endif
+            return false;
+        }
+
+        private static bool IsWorldLeftClick()
+        {
+            bool clicked = false;
+#if ENABLE_INPUT_SYSTEM
+            clicked = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+#else
+            clicked = Input.GetMouseButtonDown(0);
+#endif
+            if (!clicked) return false;
+            return UnityEngine.EventSystems.EventSystem.current == null ||
+                   !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
         }
 
         void Update()
@@ -199,11 +241,36 @@ namespace IUHCampus.World
                 if (!IsAnyUIOpen()) freeCursor = !freeCursor;
                 Apply();
             }
-            if (IsAnyUIOpen())
+
+            bool uiOpen = IsAnyUIOpen();
+            if (uiOpen)
             {
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
-                if (movement != null) movement.enabled = false;
+                if (movement != null && movement.enabled)
+                {
+                    movement.ResetMotion();
+                    movement.enabled = false;
+                }
+            }
+            else if (freeCursor && !overview && (IsMoveKeyDown() || IsWorldLeftClick()))
+            {
+                // Auto-resume exploration as soon as the player presses WASD or clicks the game world.
+                freeCursor = false;
+                Apply();
+            }
+            else if (!overview && !freeCursor && movement != null && !movement.enabled)
+            {
+                // Self-heal if another panel disabled movement and failed to restore it.
+                bool droneActive = IUHCampus.Guardian.IUHGuardianDroneController.Instance != null &&
+                                   IUHCampus.Guardian.IUHGuardianDroneController.Instance.IsControlled;
+                var hp = GetComponent<IUHCampus.Combat.IUHPlayerHealth>();
+                bool isDead = hp != null && hp.IsDead;
+                if (!droneActive && !isDead)
+                {
+                    movement.ResetMotion();
+                    movement.enabled = true;
+                }
             }
             // Tự động giải cứu nếu nhân vật lọt xuống dưới mặt đất
             if (IsBelowWorld(transform.position.y))
