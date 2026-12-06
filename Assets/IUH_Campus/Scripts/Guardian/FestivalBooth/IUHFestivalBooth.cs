@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using IUHCampus.Core;
 using IUHCampus.Guardian.Basketball;
+using IUHCampus.Guardian.FountainFishing;
 using IUHCampus.Guardian.Match3;
+using IUHCampus.Guardian.PenaltyKick;
 using IUHCampus.Guardian.SkyRaid;
 using StarterAssets;
 using UnityEngine;
@@ -12,26 +15,29 @@ using UnityEngine.InputSystem;
 namespace IUHCampus.Guardian.FestivalBooth
 {
     /// <summary>
-    /// Festival Can-Knockdown booth: stand in the throw circle and press [E] to start.
-    /// Players lock Aim and Power in up to 5 throws to topple a 6-can pyramid on a moving platform.
-    /// Clearing all 6 cans on the first throw awards a Jackpot gold bonus.
+    /// Festival Claw Machine booth: move the claw in X/Z inside the glass cabinet using WASD or
+    /// the on-screen D-pad, then press [Space] / Grab to lower, grip a plushie, and deliver it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class IUHFestivalBooth : MonoBehaviour
     {
-        private const string BestKey = "IUH_FESTIVAL_BOOTH_BEST";
-        private const float CanToppleAngleDeg = 42f;
-        private const float CanFallDropThreshold = 0.22f;
+        private const string CollectionKey = "IUH_CLAW_COLLECTION";
+        private const float ClawTopY = 2.15f;
+        private const float ClawGrabY = 1.18f;
+
+        private sealed class PlushieSlot
+        {
+            public GameObject Go;
+            public PlushieDef Def;
+            public Vector3 BaseLocalPos;
+            public bool Grabbed;
+        }
 
         [SerializeField] private Transform m_ThrowSpot;
-        [SerializeField] private Transform m_Table;
-        [SerializeField] private Transform m_TargetPlatform;
+        [SerializeField] private Transform m_CabinetInterior;
+        [SerializeField] private Transform m_ClawHead;
         [SerializeField] private float m_SpotRadius = 2.0f;
-        [SerializeField] private float m_MoveAmplitude = 0.95f;
-        [SerializeField] private float m_MoveFrequency = 0.35f;
-        [SerializeField] private float m_FlightTimeout = 2.0f;
-        [SerializeField] private Material m_BallMaterial;
-        [SerializeField] private Material m_CanMaterial;
+        [SerializeField] private GameObject[] m_PlushiePrefabs;
 
         private static int s_ActiveCount;
         private static int s_LastExitFrame = -1;
@@ -40,43 +46,37 @@ namespace IUHCampus.Guardian.FestivalBooth
 
         public bool IsActive { get; private set; }
         public BoothPhase CurrentPhase { get; private set; } = BoothPhase.Idle;
-        public int ThrowsLeft { get; private set; }
-        public int KnockedCans { get; private set; }
-        public BoothRoundSummary LastSummary { get; private set; }
+        public int PlaysLeft { get; private set; }
+        public int GrabbedCount { get; private set; }
 
         private Transform m_Player;
-        private Transform m_RightUpperArm;
-        private Transform m_RightLowerArm;
-        private float m_ThrowPoseUntil;
         private ThirdPersonController m_Controller;
         private bool m_ControllerWasEnabled;
         private IUHFestivalBoothHUD m_HUD;
-        private readonly List<Rigidbody> m_Cans = new List<Rigidbody>(FestivalBoothRules.TotalCans);
-        private readonly List<Vector3> m_CanLocalOffsets = new List<Vector3>(FestivalBoothRules.TotalCans);
-        private Vector3 m_PlatformBaseLocalPos;
-        private GameObject m_ActiveBall;
-        private float m_PhaseStart;
-        private float m_AimT = 0.5f;
-        private float m_PowerT = 0.5f;
-        private float m_FlightElapsed;
+        private readonly List<PlushieSlot> m_Plushies = new List<PlushieSlot>();
+        private HashSet<string> m_Collection;
+        private Vector2 m_ClawXZ;
+        private float m_ClawY = ClawTopY;
+        private PlushieSlot m_HeldPlushie;
         private int m_LastActionFrame = -1;
+        private Camera m_ClawCamera;
+        private readonly List<Material> m_RuntimeMats = new List<Material>();
 
-        public void Configure(Transform throwSpot, Transform table, Transform targetPlatform)
+        public void Configure(Transform playSpot, Transform cabinetInterior, Transform clawHead)
         {
-            m_ThrowSpot = throwSpot;
-            m_Table = table;
-            m_TargetPlatform = targetPlatform;
-            if (m_TargetPlatform != null) m_PlatformBaseLocalPos = m_TargetPlatform.localPosition;
+            m_ThrowSpot = playSpot;
+            m_CabinetInterior = cabinetInterior;
+            m_ClawHead = clawHead;
         }
 
         private void Awake()
         {
+            m_Collection = DeserializeSet(PlayerPrefs.GetString(CollectionKey, string.Empty));
             m_HUD = IUHFestivalBoothHUD.Create();
             m_HUD.OnPromptClicked += HandlePromptClick;
-            m_HUD.OnActionClicked += HandleActionInput;
+            m_HUD.OnGrabClicked += HandleGrabInput;
             m_HUD.OnExitClicked += Exit;
-            if (m_TargetPlatform != null) m_PlatformBaseLocalPos = m_TargetPlatform.localPosition;
-            EnsureCanPyramid();
+            EnsurePlushies();
         }
 
         private void OnDestroy()
@@ -85,21 +85,20 @@ namespace IUHCampus.Guardian.FestivalBooth
             if (m_HUD != null)
             {
                 m_HUD.OnPromptClicked -= HandlePromptClick;
-                m_HUD.OnActionClicked -= HandleActionInput;
+                m_HUD.OnGrabClicked -= HandleGrabInput;
                 m_HUD.OnExitClicked -= Exit;
                 Destroy(m_HUD.gameObject);
             }
-            if (m_ActiveBall != null) Destroy(m_ActiveBall);
+            DestroyClawCamera();
+            for (int i = 0; i < m_RuntimeMats.Count; i++)
+            {
+                if (m_RuntimeMats[i] != null) Destroy(m_RuntimeMats[i]);
+            }
+            m_RuntimeMats.Clear();
         }
 
         private void Update()
         {
-            if (m_TargetPlatform != null)
-            {
-                float offsetX = FestivalBoothRules.TargetOffsetX(Time.time, m_MoveAmplitude, m_MoveFrequency);
-                m_TargetPlatform.localPosition = m_PlatformBaseLocalPos + new Vector3(offsetX, 0f, 0f);
-            }
-
             if (!IsActive)
             {
                 UpdateProximityPrompt();
@@ -118,7 +117,7 @@ namespace IUHCampus.Guardian.FestivalBooth
                 return;
             }
 
-            UpdateActiveRound();
+            UpdateActiveClaw();
         }
 
         private void UpdateProximityPrompt()
@@ -132,7 +131,7 @@ namespace IUHCampus.Guardian.FestivalBooth
 
             bool show = m_Player != null && !OtherActivityRunning() && InSpot(m_Player);
             m_HUD.SetPrompt(show);
-            if (show && WasInteractPressed())
+            if (show && IUHInputHelper.IsInteractKeyDown())
             {
                 TryStart(m_Player);
             }
@@ -145,16 +144,22 @@ namespace IUHCampus.Guardian.FestivalBooth
 
         public bool TryStart(Transform player)
         {
-            if (IsActive || m_TargetPlatform == null || OtherActivityRunning() || !InSpot(player)) return false;
+            if (IsActive || m_ClawHead == null || OtherActivityRunning() || !InSpot(player)) return false;
 
             m_Player = player;
             IsActive = true;
             s_ActiveCount++;
-            ThrowsLeft = FestivalBoothRules.ThrowsPerRound;
-            KnockedCans = 0;
-            CacheArmBones(player);
+            PlaysLeft = FestivalBoothRules.PlaysPerRound;
+            GrabbedCount = 0;
 
             m_Controller = player.GetComponent<ThirdPersonController>();
+            Vector3 toMachine = (m_CabinetInterior != null ? m_CabinetInterior.position : m_ClawHead.position) - player.position;
+            toMachine.y = 0f;
+            if (toMachine.sqrMagnitude > 0.01f)
+            {
+                player.rotation = Quaternion.LookRotation(toMachine);
+                if (m_Controller != null) m_Controller.SetCameraOrientation(toMachine.normalized + Vector3.down * 0.12f);
+            }
             if (m_Controller != null)
             {
                 m_ControllerWasEnabled = m_Controller.enabled;
@@ -162,20 +167,18 @@ namespace IUHCampus.Guardian.FestivalBooth
                 m_Controller.enabled = false;
             }
 
-            Vector3 toTarget = m_TargetPlatform.position - player.position;
-            toTarget.y = 0f;
-            if (toTarget.sqrMagnitude > 0.01f)
-            {
-                player.rotation = Quaternion.LookRotation(toTarget);
-                if (m_Controller != null) m_Controller.SetCameraOrientation(toTarget.normalized + Vector3.down * 0.08f);
-            }
+            EnsurePlushies();
+            ResetPlushies();
+            m_ClawXZ = Vector2.zero;
+            m_ClawY = ClawTopY;
+            SyncClawTransform();
 
-            EnsureCanPyramid();
-            ResetCanPyramid();
             m_HUD.SetPrompt(false);
             m_HUD.ShowGame(true);
-            m_HUD.UpdateScoreboard(0, ThrowsLeft, PlayerPrefs.GetInt(BestKey, 0));
-            BeginAim();
+            m_HUD.UpdateScoreboard(GrabbedCount, PlaysLeft, m_Collection.Count);
+            CreateClawCamera();
+            UpdateClawCamera();
+            BeginAiming();
             return true;
         }
 
@@ -186,281 +189,236 @@ namespace IUHCampus.Guardian.FestivalBooth
             s_ActiveCount = Mathf.Max(0, s_ActiveCount - 1);
             s_LastExitFrame = Time.frameCount;
             CurrentPhase = BoothPhase.Idle;
+            m_HeldPlushie = null;
 
-            if (m_ActiveBall != null)
-            {
-                Destroy(m_ActiveBall);
-                m_ActiveBall = null;
-            }
-            if (m_Controller != null)
-            {
-                m_Controller.enabled = m_ControllerWasEnabled;
-            }
-            if (m_HUD != null)
-            {
-                m_HUD.ShowGame(false);
-            }
+            DestroyClawCamera();
+            if (m_Controller != null) m_Controller.enabled = m_ControllerWasEnabled;
+            if (m_HUD != null) m_HUD.ShowGame(false);
         }
 
-        private void UpdateActiveRound()
+        private void BeginAiming()
         {
+            CurrentPhase = BoothPhase.Aiming;
+            m_HeldPlushie = null;
+            m_HUD.SetPhase(BoothPhase.Aiming);
+        }
+
+        private void UpdateActiveClaw()
+        {
+            UpdateClawCamera();
             switch (CurrentPhase)
             {
-                case BoothPhase.Aim:
-                    m_AimT = FestivalBoothRules.Cursor(Time.time - m_PhaseStart, FestivalBoothRules.AimSweepSpeed);
-                    m_HUD.SetPhase(BoothPhase.Aim, m_AimT, m_PowerT);
-                    if (WasActionPressed()) HandleActionInput();
-                    break;
-
-                case BoothPhase.Power:
-                    m_PowerT = FestivalBoothRules.Cursor(Time.time - m_PhaseStart, FestivalBoothRules.PowerSweepSpeed);
-                    m_HUD.SetPhase(BoothPhase.Power, m_AimT, m_PowerT);
-                    if (WasActionPressed()) HandleActionInput();
-                    break;
-
-                case BoothPhase.Flight:
-                    m_FlightElapsed += Time.deltaTime;
-                    int currentKnocked = CountKnockedCans();
-                    if (currentKnocked != KnockedCans)
+                case BoothPhase.Aiming:
+                    Vector2 move = ReadMoveInput();
+                    if (move.sqrMagnitude > 0.001f)
                     {
-                        KnockedCans = currentKnocked;
-                        m_HUD.UpdateScoreboard(KnockedCans, ThrowsLeft, PlayerPrefs.GetInt(BestKey, 0));
+                        var (cx, cz) = FestivalBoothRules.ClampClaw(
+                            m_ClawXZ.x + move.x * FestivalBoothRules.ClawMoveSpeed * Time.deltaTime,
+                            m_ClawXZ.y + move.y * FestivalBoothRules.ClawMoveSpeed * Time.deltaTime);
+                        m_ClawXZ = new Vector2(cx, cz);
+                        SyncClawTransform();
                     }
-                    if (m_FlightElapsed >= m_FlightTimeout || KnockedCans >= FestivalBoothRules.TotalCans)
+                    if (WasActionPressed()) HandleGrabInput();
+                    break;
+
+                case BoothPhase.Lowering:
+                    m_ClawY = Mathf.MoveTowards(m_ClawY, ClawGrabY, 2.2f * Time.deltaTime);
+                    SyncClawTransform();
+                    if (Mathf.Approximately(m_ClawY, ClawGrabY))
                     {
-                        FinishThrow();
+                        TryGripNearestPlushie();
+                        CurrentPhase = BoothPhase.Lifting;
+                        m_HUD.SetPhase(BoothPhase.Lifting);
                     }
                     break;
 
-                case BoothPhase.RoundEnd:
-                    if (Time.time - m_PhaseStart >= 2.2f)
+                case BoothPhase.Lifting:
+                    m_ClawY = Mathf.MoveTowards(m_ClawY, ClawTopY, 1.9f * Time.deltaTime);
+                    SyncClawTransform();
+                    if (m_HeldPlushie != null && m_HeldPlushie.Go != null)
                     {
-                        Exit();
+                        m_HeldPlushie.Go.transform.position = m_ClawHead.position + Vector3.down * 0.28f;
+                    }
+                    if (Mathf.Approximately(m_ClawY, ClawTopY))
+                    {
+                        CurrentPhase = BoothPhase.Returning;
+                        m_HUD.SetPhase(BoothPhase.Returning);
+                    }
+                    break;
+
+                case BoothPhase.Returning:
+                    Vector2 chute = new Vector2(-FestivalBoothRules.CabinetHalfWidth * 0.8f, -FestivalBoothRules.CabinetHalfDepth * 0.7f);
+                    m_ClawXZ = Vector2.MoveTowards(m_ClawXZ, chute, 2.1f * Time.deltaTime);
+                    SyncClawTransform();
+                    if (m_HeldPlushie != null && m_HeldPlushie.Go != null)
+                    {
+                        m_HeldPlushie.Go.transform.position = m_ClawHead.position + Vector3.down * 0.28f;
+                    }
+                    if (Vector2.Distance(m_ClawXZ, chute) < 0.03f)
+                    {
+                        CompleteGrabAttempt();
                     }
                     break;
             }
         }
 
-        private void HandleActionInput()
+        private void HandleGrabInput()
         {
-            if (!IsActive || m_LastActionFrame == Time.frameCount) return;
+            if (!IsActive || CurrentPhase != BoothPhase.Aiming || m_LastActionFrame == Time.frameCount) return;
             m_LastActionFrame = Time.frameCount;
+            PlaysLeft = Mathf.Max(0, PlaysLeft - 1);
+            m_HUD.UpdateScoreboard(GrabbedCount, PlaysLeft, m_Collection.Count);
+            CurrentPhase = BoothPhase.Lowering;
+            m_HUD.SetPhase(BoothPhase.Lowering);
+        }
 
-            if (CurrentPhase == BoothPhase.Aim)
+        private void TryGripNearestPlushie()
+        {
+            var available = new List<PlushieSlot>();
+            var coords = new List<(float x, float z)>();
+            for (int i = 0; i < m_Plushies.Count; i++)
             {
-                CurrentPhase = BoothPhase.Power;
-                m_PhaseStart = Time.time;
+                var p = m_Plushies[i];
+                if (p.Grabbed || p.Go == null) continue;
+                available.Add(p);
+                coords.Add((p.BaseLocalPos.x, p.BaseLocalPos.z));
             }
-            else if (CurrentPhase == BoothPhase.Power)
+            int idx = FestivalBoothRules.FindNearestPlushie(m_ClawXZ.x, m_ClawXZ.y, coords.ToArray());
+            if (idx < 0) return;
+
+            float dx = coords[idx].x - m_ClawXZ.x;
+            float dz = coords[idx].z - m_ClawXZ.y;
+            float chance = FestivalBoothRules.GrabSuccessChance(Mathf.Sqrt(dx * dx + dz * dz));
+            if (UnityEngine.Random.value <= chance)
             {
-                LaunchBall();
+                m_HeldPlushie = available[idx];
+                m_HeldPlushie.Grabbed = true;
             }
         }
 
-        private void BeginAim()
+        private void CompleteGrabAttempt()
         {
-            CurrentPhase = BoothPhase.Aim;
-            m_PhaseStart = Time.time;
-            m_AimT = 0.5f;
-            m_PowerT = 0.5f;
-            m_HUD.SetPhase(BoothPhase.Aim, m_AimT, m_PowerT);
-        }
-
-        private void LaunchBall()
-        {
-            ThrowsLeft = Mathf.Max(0, ThrowsLeft - 1);
-            m_ThrowPoseUntil = Time.time + 0.45f;
-            CurrentPhase = BoothPhase.Flight;
-            m_FlightElapsed = 0f;
-            m_HUD.SetPhase(BoothPhase.Flight, m_AimT, m_PowerT);
-            m_HUD.UpdateScoreboard(KnockedCans, ThrowsLeft, PlayerPrefs.GetInt(BestKey, 0));
-
-            if (m_ActiveBall != null) Destroy(m_ActiveBall);
-            m_ActiveBall = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            m_ActiveBall.name = "BoothBall";
-            m_ActiveBall.transform.localScale = Vector3.one * 0.24f;
-
-            Vector3 origin = m_Player != null
-                ? m_Player.position + Vector3.up * 1.35f + m_Player.forward * 0.45f
-                : transform.position + Vector3.up * 1.35f;
-            m_ActiveBall.transform.position = origin;
-
-            var mr = m_ActiveBall.GetComponent<MeshRenderer>();
-            if (mr != null && m_BallMaterial != null) mr.sharedMaterial = m_BallMaterial;
-
-            var rb = m_ActiveBall.AddComponent<Rigidbody>();
-            rb.mass = 0.85f;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-
-            Vector3 baseDir = (m_TargetPlatform.position + Vector3.up * 0.35f - origin).normalized;
-            float angleDeg = FestivalBoothRules.AimAngleDegrees(m_AimT);
-            Vector3 launchDir = Quaternion.Euler(-10f, angleDeg, 0f) * baseDir;
-            rb.linearVelocity = launchDir * FestivalBoothRules.ThrowSpeed(m_PowerT);
-        }
-
-        private void FinishThrow()
-        {
-            KnockedCans = CountKnockedCans();
-            if (m_ActiveBall != null)
+            if (m_HeldPlushie != null)
             {
-                Destroy(m_ActiveBall);
-                m_ActiveBall = null;
-            }
-
-            if (KnockedCans >= FestivalBoothRules.TotalCans || ThrowsLeft <= 0)
-            {
-                CompleteRound();
-            }
-            else
-            {
-                m_HUD.UpdateScoreboard(KnockedCans, ThrowsLeft, PlayerPrefs.GetInt(BestKey, 0));
-                BeginAim();
-            }
-        }
-
-        private void CompleteRound()
-        {
-            int throwsUsed = FestivalBoothRules.ThrowsPerRound - ThrowsLeft;
-            LastSummary = FestivalBoothRules.EvaluateRound(KnockedCans, throwsUsed);
-
-            int best = PlayerPrefs.GetInt(BestKey, 0);
-            if (LastSummary.KnockedCans > best)
-            {
-                best = LastSummary.KnockedCans;
-                PlayerPrefs.SetInt(BestKey, best);
-                PlayerPrefs.Save();
-            }
-
-            if (LastSummary.GoldReward > 0 && IUHGuardianInventory.Instance != null)
-            {
-                IUHGuardianInventory.Instance.AddGold(LastSummary.GoldReward);
-            }
-
-            m_HUD.UpdateScoreboard(KnockedCans, ThrowsLeft, best);
-
-            if (LastSummary.IsJackpot)
-            {
-                m_HUD.ShowResult($"JACKPOT! 1 PHÁT ĐỔ SẠCH!\n+{LastSummary.GoldReward} VÀNG", new Color(1f, 0.84f, 0.2f), 2.2f);
-            }
-            else if (LastSummary.IsCleared)
-            {
-                m_HUD.ShowResult($"ĐỔ SẠCH {LastSummary.KnockedCans} LON!\n+{LastSummary.GoldReward} VÀNG", new Color(0.25f, 0.92f, 0.42f), 2.2f);
-            }
-            else
-            {
-                m_HUD.ShowResult($"ĐỔ {LastSummary.KnockedCans}/{FestivalBoothRules.TotalCans} LON\n+{LastSummary.GoldReward} VÀNG", Color.white, 2.2f);
-            }
-
-            CurrentPhase = BoothPhase.RoundEnd;
-            m_PhaseStart = Time.time;
-            m_HUD.SetPhase(BoothPhase.RoundEnd, m_AimT, m_PowerT);
-        }
-
-        private int CountKnockedCans()
-        {
-            if (m_TargetPlatform == null) return 0;
-            float tableY = m_TargetPlatform.position.y;
-            int knocked = 0;
-            for (int i = 0; i < m_Cans.Count; i++)
-            {
-                var rb = m_Cans[i];
-                if (rb == null) continue;
-                float tilt = Vector3.Angle(rb.transform.up, Vector3.up);
-                bool fallen = rb.transform.position.y < tableY - CanFallDropThreshold;
-                if (tilt >= CanToppleAngleDeg || fallen) knocked++;
-            }
-            return knocked;
-        }
-
-        private void EnsureCanPyramid()
-        {
-            if (m_Cans.Count == FestivalBoothRules.TotalCans || m_TargetPlatform == null) return;
-
-            m_Cans.Clear();
-            m_CanLocalOffsets.Clear();
-
-            var existingRbs = m_TargetPlatform.GetComponentsInChildren<Rigidbody>(true);
-            for (int i = 0; i < existingRbs.Length; i++)
-            {
-                if (existingRbs[i].gameObject.name.StartsWith("Can_"))
+                if (m_HeldPlushie.Go != null) m_HeldPlushie.Go.SetActive(false);
+                GrabbedCount++;
+                bool isNew = m_Collection.Add(m_HeldPlushie.Def.Id);
+                if (isNew)
                 {
-                    m_Cans.Add(existingRbs[i]);
-                    m_CanLocalOffsets.Add(existingRbs[i].transform.localPosition);
+                    PlayerPrefs.SetString(CollectionKey, SerializeSet(m_Collection));
+                    PlayerPrefs.Save();
                 }
+                if (m_HeldPlushie.Def.GoldReward > 0 && IUHGuardianInventory.Instance != null)
+                {
+                    IUHGuardianInventory.Instance.AddGold(m_HeldPlushie.Def.GoldReward);
+                }
+                string tag = isNew ? " [MỚI!]" : string.Empty;
+                m_HUD.ShowResult($"GẮP TRÚNG {m_HeldPlushie.Def.DisplayName}{tag}!\n+{m_HeldPlushie.Def.GoldReward} VÀNG",
+                    new Color(0.24f, 0.94f, 0.45f));
+                m_HeldPlushie = null;
+            }
+            else
+            {
+                m_HUD.ShowResult("TRƯỢT RỒI! Thử căn lại chính giữa!", new Color(0.95f, 0.40f, 0.30f), 1.6f);
             }
 
-            if (m_Cans.Count == FestivalBoothRules.TotalCans) return;
-
-            // Fallback: spawn 3-2-1 pyramid at runtime if builder wasn't used (e.g. PlayMode tests)
-            m_Cans.Clear();
-            m_CanLocalOffsets.Clear();
-            Vector3[] offsets =
+            m_HUD.UpdateScoreboard(GrabbedCount, PlaysLeft, m_Collection.Count);
+            if (PlaysLeft <= 0)
             {
-                new Vector3(-0.24f, 0.16f, 0f),
-                new Vector3(0f, 0.16f, 0f),
-                new Vector3(0.24f, 0.16f, 0f),
-                new Vector3(-0.12f, 0.42f, 0f),
-                new Vector3(0.12f, 0.42f, 0f),
-                new Vector3(0f, 0.68f, 0f)
+                Exit();
+            }
+            else
+            {
+                BeginAiming();
+            }
+        }
+
+        private void SyncClawTransform()
+        {
+            if (m_ClawHead == null) return;
+            m_ClawHead.localPosition = new Vector3(m_ClawXZ.x, m_ClawY, m_ClawXZ.y);
+        }
+
+        private void EnsurePlushies()
+        {
+            if (m_Plushies.Count > 0 || m_CabinetInterior == null) return;
+
+            Color[] colors =
+            {
+                new Color(0.75f, 0.45f, 0.22f), new Color(0.95f, 0.65f, 0.25f), new Color(1f, 0.88f, 0.24f),
+                new Color(0.24f, 0.78f, 0.34f), new Color(0.86f, 0.72f, 0.52f), new Color(0.62f, 0.74f, 0.88f),
+                new Color(0.96f, 0.44f, 0.16f), new Color(0.66f, 0.70f, 0.76f), new Color(0.94f, 0.64f, 0.16f),
+                new Color(0.94f, 0.94f, 0.96f), new Color(0.22f, 0.34f, 0.56f), new Color(0.98f, 0.58f, 0.72f),
+                new Color(0.98f, 0.92f, 0.96f), new Color(0.24f, 0.66f, 0.90f), new Color(0.88f, 0.44f, 0.96f)
             };
 
-            for (int i = 0; i < offsets.Length; i++)
+            int cols = 5;
+            for (int i = 0; i < FestivalBoothRules.Plushies.Length; i++)
             {
-                var can = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                can.name = $"Can_{i + 1}";
-                can.transform.SetParent(m_TargetPlatform, false);
-                can.transform.localPosition = offsets[i];
-                can.transform.localScale = new Vector3(0.16f, 0.12f, 0.16f);
-                var mr = can.GetComponent<MeshRenderer>();
-                if (mr != null && m_CanMaterial != null) mr.sharedMaterial = m_CanMaterial;
-                var rb = can.AddComponent<Rigidbody>();
-                rb.mass = 0.25f;
-                m_Cans.Add(rb);
-                m_CanLocalOffsets.Add(offsets[i]);
+                int row = i / cols;
+                int col = i % cols;
+                float x = -0.72f + col * 0.36f;
+                float z = -0.45f + row * 0.45f;
+                Vector3 localPos = new Vector3(x, 1.05f, z);
+
+                GameObject go;
+                if (m_PlushiePrefabs != null && m_PlushiePrefabs.Length > 0 && m_PlushiePrefabs[i % m_PlushiePrefabs.Length] != null)
+                {
+                    go = new GameObject("Plushie_" + FestivalBoothRules.Plushies[i].Id);
+                    go.transform.SetParent(m_CabinetInterior, false);
+                    go.transform.localPosition = localPos;
+                    var model = Instantiate(m_PlushiePrefabs[i % m_PlushiePrefabs.Length], go.transform, false);
+                    NormalizePlushieModel(model, 0.28f);
+                    EnsureUrpMaterials(model, colors[i % colors.Length]);
+                }
+                else
+                {
+                    go = CreateCutePlushie(
+                        "Plushie_" + FestivalBoothRules.Plushies[i].Id,
+                        m_CabinetInterior,
+                        localPos,
+                        colors[i % colors.Length],
+                        i);
+                }
+
+                m_Plushies.Add(new PlushieSlot
+                {
+                    Go = go,
+                    Def = FestivalBoothRules.Plushies[i],
+                    BaseLocalPos = localPos,
+                    Grabbed = false
+                });
             }
         }
 
-        private void ResetCanPyramid()
+        private void ResetPlushies()
         {
-            for (int i = 0; i < m_Cans.Count; i++)
+            for (int i = 0; i < m_Plushies.Count; i++)
             {
-                var rb = m_Cans[i];
-                if (rb == null) continue;
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-                rb.transform.localPosition = m_CanLocalOffsets[i];
-                rb.transform.localRotation = Quaternion.identity;
+                var p = m_Plushies[i];
+                p.Grabbed = false;
+                if (p.Go != null)
+                {
+                    p.Go.SetActive(true);
+                    p.Go.transform.localPosition = p.BaseLocalPos;
+                }
             }
         }
 
-        private void LateUpdate()
+        private Vector2 ReadMoveInput()
         {
-            if (!IsActive || m_RightUpperArm == null) return;
-            if (Time.time < m_ThrowPoseUntil)
+            Vector2 v = m_HUD != null ? m_HUD.MoveInput : Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null)
             {
-                m_RightUpperArm.localRotation = Quaternion.Euler(-75f, 0f, 12f);
-                if (m_RightLowerArm != null) m_RightLowerArm.localRotation = Quaternion.Euler(-20f, 0f, 0f);
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) v.x -= 1f;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) v.x += 1f;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) v.y -= 1f;
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) v.y += 1f;
             }
-            else if (CurrentPhase == BoothPhase.Aim || CurrentPhase == BoothPhase.Power)
-            {
-                m_RightUpperArm.localRotation = Quaternion.Euler(-125f, 0f, 18f);
-                if (m_RightLowerArm != null) m_RightLowerArm.localRotation = Quaternion.Euler(-65f, 0f, 0f);
-            }
-        }
-
-        private void CacheArmBones(Transform player)
-        {
-            var anim = player != null ? player.GetComponentInChildren<Animator>() : null;
-            if (anim != null && anim.isHuman)
-            {
-                m_RightUpperArm = anim.GetBoneTransform(HumanBodyBones.RightUpperArm);
-                m_RightLowerArm = anim.GetBoneTransform(HumanBodyBones.RightLowerArm);
-            }
-            else
-            {
-                m_RightUpperArm = null;
-                m_RightLowerArm = null;
-            }
+#endif
+            return Vector2.ClampMagnitude(v, 1f);
         }
 
         private bool InSpot(Transform player, float scale = 1f)
@@ -476,12 +434,9 @@ namespace IUHCampus.Guardian.FestivalBooth
             var match3 = Match3CombatManager.Instance;
             return IUHSkyRaidDirector.AnyRunning
                 || IUHBasketballCourt.BlocksExplorationInput
+                || IUHPenaltyPitch.BlocksExplorationInput
+                || IUHFountainFishing.BlocksExplorationInput
                 || (match3 != null && match3.BlocksExplorationInput);
-        }
-
-        private static bool WasInteractPressed()
-        {
-            return IUHInputHelper.IsInteractKeyDown();
         }
 
         private static bool WasActionPressed()
@@ -500,6 +455,179 @@ namespace IUHCampus.Guardian.FestivalBooth
 #else
             return Input.GetKeyDown(KeyCode.Escape);
 #endif
+        }
+
+        private static HashSet<string> DeserializeSet(string raw)
+        {
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            if (string.IsNullOrEmpty(raw)) return set;
+            foreach (var p in raw.Split(','))
+            {
+                string t = p.Trim();
+                if (!string.IsNullOrEmpty(t)) set.Add(t);
+            }
+            return set;
+        }
+
+        private static string SerializeSet(HashSet<string> set)
+        {
+            var list = new List<string>(set);
+            list.Sort(StringComparer.Ordinal);
+            return string.Join(",", list);
+        }
+
+        private void CreateClawCamera()
+        {
+            DestroyClawCamera();
+            var camGo = new GameObject("ClawMachineCamera");
+            m_ClawCamera = camGo.AddComponent<Camera>();
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                m_ClawCamera.clearFlags = mainCam.clearFlags;
+                m_ClawCamera.backgroundColor = mainCam.backgroundColor;
+                m_ClawCamera.cullingMask = mainCam.cullingMask;
+                m_ClawCamera.nearClipPlane = 0.08f;
+                m_ClawCamera.farClipPlane = mainCam.farClipPlane;
+                m_ClawCamera.depth = mainCam.depth + 5f;
+            }
+            else
+            {
+                m_ClawCamera.depth = 10f;
+            }
+            m_ClawCamera.fieldOfView = 48f;
+        }
+
+        private void UpdateClawCamera()
+        {
+            if (m_ClawCamera == null || m_CabinetInterior == null) return;
+            Transform t = m_CabinetInterior;
+            Vector3 front = -t.forward;
+            Vector3 focus = t.position + Vector3.up * 1.48f;
+            Vector3 camPos = focus + front * 2.55f + Vector3.up * 0.55f;
+            m_ClawCamera.transform.position = camPos;
+            m_ClawCamera.transform.LookAt(focus, Vector3.up);
+        }
+
+        private void DestroyClawCamera()
+        {
+            if (m_ClawCamera != null)
+            {
+                Destroy(m_ClawCamera.gameObject);
+                m_ClawCamera = null;
+            }
+        }
+
+        private static void NormalizePlushieModel(GameObject model, float targetSize)
+        {
+            if (model == null) return;
+            var cols = model.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) Destroy(cols[i]);
+            }
+            var rbs = model.GetComponentsInChildren<Rigidbody>(true);
+            for (int i = 0; i < rbs.Length; i++)
+            {
+                if (rbs[i] != null) Destroy(rbs[i]);
+            }
+            var rends = model.GetComponentsInChildren<Renderer>(true);
+            if (rends.Length == 0) return;
+            Bounds b = rends[0].bounds;
+            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            float maxExtent = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            if (maxExtent > 0.001f)
+            {
+                float s = targetSize / maxExtent;
+                model.transform.localScale *= s;
+            }
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+
+        private GameObject CreateCutePlushie(string name, Transform parent, Vector3 localPos, Color bodyCol, int variant)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = localPos;
+
+            Color bellyCol = Color.Lerp(bodyCol, Color.white, 0.55f);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.08f, 0f), new Vector3(0.20f, 0.19f, 0.18f), bodyCol);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.07f, -0.04f), new Vector3(0.14f, 0.13f, 0.12f), bellyCol);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.21f, 0f), new Vector3(0.17f, 0.16f, 0.16f), bodyCol);
+
+            bool longEars = variant % 3 == 1;
+            Vector3 earScale = longEars ? new Vector3(0.05f, 0.11f, 0.04f) : new Vector3(0.06f, 0.06f, 0.04f);
+            float earY = longEars ? 0.31f : 0.28f;
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(-0.065f, earY, 0f), earScale, bodyCol);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0.065f, earY, 0f), earScale, bodyCol);
+
+            Color eyeCol = new Color(0.08f, 0.08f, 0.10f);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(-0.035f, 0.225f, -0.072f), new Vector3(0.025f, 0.028f, 0.02f), eyeCol);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0.035f, 0.225f, -0.072f), new Vector3(0.025f, 0.028f, 0.02f), eyeCol);
+            AddPlushPart(root, PrimitiveType.Sphere, new Vector3(0f, 0.195f, -0.082f), new Vector3(0.032f, 0.024f, 0.02f), new Color(0.98f, 0.45f, 0.55f));
+            return root;
+        }
+
+        private void AddPlushPart(GameObject parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color color)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            part.transform.SetParent(parent.transform, false);
+            part.transform.localPosition = pos;
+            part.transform.localScale = scale;
+            var col = part.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            var mr = part.GetComponent<MeshRenderer>();
+            if (mr != null)
+            {
+                Shader urp = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+                if (urp != null)
+                {
+                    var mat = new Material(urp);
+                    mat.SetColor("_BaseColor", color);
+                    if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.25f);
+                    mr.sharedMaterial = mat;
+                    m_RuntimeMats.Add(mat);
+                }
+                else
+                {
+                    mr.material.color = color;
+                }
+            }
+        }
+
+        private void EnsureUrpMaterials(GameObject root, Color fallbackColor)
+        {
+            if (root == null) return;
+            Shader urp = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (urp == null) return;
+            var rends = root.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < rends.Length; r++)
+            {
+                var rend = rends[r];
+                if (rend == null) continue;
+                var mats = rend.sharedMaterials;
+                bool changed = false;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material src = mats[m];
+                    if (src != null && src.shader != null && src.shader.name.Contains("Universal Render Pipeline")) continue;
+                    var fixedMat = new Material(urp);
+                    Texture tex = src != null && src.HasProperty("_MainTex") ? src.GetTexture("_MainTex") : null;
+                    if (tex != null)
+                    {
+                        fixedMat.SetTexture("_BaseMap", tex);
+                        fixedMat.SetColor("_BaseColor", Color.white);
+                    }
+                    else
+                    {
+                        fixedMat.SetColor("_BaseColor", fallbackColor);
+                    }
+                    mats[m] = fixedMat;
+                    m_RuntimeMats.Add(fixedMat);
+                    changed = true;
+                }
+                if (changed) rend.sharedMaterials = mats;
+            }
         }
     }
 }

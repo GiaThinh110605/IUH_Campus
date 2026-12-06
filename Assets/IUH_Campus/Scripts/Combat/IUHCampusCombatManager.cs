@@ -85,6 +85,11 @@ namespace IUHCampus.Combat
         private bool m_IsMeleeOnly = false;
         private int m_PunchComboIndex = 0;
         private float m_NextPunchTime = 0f;
+        private float m_MeleeAnimTimer = 0f;
+        private float m_MeleeAnimDuration = 0.32f;
+        private int m_ActiveMeleeStep = 0;
+        private Quaternion m_MeleeSavedRot;
+        private bool m_HasSavedMeleeRot = false;
 
         private bool m_IsAiming = false;
         private IUHRealtimeMonsterTarget m_LockedAirTarget = null;
@@ -252,25 +257,52 @@ namespace IUHCampus.Combat
         public void PerformMeleePunch()
         {
             if (Time.time < m_NextPunchTime) return;
-            m_NextPunchTime = Time.time + 0.35f;
 
             if (m_PlayerTransform == null) FindPlayer();
             if (m_PlayerTransform == null) return;
-
             if (m_PlayerAnimator == null) m_PlayerAnimator = m_PlayerTransform.GetComponent<Animator>();
-            if (m_PlayerAnimator != null)
+
+            // Tự xoay nhẹ về quái vật gần nhất trong tầm cận chiến
+            var nearest = FindNearestGroundOrLowMonster(4.5f);
+            if (nearest != null)
             {
-                string animName = (m_PunchComboIndex % 2 == 0) ? "MeleePunch01" : "MeleePunch02";
-                m_PlayerAnimator.CrossFadeInFixedTime(animName, 0.05f);
-                m_PunchComboIndex++;
+                Vector3 toTarget = nearest.transform.position - m_PlayerTransform.position;
+                toTarget.y = 0f;
+                if (toTarget.sqrMagnitude > 0.04f)
+                {
+                    m_PlayerTransform.rotation = Quaternion.LookRotation(toTarget.normalized);
+                }
+            }
+
+            m_ActiveMeleeStep = m_PunchComboIndex % 3;
+            m_PunchComboIndex++;
+
+            m_MeleeAnimDuration = m_ActiveMeleeStep == 2 ? 0.44f : 0.30f;
+            m_MeleeAnimTimer = m_MeleeAnimDuration;
+            m_NextPunchTime = Time.time + (m_ActiveMeleeStep == 2 ? 0.42f : 0.28f);
+            m_MeleeSavedRot = m_PlayerTransform.rotation;
+            m_HasSavedMeleeRot = true;
+
+            var playerCc = m_PlayerTransform.GetComponent<CharacterController>();
+            if (playerCc != null && playerCc.enabled)
+            {
+                playerCc.Move(m_PlayerTransform.forward * (m_ActiveMeleeStep == 2 ? 0.55f : 0.30f));
             }
 
             IUHCombatAudio.PlayPunchWhoosh();
-            SpawnPunchArcVFX(m_PlayerTransform.position + Vector3.up * 1.1f, m_PlayerTransform.forward);
+            if (m_ActiveMeleeStep == 2)
+            {
+                SpawnPunchArcVFX(m_PlayerTransform.position + Vector3.up * 0.95f, m_PlayerTransform.forward, true);
+            }
+            else
+            {
+                SpawnPunchArcVFX(m_PlayerTransform.position + Vector3.up * 1.15f, m_PlayerTransform.forward, false);
+            }
 
-            Vector3 center = m_PlayerTransform.position + Vector3.up * 1.0f + m_PlayerTransform.forward * 1.3f;
+            float hitRadius = m_ActiveMeleeStep == 2 ? 2.4f : 1.85f;
+            Vector3 center = m_PlayerTransform.position + Vector3.up * 1.0f + m_PlayerTransform.forward * 1.25f;
             bool hasHitMonster = false;
-            foreach (var col in Physics.OverlapSphere(center, 1.8f))
+            foreach (var col in Physics.OverlapSphere(center, hitRadius))
             {
                 if (TryApplyMeleeHit(col, center)) hasHitMonster = true;
             }
@@ -278,7 +310,82 @@ namespace IUHCampus.Combat
             if (hasHitMonster)
             {
                 IUHCombatAudio.PlayPunchHit();
-                IUHCameraShake.Shake(0.12f, 0.08f);
+                IUHCameraShake.Shake(m_ActiveMeleeStep == 2 ? 0.18f : 0.10f, m_ActiveMeleeStep == 2 ? 0.12f : 0.07f);
+            }
+        }
+
+        private IUHRealtimeMonsterTarget FindNearestGroundOrLowMonster(float maxRange)
+        {
+            var all = FindObjectsByType<IUHRealtimeMonsterTarget>(FindObjectsSortMode.None);
+            IUHRealtimeMonsterTarget best = null;
+            float bestDist = maxRange * maxRange;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var m = all[i];
+                if (m == null || m.IsDead || !m.gameObject.activeInHierarchy) continue;
+                float d2 = (m.transform.position - m_PlayerTransform.position).sqrMagnitude;
+                if (d2 < bestDist)
+                {
+                    bestDist = d2;
+                    best = m;
+                }
+            }
+            return best;
+        }
+
+        private void LateUpdate()
+        {
+            if (m_MeleeAnimTimer <= 0f || m_PlayerTransform == null)
+            {
+                if (m_HasSavedMeleeRot && m_PlayerTransform != null)
+                {
+                    m_PlayerTransform.rotation = m_MeleeSavedRot;
+                    m_HasSavedMeleeRot = false;
+                }
+                return;
+            }
+
+            m_MeleeAnimTimer -= Time.deltaTime;
+            float p = 1f - Mathf.Clamp01(m_MeleeAnimTimer / Mathf.Max(0.01f, m_MeleeAnimDuration));
+            float swing = Mathf.Sin(p * Mathf.PI);
+
+            if (m_ActiveMeleeStep == 2 && m_HasSavedMeleeRot)
+            {
+                m_PlayerTransform.rotation = m_MeleeSavedRot * Quaternion.Euler(0f, 360f * p, 0f);
+            }
+
+            if (m_PlayerAnimator == null || !m_PlayerAnimator.isHuman) return;
+
+            var spine = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.Spine);
+            var chest = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.Chest);
+            var rUpperArm = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var rLowerArm = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            var lUpperArm = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+            var lLowerArm = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            var rUpperLeg = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var rLowerLeg = m_PlayerAnimator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+
+            if (m_ActiveMeleeStep == 0)
+            {
+                if (spine != null) spine.localRotation *= Quaternion.Euler(12f * swing, -34f * swing, 0f);
+                if (rUpperArm != null) rUpperArm.localRotation *= Quaternion.Euler(-78f * swing, 0f, -20f * swing);
+                if (rLowerArm != null) rLowerArm.localRotation *= Quaternion.Euler(-15f * swing, 0f, 0f);
+                if (lUpperArm != null) lUpperArm.localRotation *= Quaternion.Euler(-25f * swing, 0f, 30f * swing);
+            }
+            else if (m_ActiveMeleeStep == 1)
+            {
+                if (spine != null) spine.localRotation *= Quaternion.Euler(14f * swing, 38f * swing, 0f);
+                if (lUpperArm != null) lUpperArm.localRotation *= Quaternion.Euler(-82f * swing, 0f, 25f * swing);
+                if (lLowerArm != null) lLowerArm.localRotation *= Quaternion.Euler(-28f * swing, 0f, 0f);
+                if (rUpperArm != null) rUpperArm.localRotation *= Quaternion.Euler(-25f * swing, 0f, -30f * swing);
+            }
+            else
+            {
+                if (chest != null) chest.localRotation *= Quaternion.Euler(-16f * swing, 0f, -22f * swing);
+                if (rUpperLeg != null) rUpperLeg.localRotation *= Quaternion.Euler(-92f * swing, 0f, -35f * swing);
+                if (rLowerLeg != null) rLowerLeg.localRotation *= Quaternion.Euler(18f * swing, 0f, 0f);
+                if (rUpperArm != null) rUpperArm.localRotation *= Quaternion.Euler(0f, 0f, -55f * swing);
+                if (lUpperArm != null) lUpperArm.localRotation *= Quaternion.Euler(0f, 0f, 55f * swing);
             }
         }
 
@@ -310,23 +417,25 @@ namespace IUHCampus.Combat
             return mat;
         }
 
-        private void SpawnPunchArcVFX(Vector3 origin, Vector3 forward)
+        private void SpawnPunchArcVFX(Vector3 origin, Vector3 forward, bool isSpinKick = false)
         {
-            GameObject arcGo = new GameObject("Punch_Arc_VFX", typeof(LineRenderer));
+            GameObject arcGo = new GameObject(isSpinKick ? "Kick_Wave_VFX" : "Punch_Arc_VFX", typeof(LineRenderer));
             arcGo.transform.position = origin;
             arcGo.transform.forward = forward;
 
             var lr = arcGo.GetComponent<LineRenderer>();
             lr.useWorldSpace = false;
-            lr.startWidth = 0.18f;
-            lr.endWidth = 0.02f;
+            lr.startWidth = isSpinKick ? 0.30f : 0.18f;
+            lr.endWidth = 0.03f;
 
-            lr.sharedMaterial = CreateEmissiveLitMaterial(new Color(1f, 0.85f, 0.2f), new Color(1f, 0.75f, 0.1f) * 3f);
+            lr.sharedMaterial = isSpinKick
+                ? CreateEmissiveLitMaterial(new Color(0.25f, 0.92f, 1f), new Color(0.20f, 0.85f, 1f) * 3.5f)
+                : CreateEmissiveLitMaterial(new Color(1f, 0.85f, 0.2f), new Color(1f, 0.75f, 0.1f) * 3f);
 
-            int segments = 12;
+            int segments = isSpinKick ? 22 : 12;
             lr.positionCount = segments;
-            float radius = 1.2f;
-            float angleSpan = 110f;
+            float radius = isSpinKick ? 1.85f : 1.25f;
+            float angleSpan = isSpinKick ? 270f : 115f;
             float startAngle = -angleSpan / 2f;
 
             for (int i = 0; i < segments; i++)
@@ -374,7 +483,7 @@ namespace IUHCampus.Combat
                 ? m_GunMuzzle.position
                 : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.2f : ray.origin);
             float minHitDist = Vector3.Distance(ray.origin, muzzlePos) + 0.5f;
-            Vector3 aimTarget = ComputeAimTarget(ray, minHitDist);
+            Vector3 aimTarget = ComputeAimTarget(ray, minHitDist, out IUHRealtimeMonsterTarget aimedMonster);
 
             bool isCrit = UnityEngine.Random.value <= m_CritChance;
             int damage = m_BaseDamage + UnityEngine.Random.Range(-4, 6);
@@ -384,15 +493,39 @@ namespace IUHCampus.Combat
             if (shootDir.sqrMagnitude < 0.001f || Vector3.Dot(shootDir, ray.direction) < 0.5f)
                 shootDir = ray.direction;
 
+            var prevLocked = m_LockedAirTarget;
+            if (m_LockedAirTarget == null && aimedMonster != null) m_LockedAirTarget = aimedMonster;
+            if (m_LockedAirTarget == null) m_LockedAirTarget = FindNearestVisibleAirTarget(ray);
             CreatePhysicalBullet(muzzlePos, shootDir, damage, isCrit);
+            m_LockedAirTarget = prevLocked;
 
             if (m_MuzzleLight != null) StartCoroutine(MuzzleFlashRoutine());
             IUHCombatAudio.PlayEnergy();
         }
 
-        private Vector3 ComputeAimTarget(Ray ray, float minHitDist)
+        private IUHRealtimeMonsterTarget FindNearestVisibleAirTarget(Ray camRay)
         {
-            RaycastHit[] hits = Physics.SphereCastAll(ray, 0.25f, m_MaxRange, ~0, QueryTriggerInteraction.Ignore);
+            IUHRealtimeMonsterTarget best = null;
+            float bestDist = 28f;
+            foreach (var flying in FindObjectsByType<IUHFlyingMonsterAI>(FindObjectsSortMode.None))
+            {
+                if (flying == null || !flying.gameObject.activeInHierarchy) continue;
+                var tgt = flying.GetComponent<IUHRealtimeMonsterTarget>();
+                if (tgt == null || tgt.IsDead) continue;
+                Vector3 toTgt = tgt.transform.position - camRay.origin;
+                float dist = toTgt.magnitude;
+                if (dist > bestDist) continue;
+                if (Vector3.Dot(camRay.direction, toTgt.normalized) < 0.45f) continue;
+                bestDist = dist;
+                best = tgt;
+            }
+            return best;
+        }
+
+        private Vector3 ComputeAimTarget(Ray ray, float minHitDist, out IUHRealtimeMonsterTarget aimedMonster)
+        {
+            aimedMonster = null;
+            RaycastHit[] hits = Physics.SphereCastAll(ray, 0.85f, m_MaxRange, ~0, QueryTriggerInteraction.Ignore);
             float closestMonsterDist = float.MaxValue;
             float closestOtherDist = float.MaxValue;
             Vector3 bestMonsterPoint = Vector3.zero;
@@ -416,6 +549,7 @@ namespace IUHCampus.Combat
                     {
                         closestMonsterDist = hits[i].distance;
                         bestMonsterPoint = hits[i].collider != null ? hits[i].collider.bounds.center : monster.transform.position;
+                        aimedMonster = monster;
                         foundMonster = true;
                     }
                     continue;

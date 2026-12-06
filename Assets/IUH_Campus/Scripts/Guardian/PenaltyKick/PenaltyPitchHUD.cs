@@ -110,7 +110,7 @@ namespace IUHCampus.Guardian.PenaltyKick
                 switch (phase)
                 {
                     case PenaltyPhase.Aim:
-                        m_PhaseHint.text = "CHỌN HƯỚNG SÚT (SPACE / CHẠM)";
+                        m_PhaseHint.text = Application.isMobilePlatform ? "CHỌN HƯỚNG SÚT (CHẠM)" : "CHỌN HƯỚNG SÚT (SPACE / CHẠM)";
                         break;
                     case PenaltyPhase.Power:
                         m_PhaseHint.text = "CHỌN LỰC SÚT (TRÁNH VẠCH ĐỎ)";
@@ -165,7 +165,7 @@ namespace IUHCampus.Guardian.PenaltyKick
             exitObj.AddComponent<Button>().onClick.AddListener(() => OnExitClicked?.Invoke());
             var exitTxt = Label(exitObj.transform, "Lbl", Vector2.zero, Vector2.zero, 19, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
             Stretch(exitTxt.rectTransform);
-            exitTxt.text = "[ESC] THOÁT";
+            exitTxt.text = Application.isMobilePlatform ? "THOÁT" : "[ESC] THOÁT";
 
             // Bottom meters
             var meters = Panel(m_GameRoot.transform, "Meters", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
@@ -207,7 +207,7 @@ namespace IUHCampus.Guardian.PenaltyKick
             m_PromptRoot.AddComponent<Button>().onClick.AddListener(() => OnPromptClicked?.Invoke());
             var pTxt = Label(m_PromptRoot.transform, "PromptText", Vector2.zero, Vector2.zero, 22, FontStyle.Bold, GoldColor, TextAnchor.MiddleCenter);
             Stretch(pTxt.rectTransform);
-            pTxt.text = "[E / Chạm] Đá Penalty 1v1";
+            pTxt.text = Application.isMobilePlatform ? "Chạm để Đá Penalty 1v1" : "[E / Chạm] Đá Penalty 1v1";
             m_PromptRoot.SetActive(false);
         }
 

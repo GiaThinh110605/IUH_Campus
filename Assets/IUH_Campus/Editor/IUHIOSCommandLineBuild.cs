@@ -62,6 +62,9 @@ namespace IUHCampus.Editor
         public static void BuildIOS()
         {
             EnsureSceneCameras();
+            var activeScene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity");
+            IUHCampus.EditorTools.IUHFestivalBoothBuilder.Rebuild(activeScene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(activeScene);
 
             string[] scenes = new string[] {
                 "Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity",
@@ -70,7 +73,7 @@ namespace IUHCampus.Editor
 
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
             buildPlayerOptions.scenes = scenes;
-            buildPlayerOptions.locationPathName = "Build_iOS";
+            buildPlayerOptions.locationPathName = "Builds/iOS/IUH_Campus";
             buildPlayerOptions.target = BuildTarget.iOS;
             buildPlayerOptions.options = BuildOptions.None;
 

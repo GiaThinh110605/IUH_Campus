@@ -107,10 +107,25 @@ curl -s -F "image=@Server/tests/fixtures/laptop-stocksnap.jpg" -F "target_class=
   -executeMethod IUHCampus.Editor.IUHIOSCommandLineBuild.BuildIOS
 ```
 
-### Bước 5: Theo dõi Telemetry Real-Time khi quét AR
-- **Grafana Live Dashboard:** http://127.0.0.1:13000/d/guardian-api/iuh-campus-guardian-e28094-api?refresh=5s
-- **Prometheus Targets:** http://127.0.0.1:19090/targets
-- **Adafruit IO Dashboard:** https://io.adafruit.com/Thinh2005/dashboards/iuh-campus-guardian
+### Bước 5: Test Docker, IO Cloud & Monitor ML Real-Time
+*(Chạy các lệnh sau tại thư mục `Server/`)*
+- **1. Kiểm tra đồng bộ Adafruit IO Cloud:**
+  ```bash
+  cd /Users/mac/IUH_Campus/Server
+  python3 setup_feeds.py
+  python3 setup_dashboard.py
+  docker compose logs -f iuh-guardian-sync
+  ```
+  *(Lưu ý: Tài khoản Adafruit IO Free giới hạn tối đa **10 feeds**. Nếu đã đủ 10 feeds từ trước, hãy vào `https://io.adafruit.com/Thinh2005/feeds` xóa bớt feed cũ không dùng trước khi chạy `setup_feeds.py`.)*
+- **2. Kiểm tra nhanh ML Metrics (`/metrics` nội bộ trong API container):**
+  ```bash
+  docker compose exec -T iuh-guardian-api curl -s http://127.0.0.1:5001/metrics | grep -E "^(predict_|detections_|inference_|model_loaded|gameplay_)"
+  ```
+- **3. Truy cập nhanh các trang giám sát:**
+  - **Grafana Live Dashboard (ML & API):** http://127.0.0.1:13000/d/guardian-api/iuh-campus-guardian-e28094-api?refresh=5s
+  - **Prometheus Targets & Query:** http://127.0.0.1:19090/targets
+  - **Adafruit IO Dashboard (Cloud):** https://io.adafruit.com/Thinh2005/dashboards/iuh-campus-guardian
+- **Dừng toàn bộ Docker stack khi xong:** `docker compose down`
 
 ---
 

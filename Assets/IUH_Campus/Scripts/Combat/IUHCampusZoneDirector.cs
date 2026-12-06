@@ -48,27 +48,17 @@ namespace IUHCampus.Combat
         {
             FindPlayerAndDrones();
 
-            // All drones start inactive except on mobile where 1 patrol drone spawns in front of the plaza for immediate combat
-            if (m_SkyDroneEast != null) m_SkyDroneEast.SetActive(false);
-            if (m_SkyDroneWest != null) m_SkyDroneWest.SetActive(false);
-            bool isMobileActive = Application.isMobilePlatform ||
-                (IUHCampus.UI.IUHMobileControlsUI.Instance != null &&
-                 IUHCampus.UI.IUHMobileControlsUI.Instance.gameObject.activeInHierarchy);
-            if (m_SkyDroneNorth != null)
+            // All sky drones start inactive; they only spawn when the player enters a specific danger zone
+            foreach (var flying in FindObjectsByType<IUHFlyingMonsterAI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (isMobileActive)
+                if (flying != null && flying.gameObject.scene.IsValid())
                 {
-                    Vector3 mobilePatrolPos = new Vector3(0f, 5.5f, -18f);
-                    m_SkyDroneNorth.transform.position = mobilePatrolPos;
-                    m_SkyDroneNorth.SetActive(true);
-                    var ai = m_SkyDroneNorth.GetComponent<IUHFlyingMonsterAI>();
-                    if (ai != null) ai.SetZoneAnchor(mobilePatrolPos);
-                }
-                else
-                {
-                    m_SkyDroneNorth.SetActive(false);
+                    flying.gameObject.SetActive(false);
                 }
             }
+            if (m_SkyDroneEast != null) m_SkyDroneEast.SetActive(false);
+            if (m_SkyDroneWest != null) m_SkyDroneWest.SetActive(false);
+            if (m_SkyDroneNorth != null) m_SkyDroneNorth.SetActive(false);
         }
 
         public void FindPlayerAndDrones()

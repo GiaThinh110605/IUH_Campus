@@ -10,6 +10,7 @@ from .scan_store import migrate_scan_tables, token_reward
 
 FEEDS = {"guardian-quests-completed": "quests_completed", "guardian-campus-core": "campus_core_total",
          "guardian-upgrades": "upgrades_total", "lost-found-count": "scans_confirmed"}
+TELEMETRY_FEEDS = ("ai-confidence-pct", "ai-fps", "ai-latency-ms", "ai-stream-log")
 SEND_INTERVAL = 3.1
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 8
@@ -115,6 +116,27 @@ class EventStore:
         db.execute("INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                    (event["event_id"], event["session_id"], event["quest_id"], event["milestone_id"],
                     event["event_type"], event["occurred_at"], canonical, digest, core, int(cloud_enabled), time.time()))
+
+    def enqueue_telemetry(self, values):
+        if not values:
+            return
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            for feed, val in values.items():
+                if feed not in TELEMETRY_FEEDS or val is None:
+                    continue
+                pending = db.execute(
+                    "SELECT id FROM outbox WHERE feed_key=? AND status='pending' AND claim_token IS NULL ORDER BY id DESC LIMIT 1",
+                    (feed,),
+                ).fetchone()
+                if pending:
+                    db.execute("UPDATE outbox SET value=? WHERE id=?", (val, pending["id"]))
+                else:
+                    db.execute(
+                        "INSERT INTO outbox(feed_key,value,status,created_at) VALUES(?,?,'pending',?)",
+                        (feed, val, now),
+                    )
 
     def _queue_snapshot(self, db, event_id, feeds=None):
         aggregate = db.execute("SELECT * FROM aggregates WHERE id=1").fetchone()

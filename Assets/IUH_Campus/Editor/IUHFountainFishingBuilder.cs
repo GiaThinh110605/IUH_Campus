@@ -11,7 +11,7 @@ namespace IUHCampus.EditorTools
     {
         public const string RootName = "FOUNTAIN_FISHING";
         private const string MaterialDir = "Assets/IUH_Campus/Materials/FountainFishing";
-        private static readonly Vector3 DefaultCentre = new Vector3(6.5f, 0.12f, 0f);
+        private static readonly Vector3 DefaultCentre = new Vector3(7.2f, 0.12f, 10.0f);
 
         [MenuItem("IUH/Campus/Add Fountain Fishing")]
         private static void MenuAdd()
@@ -55,13 +55,23 @@ namespace IUHCampus.EditorTools
 
             var waterTarget = new GameObject("WaterTarget");
             waterTarget.transform.SetParent(root.transform, false);
-            waterTarget.transform.position = new Vector3(0f, 0.55f, 0f);
+            waterTarget.transform.position = new Vector3(0f, 0.65f, 10.0f);
 
             var comp = root.AddComponent<IUHFountainFishing>();
             var so = new SerializedObject(comp);
             so.FindProperty("m_FishingSpot").objectReferenceValue = spot.transform;
             so.FindProperty("m_WaterTarget").objectReferenceValue = waterTarget.transform;
             so.FindProperty("m_FountainRingMode").boolValue = true;
+            const string fishDir = "Assets/IUH_Campus/ThirdParty/Quaternius/CuteFish";
+            so.FindProperty("m_RodPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{fishDir}/FishingRod_Lvl3.fbx");
+            so.FindProperty("m_LurePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{fishDir}/Lure_1.fbx");
+            string[] fishNames = { "Koi.fbx", "Goldfish.fbx", "BlueTang.fbx", "Clownfish.fbx", "Betta.fbx", "Puffer.fbx" };
+            var fishProp = so.FindProperty("m_FishPrefabs");
+            fishProp.arraySize = fishNames.Length;
+            for (int i = 0; i < fishNames.Length; i++)
+            {
+                fishProp.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{fishDir}/{fishNames[i]}");
+            }
             so.ApplyModifiedPropertiesWithoutUndo();
             return root;
         }

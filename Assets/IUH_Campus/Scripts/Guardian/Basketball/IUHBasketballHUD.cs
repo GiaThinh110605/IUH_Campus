@@ -73,7 +73,7 @@ namespace IUHCampus.Guardian.Basketball
             var promptPanel = RoundedBox(root, "Prompt", new Vector2(.37f, .14f), new Vector2(.63f, .205f), Panel, PanelBorder);
             // RoundedBox returns the inner fill; hide the outer border too (it stayed on screen as a light bar).
             m_Prompt = promptPanel.parent.gameObject;
-            Label(promptPanel, "<color=#38E8FF><b>[E / Chạm]</b></color> Ném bóng rổ", 28, TextAnchor.MiddleCenter, Color.white);
+            Label(promptPanel, Application.isMobilePlatform ? "Chạm để Ném bóng rổ" : "<color=#38E8FF><b>[E / Chạm]</b></color> Ném bóng rổ", 28, TextAnchor.MiddleCenter, Color.white);
             var promptImg = promptPanel.GetComponent<Image>();
             if (promptImg != null)
             {
@@ -115,7 +115,7 @@ namespace IUHCampus.Guardian.Basketball
 
             // Exit hint (top-right, clickable)
             var exit = RoundedBox(m_Game.transform, "Exit", new Vector2(.885f, .92f), new Vector2(.985f, .975f), Panel, PanelBorder);
-            Label(exit, "<color=#FFC940><b>[Esc]</b></color> Thoát", 23, TextAnchor.MiddleCenter, Color.white);
+            Label(exit, Application.isMobilePlatform ? "Thoát" : "<color=#FFC940><b>[Esc]</b></color> Thoát", 23, TextAnchor.MiddleCenter, Color.white);
             var exitImg = exit.GetComponent<Image>();
             if (exitImg != null)
             {

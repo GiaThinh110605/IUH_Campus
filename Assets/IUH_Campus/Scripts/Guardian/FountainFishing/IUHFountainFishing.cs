@@ -23,7 +23,12 @@ namespace IUHCampus.Guardian.FountainFishing
     {
         private const string CollectionKey = "IUH_FISHING_COLLECTION";
         private const string EcoCountKey = "IUH_FISHING_ECO_COUNT";
-        private const float WaterSurfaceY = 0.62f;
+        private const string OwnedRodsKey = "IUH_FISHING_RODS";
+        private const string OwnedLuresKey = "IUH_FISHING_LURES";
+        private const string EquippedRodKey = "IUH_FISHING_CUR_ROD";
+        private const string EquippedLureKey = "IUH_FISHING_CUR_LURE";
+        private const float WaterSurfaceY = 0.65f;
+        private static readonly Vector3 ActualFountainCenter = new Vector3(0f, WaterSurfaceY, 10.0f);
 
         private sealed class PoolSwimmer
         {
@@ -39,6 +44,11 @@ namespace IUHCampus.Guardian.FountainFishing
         [SerializeField] private Transform m_WaterTarget;
         [SerializeField] private float m_SpotRadius = 2.4f;
         [SerializeField] private bool m_FountainRingMode;
+
+        [Header("3D Models (CuteFish Pack)")]
+        [SerializeField] private GameObject m_RodPrefab;
+        [SerializeField] private GameObject m_LurePrefab;
+        [SerializeField] private GameObject[] m_FishPrefabs;
 
         private static int s_ActiveCount;
         private static int s_LastExitFrame = -1;
@@ -59,12 +69,21 @@ namespace IUHCampus.Guardian.FountainFishing
         private Material m_LineMat;
         private GameObject m_Bobber;
         private GameObject m_CaughtVisual;
+        private Camera m_FishingCamera;
+        private readonly List<Material> m_RuntimeMats = new List<Material>();
         private Vector3 m_CaughtStart;
         private Vector3 m_CaughtEnd;
         private float m_CaughtAnimT;
+        private float m_CastAnimT = 1f;
+        private Vector3 m_CastStart;
+        private Vector3 m_CastEnd;
         private readonly List<PoolSwimmer> m_Swimmers = new List<PoolSwimmer>();
         private PoolSwimmer m_BitingFish;
         private HashSet<string> m_Collection;
+        private HashSet<string> m_OwnedRods;
+        private HashSet<string> m_OwnedLures;
+        private int m_EquippedRod;
+        private int m_EquippedLure;
         private int m_EcoCount;
         private float m_PhaseStart;
         private float m_BiteWaitSeconds;
@@ -80,12 +99,19 @@ namespace IUHCampus.Guardian.FountainFishing
         private void Awake()
         {
             m_Collection = FishingRules.DeserializeCollection(PlayerPrefs.GetString(CollectionKey, string.Empty));
+            m_OwnedRods = FishingRules.DeserializeCollection(PlayerPrefs.GetString(OwnedRodsKey, "rod_bamboo"));
+            m_OwnedLures = FishingRules.DeserializeCollection(PlayerPrefs.GetString(OwnedLuresKey, "lure_red"));
+            m_EquippedRod = Mathf.Clamp(PlayerPrefs.GetInt(EquippedRodKey, 0), 0, FishingRules.Rods.Length - 1);
+            m_EquippedLure = Mathf.Clamp(PlayerPrefs.GetInt(EquippedLureKey, 0), 0, FishingRules.Lures.Length - 1);
             m_EcoCount = PlayerPrefs.GetInt(EcoCountKey, 0);
             m_HUD = FountainFishingHUD.Create();
             m_HUD.OnPromptClicked += HandlePromptClick;
             m_HUD.OnActionClicked += HandleActionInput;
             m_HUD.OnExitClicked += Exit;
+            m_HUD.OnBuyOrEquipRod += HandleBuyOrEquipRod;
+            m_HUD.OnBuyOrEquipLure += HandleBuyOrEquipLure;
             m_HUD.UpdateCollection(m_Collection, m_EcoCount);
+            RefreshShopHUD();
 
             if (m_FountainRingMode) SpawnPoolSwimmers();
         }
@@ -98,10 +124,14 @@ namespace IUHCampus.Guardian.FountainFishing
                 m_HUD.OnPromptClicked -= HandlePromptClick;
                 m_HUD.OnActionClicked -= HandleActionInput;
                 m_HUD.OnExitClicked -= Exit;
+                m_HUD.OnBuyOrEquipRod -= HandleBuyOrEquipRod;
+                m_HUD.OnBuyOrEquipLure -= HandleBuyOrEquipLure;
                 Destroy(m_HUD.gameObject);
             }
             CleanupProps();
             DestroySwimmers();
+            DestroyFishingCamera();
+            CleanupRuntimeMaterials();
         }
 
         private void Update()
@@ -131,7 +161,7 @@ namespace IUHCampus.Guardian.FountainFishing
 
         private Vector3 FountainCenter()
         {
-            if (m_FountainRingMode) return new Vector3(0f, WaterSurfaceY, 0f);
+            if (m_FountainRingMode) return ActualFountainCenter;
             return m_WaterTarget != null ? m_WaterTarget.position : transform.position + Vector3.forward * 3f;
         }
 
@@ -152,11 +182,23 @@ namespace IUHCampus.Guardian.FountainFishing
             {
                 float r = 2.1f + (i % 3) * 0.85f;
                 float angle = i * (Mathf.PI * 2f / colors.Length);
-                var fishGo = new GameObject($"PoolFish_{i + 1}");
+                GameObject fishGo;
+                if (m_FishPrefabs != null && m_FishPrefabs.Length > 0 && m_FishPrefabs[i % m_FishPrefabs.Length] != null)
+                {
+                    fishGo = Instantiate(m_FishPrefabs[i % m_FishPrefabs.Length]);
+                    fishGo.name = $"PoolFish_{i + 1}";
+                    fishGo.transform.localScale = Vector3.one * 0.24f;
+                    StripAllColliders(fishGo);
+                    EnsureUrpMaterials(fishGo, colors[i]);
+                }
+                else
+                {
+                    fishGo = new GameObject($"PoolFish_{i + 1}");
+                    AddPart(fishGo, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.20f, 0.24f, 0.48f), colors[i]);
+                    var tail = AddPart(fishGo, PrimitiveType.Cube, new Vector3(0f, 0f, -0.28f), new Vector3(0.05f, 0.20f, 0.18f), colors[i]);
+                    tail.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
+                }
                 fishGo.transform.position = center + new Vector3(Mathf.Cos(angle) * r, -0.04f, Mathf.Sin(angle) * r);
-                AddPart(fishGo, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.20f, 0.24f, 0.48f), colors[i]);
-                var tail = AddPart(fishGo, PrimitiveType.Cube, new Vector3(0f, 0f, -0.28f), new Vector3(0.05f, 0.20f, 0.18f), colors[i]);
-                tail.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
 
                 m_Swimmers.Add(new PoolSwimmer
                 {
@@ -270,9 +312,12 @@ namespace IUHCampus.Guardian.FountainFishing
             }
 
             SpawnRod();
+            CreateFishingCamera();
+            UpdateFishingCamera();
             m_HUD.SetPrompt(false);
             m_HUD.ShowGame(true);
             m_HUD.UpdateCollection(m_Collection, m_EcoCount);
+            RefreshShopHUD();
             BeginWaitingBite();
             return true;
         }
@@ -288,6 +333,7 @@ namespace IUHCampus.Guardian.FountainFishing
             m_BitingFish = null;
 
             CleanupProps();
+            DestroyFishingCamera();
             if (m_Controller != null) m_Controller.enabled = m_ControllerWasEnabled;
             if (m_HUD != null) m_HUD.ShowGame(false);
         }
@@ -320,16 +366,38 @@ namespace IUHCampus.Guardian.FountainFishing
                 }
             }
 
+            UpdateFishingCamera();
             UpdateFishingLine();
 
             switch (CurrentPhase)
             {
                 case FishingPhase.WaitingBite:
-                    if (m_Bobber != null)
+                    if (m_CastAnimT < 1f)
                     {
-                        var pos = m_Bobber.transform.position;
-                        pos.y = FountainCenter().y + Mathf.Sin(Time.time * 4.5f) * 0.03f;
-                        m_Bobber.transform.position = pos;
+                        m_CastAnimT = Mathf.Min(1f, m_CastAnimT + Time.deltaTime / 0.48f);
+                        if (m_RodRoot != null)
+                        {
+                            float pitch = m_CastAnimT < 0.30f
+                                ? Mathf.Lerp(46f, 10f, m_CastAnimT / 0.30f)
+                                : Mathf.Lerp(10f, 64f, (m_CastAnimT - 0.30f) / 0.70f);
+                            m_RodRoot.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                        }
+                        if (m_Bobber != null)
+                        {
+                            Vector3 p = Vector3.Lerp(m_CastStart, m_CastEnd, m_CastAnimT);
+                            p.y += Mathf.Sin(m_CastAnimT * Mathf.PI) * 1.15f;
+                            m_Bobber.transform.position = p;
+                        }
+                    }
+                    else
+                    {
+                        if (m_RodRoot != null) m_RodRoot.transform.localRotation = Quaternion.Euler(46f, 0f, 0f);
+                        if (m_Bobber != null)
+                        {
+                            var pos = m_Bobber.transform.position;
+                            pos.y = FountainCenter().y + Mathf.Sin(Time.time * 4.5f) * 0.03f;
+                            m_Bobber.transform.position = pos;
+                        }
                     }
                     if (Time.time - m_PhaseStart >= m_BiteWaitSeconds)
                     {
@@ -386,7 +454,8 @@ namespace IUHCampus.Guardian.FountainFishing
         private void ResolveReel()
         {
             int seed = Random.Range(0, 10000);
-            LastCatch = FishingRules.EvaluateCatch(m_CursorT, seed);
+            float greenBonus = FishingRules.Rods[m_EquippedRod].GreenBonus;
+            LastCatch = FishingRules.EvaluateCatch(m_CursorT, seed, greenBonus);
             CurrentPhase = FishingPhase.Result;
             m_PhaseStart = Time.time;
             m_HUD.SetPhase(FishingPhase.Result, m_CursorT);
@@ -416,15 +485,70 @@ namespace IUHCampus.Guardian.FountainFishing
             }
             PlayerPrefs.Save();
 
-            if (LastCatch.Item.GoldReward > 0 && IUHGuardianInventory.Instance != null)
+            float mult = FishingRules.Lures[m_EquippedLure].GoldMultiplier;
+            int goldAwarded = Mathf.RoundToInt(LastCatch.Item.GoldReward * mult);
+            if (goldAwarded > 0 && IUHGuardianInventory.Instance != null)
             {
-                IUHGuardianInventory.Instance.AddGold(LastCatch.Item.GoldReward);
+                IUHGuardianInventory.Instance.AddGold(goldAwarded);
             }
 
             m_HUD.UpdateCollection(m_Collection, m_EcoCount);
+            RefreshShopHUD();
             string tag = isNew ? " [MỚI!]" : string.Empty;
-            m_HUD.ShowResult($"{LastCatch.Item.DisplayName}{tag}\n+{LastCatch.Item.GoldReward} VÀNG",
+            m_HUD.ShowResult($"{LastCatch.Item.DisplayName}{tag}\n+{goldAwarded} VÀNG",
                 new Color(0.22f, 0.92f, 0.48f));
+        }
+
+        private void HandleBuyOrEquipRod(int index)
+        {
+            if (index < 0 || index >= FishingRules.Rods.Length) return;
+            var rod = FishingRules.Rods[index];
+            bool owned = rod.PriceGold == 0 || m_OwnedRods.Contains(rod.Id);
+            if (!owned)
+            {
+                if (IUHGuardianInventory.Instance == null || !IUHGuardianInventory.Instance.TrySpendGold(rod.PriceGold))
+                {
+                    m_HUD.ShowResult($"KHÔNG ĐỦ VÀNG! Cần {rod.PriceGold}G", new Color(0.95f, 0.35f, 0.30f), 1.6f);
+                    return;
+                }
+                m_OwnedRods.Add(rod.Id);
+                PlayerPrefs.SetString(OwnedRodsKey, FishingRules.SerializeCollection(m_OwnedRods));
+            }
+            m_EquippedRod = index;
+            PlayerPrefs.SetInt(EquippedRodKey, m_EquippedRod);
+            PlayerPrefs.Save();
+            RefreshShopHUD();
+            if (IsActive) SpawnRod();
+            m_HUD.ShowResult($"ĐÃ TRANG BỊ {rod.DisplayName.ToUpper()}!", new Color(0.24f, 0.92f, 0.48f), 1.4f);
+        }
+
+        private void HandleBuyOrEquipLure(int index)
+        {
+            if (index < 0 || index >= FishingRules.Lures.Length) return;
+            var lure = FishingRules.Lures[index];
+            bool owned = lure.PriceGold == 0 || m_OwnedLures.Contains(lure.Id);
+            if (!owned)
+            {
+                if (IUHGuardianInventory.Instance == null || !IUHGuardianInventory.Instance.TrySpendGold(lure.PriceGold))
+                {
+                    m_HUD.ShowResult($"KHÔNG ĐỦ VÀNG! Cần {lure.PriceGold}G", new Color(0.95f, 0.35f, 0.30f), 1.6f);
+                    return;
+                }
+                m_OwnedLures.Add(lure.Id);
+                PlayerPrefs.SetString(OwnedLuresKey, FishingRules.SerializeCollection(m_OwnedLures));
+            }
+            m_EquippedLure = index;
+            PlayerPrefs.SetInt(EquippedLureKey, m_EquippedLure);
+            PlayerPrefs.Save();
+            RefreshShopHUD();
+            m_HUD.ShowResult($"ĐÃ TRANG BỊ {lure.DisplayName.ToUpper()}!", new Color(0.24f, 0.92f, 0.48f), 1.4f);
+        }
+
+        private void RefreshShopHUD()
+        {
+            if (m_HUD == null) return;
+            int gold = IUHGuardianInventory.Instance != null ? IUHGuardianInventory.Instance.Gold : 0;
+            m_HUD.UpdateShop(gold, m_OwnedRods, m_EquippedRod, m_OwnedLures, m_EquippedLure);
         }
 
         private void SpawnRod()
@@ -437,17 +561,30 @@ namespace IUHCampus.Guardian.FountainFishing
             m_RodRoot.transform.localPosition = new Vector3(0.30f, 1.05f, 0.38f);
             m_RodRoot.transform.localRotation = Quaternion.Euler(46f, 0f, 0f);
 
-            var shaft = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            shaft.name = "RodShaft";
-            shaft.transform.SetParent(m_RodRoot.transform, false);
-            shaft.transform.localPosition = new Vector3(0f, 0.95f, 0f);
-            shaft.transform.localScale = new Vector3(0.035f, 0.95f, 0.035f);
-            DestroyCollider(shaft);
-            SetColor(shaft, new Color(0.48f, 0.28f, 0.12f));
-
             var tip = new GameObject("RodTip");
             tip.transform.SetParent(m_RodRoot.transform, false);
-            tip.transform.localPosition = new Vector3(0f, 1.90f, 0f);
+
+            if (m_RodPrefab != null)
+            {
+                var rodModel = Instantiate(m_RodPrefab, m_RodRoot.transform, false);
+                rodModel.transform.localPosition = Vector3.zero;
+                rodModel.transform.localRotation = Quaternion.identity;
+                rodModel.transform.localScale = Vector3.one * 0.55f;
+                StripAllColliders(rodModel);
+                EnsureUrpMaterials(rodModel, new Color(0.56f, 0.34f, 0.16f));
+                tip.transform.localPosition = new Vector3(0f, 1.75f, 0.15f);
+            }
+            else
+            {
+                var shaft = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                shaft.name = "RodShaft";
+                shaft.transform.SetParent(m_RodRoot.transform, false);
+                shaft.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+                shaft.transform.localScale = new Vector3(0.035f, 0.95f, 0.035f);
+                DestroyCollider(shaft);
+                SetColor(shaft, new Color(0.48f, 0.28f, 0.12f));
+                tip.transform.localPosition = new Vector3(0f, 1.90f, 0f);
+            }
             m_RodTip = tip.transform;
 
             m_Line = m_RodRoot.AddComponent<LineRenderer>();
@@ -464,12 +601,26 @@ namespace IUHCampus.Guardian.FountainFishing
         private void SpawnBobber()
         {
             if (m_Bobber != null) Destroy(m_Bobber);
-            m_Bobber = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            m_Bobber.name = "FishingBobber";
-            m_Bobber.transform.localScale = Vector3.one * 0.22f;
-            DestroyCollider(m_Bobber);
-            SetColor(m_Bobber, new Color(1f, 0.24f, 0.18f));
-            m_Bobber.transform.position = GetCastTargetPosition();
+            if (m_LurePrefab != null)
+            {
+                m_Bobber = Instantiate(m_LurePrefab);
+                m_Bobber.name = "FishingBobber";
+                m_Bobber.transform.localScale = Vector3.one * 0.28f;
+                StripAllColliders(m_Bobber);
+                EnsureUrpMaterials(m_Bobber, new Color(1f, 0.28f, 0.22f));
+            }
+            else
+            {
+                m_Bobber = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                m_Bobber.name = "FishingBobber";
+                m_Bobber.transform.localScale = Vector3.one * 0.22f;
+                DestroyCollider(m_Bobber);
+                SetColor(m_Bobber, new Color(1f, 0.24f, 0.18f));
+            }
+            m_CastStart = m_RodTip != null ? m_RodTip.position : transform.position + Vector3.up * 1.5f;
+            m_CastEnd = GetCastTargetPosition();
+            m_CastAnimT = 0f;
+            m_Bobber.transform.position = m_CastStart;
         }
 
         private Vector3 GetCastTargetPosition()
@@ -499,9 +650,11 @@ namespace IUHCampus.Guardian.FountainFishing
         {
             if (m_CaughtVisual != null) Destroy(m_CaughtVisual);
             m_CaughtStart = m_Bobber != null ? m_Bobber.transform.position : GetCastTargetPosition();
-            m_CaughtEnd = m_Player != null
-                ? m_Player.position + m_Player.forward * 1.15f + Vector3.up * 1.35f
-                : m_CaughtStart + Vector3.up * 1.5f;
+            m_CaughtEnd = m_FishingCamera != null
+                ? m_FishingCamera.transform.position + m_FishingCamera.transform.forward * 2.0f + m_FishingCamera.transform.up * 0.05f
+                : (m_Player != null
+                    ? m_Player.position + m_Player.forward * 1.15f + Vector3.up * 1.35f
+                    : m_CaughtStart + Vector3.up * 1.5f);
             m_CaughtAnimT = 0f;
 
             var root = new GameObject("Caught_" + item.Id);
@@ -555,12 +708,40 @@ namespace IUHCampus.Guardian.FountainFishing
                     : (item.Id == "neon_iuh" ? new Color(0.18f, 0.78f, 1f)
                     : (item.Id == "carp_silver" ? new Color(0.84f, 0.88f, 0.94f)
                     : new Color(1f, 0.56f, 0.12f)));
+
+                if (m_FishPrefabs != null && m_FishPrefabs.Length > 0)
+                {
+                    int idx = item.Id == "koi_gold" ? 0
+                        : (item.Id == "carp_silver" ? 1
+                        : (item.Id == "neon_iuh" ? 2
+                        : (item.Id == "jade_dragon" ? 5 : 3)));
+                    var prefab = m_FishPrefabs[idx % m_FishPrefabs.Length];
+                    if (prefab != null)
+                    {
+                        var fish = Instantiate(prefab, root.transform, false);
+                        fish.transform.localScale = Vector3.one * 0.42f;
+                        StripAllColliders(fish);
+                        EnsureUrpMaterials(fish, fishColor);
+                        m_CaughtVisual = root;
+                        return;
+                    }
+                }
                 AddPart(root, PrimitiveType.Sphere, Vector3.zero, new Vector3(0.22f, 0.28f, 0.54f), fishColor);
                 var tail = AddPart(root, PrimitiveType.Cube, new Vector3(0f, 0f, -0.32f), new Vector3(0.06f, 0.24f, 0.20f), fishColor);
                 tail.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
             }
 
             m_CaughtVisual = root;
+        }
+
+        private static void StripAllColliders(GameObject root)
+        {
+            if (root == null) return;
+            var cols = root.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null) Destroy(cols[i]);
+            }
         }
 
         private static GameObject AddPart(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
@@ -583,7 +764,125 @@ namespace IUHCampus.Guardian.FountainFishing
         private static void SetColor(GameObject go, Color color)
         {
             var mr = go.GetComponent<MeshRenderer>();
-            if (mr != null) mr.material.color = color;
+            if (mr == null) return;
+            Shader urp = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (mr.sharedMaterial == null || mr.sharedMaterial.shader == null || !mr.sharedMaterial.shader.name.Contains("Universal Render Pipeline"))
+            {
+                if (urp != null) mr.material = new Material(urp);
+            }
+            if (mr.material.HasProperty("_BaseColor")) mr.material.SetColor("_BaseColor", color);
+            mr.material.color = color;
+        }
+
+        private void CreateFishingCamera()
+        {
+            DestroyFishingCamera();
+            var camGo = new GameObject("FishingCamera");
+            m_FishingCamera = camGo.AddComponent<Camera>();
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                m_FishingCamera.clearFlags = mainCam.clearFlags;
+                m_FishingCamera.backgroundColor = mainCam.backgroundColor;
+                m_FishingCamera.cullingMask = mainCam.cullingMask;
+                m_FishingCamera.nearClipPlane = 0.1f;
+                m_FishingCamera.farClipPlane = mainCam.farClipPlane;
+                m_FishingCamera.depth = mainCam.depth + 5f;
+            }
+            else
+            {
+                m_FishingCamera.depth = 10f;
+            }
+            m_FishingCamera.fieldOfView = 54f;
+        }
+
+        private void UpdateFishingCamera()
+        {
+            if (m_FishingCamera == null || m_Player == null) return;
+            Vector3 forward = m_Player.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+            forward.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+
+            Vector3 camPos = m_Player.position + right * 2.05f - forward * 2.15f + Vector3.up * 2.35f;
+            Vector3 waterFocus = GetCastTargetPosition();
+            Vector3 lookTarget = Vector3.Lerp(m_Player.position + Vector3.up * 1.05f, waterFocus, 0.62f);
+
+            m_FishingCamera.transform.position = camPos;
+            m_FishingCamera.transform.LookAt(lookTarget, Vector3.up);
+        }
+
+        private void DestroyFishingCamera()
+        {
+            if (m_FishingCamera != null)
+            {
+                Destroy(m_FishingCamera.gameObject);
+                m_FishingCamera = null;
+            }
+        }
+
+        private void EnsureUrpMaterials(GameObject root, Color fallbackColor)
+        {
+            if (root == null) return;
+            Shader urp = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (urp == null) return;
+
+            var renderers = root.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < renderers.Length; r++)
+            {
+                var rend = renderers[r];
+                if (rend == null) continue;
+                var mats = rend.sharedMaterials;
+                bool changed = false;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material src = mats[m];
+                    bool needsFix = src == null || src.shader == null
+                        || src.shader.name == "Standard"
+                        || src.shader.name.Contains("Error")
+                        || !src.shader.name.Contains("Universal Render Pipeline");
+                    if (!needsFix) continue;
+
+                    var fixedMat = new Material(urp);
+                    Texture mainTex = null;
+                    Color baseCol = fallbackColor;
+                    if (src != null)
+                    {
+                        if (src.HasProperty("_MainTex")) mainTex = src.GetTexture("_MainTex");
+                        else if (src.HasProperty("_BaseMap")) mainTex = src.GetTexture("_BaseMap");
+
+                        if (src.HasProperty("_Color")) baseCol = src.GetColor("_Color");
+                        else if (src.HasProperty("_BaseColor")) baseCol = src.GetColor("_BaseColor");
+                    }
+                    if (mainTex != null)
+                    {
+                        fixedMat.SetTexture("_BaseMap", mainTex);
+                        if (fixedMat.HasProperty("_MainTex")) fixedMat.SetTexture("_MainTex", mainTex);
+                        fixedMat.SetColor("_BaseColor", Color.white);
+                    }
+                    else
+                    {
+                        fixedMat.SetColor("_BaseColor", baseCol);
+                    }
+                    if (fixedMat.HasProperty("_Smoothness")) fixedMat.SetFloat("_Smoothness", 0.35f);
+                    if (fixedMat.HasProperty("_Metallic")) fixedMat.SetFloat("_Metallic", 0.05f);
+
+                    mats[m] = fixedMat;
+                    m_RuntimeMats.Add(fixedMat);
+                    changed = true;
+                }
+                if (changed) rend.sharedMaterials = mats;
+            }
+        }
+
+        private void CleanupRuntimeMaterials()
+        {
+            for (int i = 0; i < m_RuntimeMats.Count; i++)
+            {
+                if (m_RuntimeMats[i] != null) Destroy(m_RuntimeMats[i]);
+            }
+            m_RuntimeMats.Clear();
         }
 
         private void CleanupProps()
@@ -599,8 +898,10 @@ namespace IUHCampus.Guardian.FountainFishing
             if (player == null) return false;
             if (m_FountainRingMode)
             {
-                float distFromCenter = Vector2.Distance(new Vector2(player.position.x, player.position.z), Vector2.zero);
-                if (distFromCenter <= 8.5f * scale) return true;
+                float distFromCenter = Vector2.Distance(
+                    new Vector2(player.position.x, player.position.z),
+                    new Vector2(ActualFountainCenter.x, ActualFountainCenter.z));
+                if (distFromCenter <= 9.5f * scale) return true;
             }
             Vector3 anchor = m_FishingSpot != null ? m_FishingSpot.position : transform.position;
             Vector3 d = player.position - anchor;

@@ -873,12 +873,25 @@ namespace IUHCampus.UI
                 if (IUHHotAirBalloonController.Instance != null && IUHHotAirBalloonController.Instance.IsPlayerNear)
                 {
                     IUHHotAirBalloonController.Instance.ToggleBoardOrLaunch();
+                    IUHCombatAudio.PlaySword();
+                    return;
+                }
+
+                IUHInputHelper.VirtualInteractPressed = true;
+
+                // Nếu không đang ở trong minigame, thực hiện luôn đòn đánh võ thuật tay không / tung cước
+                bool inMinigame = IUHCampus.Guardian.FountainFishing.IUHFountainFishing.BlocksExplorationInput
+                    || IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth.BlocksExplorationInput
+                    || IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput
+                    || IUHCampus.Guardian.PenaltyKick.IUHPenaltyPitch.BlocksExplorationInput;
+                if (!inMinigame && IUHCampus.Combat.IUHCampusCombatManager.Instance != null)
+                {
+                    IUHCampus.Combat.IUHCampusCombatManager.Instance.PerformMeleePunch();
                 }
                 else
                 {
-                    IUHInputHelper.VirtualInteractPressed = true;
+                    IUHCombatAudio.PlaySword();
                 }
-                IUHCombatAudio.PlaySword();
             });
 
             BindHoldTrigger(

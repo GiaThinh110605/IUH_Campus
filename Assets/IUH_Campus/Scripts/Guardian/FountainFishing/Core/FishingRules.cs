@@ -57,14 +57,60 @@ namespace IUHCampus.Guardian.FountainFishing
         }
     }
 
+    public readonly struct FishingRodDef
+    {
+        public readonly string Id;
+        public readonly string DisplayName;
+        public readonly int PriceGold;
+        public readonly float GreenBonus;
+
+        public FishingRodDef(string id, string displayName, int priceGold, float greenBonus)
+        {
+            Id = id;
+            DisplayName = displayName;
+            PriceGold = priceGold;
+            GreenBonus = greenBonus;
+        }
+    }
+
+    public readonly struct FishingLureDef
+    {
+        public readonly string Id;
+        public readonly string DisplayName;
+        public readonly int PriceGold;
+        public readonly float GoldMultiplier;
+
+        public FishingLureDef(string id, string displayName, int priceGold, float goldMultiplier)
+        {
+            Id = id;
+            DisplayName = displayName;
+            PriceGold = priceGold;
+            GoldMultiplier = goldMultiplier;
+        }
+    }
+
     /// <summary>
-    /// Pure rules and collection catalog for the Fountain Fishing / Eco-Cleanup minigame.
+    /// Pure rules and collection/shop catalog for the Fountain Fishing / Eco-Cleanup minigame.
     /// </summary>
     public static class FishingRules
     {
         public const float BarSweepSpeed = 1.25f;
         public const float GreenHalfWidth = 0.12f;
         public const float OrangeHalfWidth = 0.30f;
+
+        public static readonly FishingRodDef[] Rods =
+        {
+            new FishingRodDef("rod_bamboo", "Cần Tre", 0, 0f),
+            new FishingRodDef("rod_carbon", "Cần Carbon", 30, 0.04f),
+            new FishingRodDef("rod_legend", "Cần Huyền Thoại", 80, 0.08f)
+        };
+
+        public static readonly FishingLureDef[] Lures =
+        {
+            new FishingLureDef("lure_red", "Phao Đỏ", 0, 1.0f),
+            new FishingLureDef("lure_glow", "Phao Phát Sáng", 20, 1.1f),
+            new FishingLureDef("lure_gold", "Phao Vàng (+20%)", 50, 1.2f)
+        };
 
         public static readonly FishingItemDef[] Catalog =
         {
@@ -90,16 +136,16 @@ namespace IUHCampus.Guardian.FountainFishing
             return f < 0.5f ? f * 2f : 2f - f * 2f;
         }
 
-        public static CatchZone ZoneAt(float cursorT)
+        public static CatchZone ZoneAt(float cursorT, float greenBonus = 0f)
         {
             float dist = Math.Abs(cursorT - 0.5f);
-            if (dist <= GreenHalfWidth) return CatchZone.Green;
+            if (dist <= GreenHalfWidth + greenBonus) return CatchZone.Green;
             return dist <= OrangeHalfWidth ? CatchZone.Orange : CatchZone.Red;
         }
 
-        public static FishingCatchResult EvaluateCatch(float cursorT, int rollSeed)
+        public static FishingCatchResult EvaluateCatch(float cursorT, int rollSeed, float greenBonus = 0f)
         {
-            var zone = ZoneAt(cursorT);
+            var zone = ZoneAt(cursorT, greenBonus);
             if (zone == CatchZone.Red)
             {
                 return new FishingCatchResult(zone, false, default);

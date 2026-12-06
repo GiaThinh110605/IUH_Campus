@@ -55,6 +55,9 @@ namespace IUHCampus.Guardian.PenaltyKick
         private float m_FlightT;
         private Vector3 m_BallStart;
         private Vector3 m_BallEnd;
+        private Vector3 m_BounceVel;
+        private float m_BounceElapsed;
+        private bool m_IsBouncing;
         private int m_LastActionFrame = -1;
 
         public void Configure(Transform penaltySpot, Transform goalCenter, Transform goalkeeper)
@@ -207,6 +210,32 @@ namespace IUHCampus.Guardian.PenaltyKick
                     break;
 
                 case PenaltyPhase.Flight:
+                    if (m_IsBouncing)
+                    {
+                        m_BounceElapsed += Time.deltaTime;
+                        if (m_Ball != null)
+                        {
+                            m_BounceVel.y += Physics.gravity.y * Time.deltaTime;
+                            Vector3 next = m_Ball.transform.position + m_BounceVel * Time.deltaTime;
+                            float floorY = (m_GoalCenter != null ? m_GoalCenter.position.y : 0f) + 0.13f;
+                            if (next.y < floorY)
+                            {
+                                next.y = floorY;
+                                m_BounceVel.y = Mathf.Abs(m_BounceVel.y) * 0.45f;
+                                m_BounceVel.x *= 0.78f;
+                                m_BounceVel.z *= 0.78f;
+                            }
+                            m_Ball.transform.position = next;
+                            m_Ball.transform.Rotate(360f * Time.deltaTime, 220f * Time.deltaTime, 0f);
+                        }
+                        if (m_BounceElapsed >= 0.75f)
+                        {
+                            m_IsBouncing = false;
+                            FinishShot();
+                        }
+                        break;
+                    }
+
                     m_FlightT += Time.deltaTime / Mathf.Max(0.1f, m_FlightSeconds);
                     if (m_Ball != null)
                     {
@@ -217,7 +246,14 @@ namespace IUHCampus.Guardian.PenaltyKick
                     }
                     if (m_FlightT >= 1f)
                     {
-                        FinishShot();
+                        if (LastOutcome == PenaltyOutcome.Saved)
+                        {
+                            StartKeeperBounce();
+                        }
+                        else
+                        {
+                            FinishShot();
+                        }
                     }
                     break;
             }
@@ -267,7 +303,19 @@ namespace IUHCampus.Guardian.PenaltyKick
 
             CurrentPhase = PenaltyPhase.Flight;
             m_FlightT = 0f;
+            m_IsBouncing = false;
             m_HUD.SetPhase(PenaltyPhase.Flight, m_AimT, m_PowerT);
+        }
+
+        private void StartKeeperBounce()
+        {
+            m_IsBouncing = true;
+            m_BounceElapsed = 0f;
+            Vector3 backDir = m_GoalCenter != null ? -m_GoalCenter.forward : -Vector3.forward;
+            Vector3 sideDir = m_GoalCenter != null ? m_GoalCenter.right : Vector3.right;
+            float sideSign = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            m_BounceVel = backDir * 6.8f + sideDir * (sideSign * 4.2f) + Vector3.up * 3.8f;
+            m_HUD.ShowResult("THỦ MÔN ĐỠ BẬT RA!", new Color(1f, 0.58f, 0.14f), 1.4f);
         }
 
         private void FinishShot()

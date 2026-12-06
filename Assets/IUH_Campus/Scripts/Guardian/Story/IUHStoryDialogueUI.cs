@@ -92,9 +92,9 @@ namespace IUHCampus.Guardian.Story
             drawer.gameObject.AddComponent<Image>().color = new Color(.05f, .08f, .15f, .90f);
             minigameDrawer = drawer.gameObject;
             AddWarpButton(drawer, "Bóng rổ", new Vector2(.01f, .10f), new Vector2(.245f, .90f), new Vector3(48f, 0.2f, -31.5f));
-            AddWarpButton(drawer, "Bắn lon", new Vector2(.26f, .10f), new Vector2(.495f, .90f), new Vector3(28f, 0.2f, -21.2f));
+            AddWarpButton(drawer, "Gắp thú", new Vector2(.26f, .10f), new Vector2(.495f, .90f), new Vector3(28f, 0.2f, -20.6f));
             AddWarpButton(drawer, "Penalty", new Vector2(.51f, .10f), new Vector2(.745f, .90f), new Vector3(-48f, 0.2f, -33.2f));
-            AddWarpButton(drawer, "Câu cá", new Vector2(.76f, .10f), new Vector2(.99f, .90f), new Vector3(6.5f, 0.2f, 0f));
+            AddWarpButton(drawer, "Câu cá", new Vector2(.76f, .10f), new Vector2(.99f, .90f), new Vector3(7.4f, 0.2f, 10.0f));
             minigameDrawer.SetActive(false);
         }
 

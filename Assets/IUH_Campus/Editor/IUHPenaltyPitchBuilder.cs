@@ -65,8 +65,32 @@ namespace IUHCampus.EditorTools
             goalCenter.transform.SetParent(root.transform, false);
             goalCenter.transform.localPosition = new Vector3(0f, 0.06f, 4.6f);
 
-            // Drone/Mascot Goalkeeper
-            var keeper = Part(root, "Goalkeeper", PrimitiveType.Capsule, new Vector3(0f, 0.95f, 4.25f), new Vector3(0.65f, 0.85f, 0.45f), keeperMat, false);
+            // Mech Goalkeeper (George.fbx from Quaternius Animated Mech Pack, fallback to Capsule)
+            GameObject keeper;
+            var mechPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IUH_Campus/ThirdParty/Quaternius/AnimatedMech/George.fbx");
+            if (mechPrefab != null)
+            {
+                keeper = (GameObject)PrefabUtility.InstantiatePrefab(mechPrefab);
+                keeper.name = "Goalkeeper";
+                keeper.transform.SetParent(root.transform, false);
+                keeper.transform.localPosition = new Vector3(0f, 0.06f, 4.25f);
+                keeper.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                keeper.transform.localScale = Vector3.one * 0.45f;
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/IUH_Campus/ThirdParty/Quaternius/AnimatedMech/George_Texture.png");
+                if (tex != null)
+                {
+                    var mechMat = Mat("M_Penalty_Mech", Color.white);
+                    mechMat.mainTexture = tex;
+                    foreach (var r in keeper.GetComponentsInChildren<Renderer>(true))
+                    {
+                        r.sharedMaterial = mechMat;
+                    }
+                }
+            }
+            else
+            {
+                keeper = Part(root, "Goalkeeper", PrimitiveType.Capsule, new Vector3(0f, 0.95f, 4.25f), new Vector3(0.65f, 0.85f, 0.45f), keeperMat, false);
+            }
 
             // Penalty spot + luminous beacon above crossbar
             var spot = Part(root, "PenaltySpot", PrimitiveType.Cylinder, new Vector3(0f, 0.065f, -3.2f), new Vector3(2.2f, 0.01f, 2.2f), spotMat, false);

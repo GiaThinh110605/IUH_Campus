@@ -21,15 +21,21 @@ namespace IUHCampus.Guardian.FountainFishing
         public event Action OnPromptClicked;
         public event Action OnActionClicked;
         public event Action OnExitClicked;
+        public event Action<int> OnBuyOrEquipRod;
+        public event Action<int> OnBuyOrEquipLure;
 
         private GameObject m_GameRoot;
         private GameObject m_PromptRoot;
         private GameObject m_CollectionModal;
+        private GameObject m_ShopModal;
         private Text m_CollectionLabel;
         private Text m_StatusLabel;
         private Text m_ActionButtonLabel;
         private Text m_ResultLabel;
         private Text m_CollectionBody;
+        private Text m_ShopGoldLabel;
+        private readonly Text[] m_RodBtnLabels = new Text[FishingRules.Rods.Length];
+        private readonly Text[] m_LureBtnLabels = new Text[FishingRules.Lures.Length];
         private RectTransform m_Pointer;
         private GameObject m_BarRoot;
         private float m_ResultUntil;
@@ -68,7 +74,29 @@ namespace IUHCampus.Guardian.FountainFishing
             if (!visible)
             {
                 if (m_CollectionModal != null) m_CollectionModal.SetActive(false);
+                if (m_ShopModal != null) m_ShopModal.SetActive(false);
                 if (m_ResultLabel != null) m_ResultLabel.gameObject.SetActive(false);
+            }
+        }
+
+        public void UpdateShop(int gold, HashSet<string> ownedRods, int equippedRod, HashSet<string> ownedLures, int equippedLure)
+        {
+            if (m_ShopGoldLabel != null) m_ShopGoldLabel.text = $"VÀNG HIỆN CÓ: {gold} G";
+            for (int i = 0; i < FishingRules.Rods.Length; i++)
+            {
+                if (m_RodBtnLabels[i] == null) continue;
+                var r = FishingRules.Rods[i];
+                bool owned = r.PriceGold == 0 || (ownedRods != null && ownedRods.Contains(r.Id));
+                string status = equippedRod == i ? "ĐANG DÙNG" : (owned ? "TRANG BỊ" : $"MUA {r.PriceGold}G");
+                m_RodBtnLabels[i].text = $"{r.DisplayName}\n[{status}]";
+            }
+            for (int i = 0; i < FishingRules.Lures.Length; i++)
+            {
+                if (m_LureBtnLabels[i] == null) continue;
+                var l = FishingRules.Lures[i];
+                bool owned = l.PriceGold == 0 || (ownedLures != null && ownedLures.Contains(l.Id));
+                string status = equippedLure == i ? "ĐANG DÙNG" : (owned ? "TRANG BỊ" : $"MUA {l.PriceGold}G");
+                m_LureBtnLabels[i].text = $"{l.DisplayName}\n[{status}]";
             }
         }
 
@@ -114,7 +142,9 @@ namespace IUHCampus.Guardian.FountainFishing
                         m_ActionButtonLabel.text = "ĐANG CHỜ...";
                         break;
                     case FishingPhase.Reeling:
-                        m_StatusLabel.text = "CÁ CẮN CÂU! Bấm SPACE / KÉO CẦN ngay vùng Xanh!";
+                        m_StatusLabel.text = Application.isMobilePlatform
+                            ? "CÁ CẮN CÂU! Chạm KÉO CẦN ngay vùng Xanh!"
+                            : "CÁ CẮN CÂU! Bấm SPACE / KÉO CẦN ngay vùng Xanh!";
                         m_ActionButtonLabel.text = "KÉO CẦN!";
                         break;
                     case FishingPhase.Result:
@@ -150,13 +180,30 @@ namespace IUHCampus.Guardian.FountainFishing
             m_CollectionLabel = Label(topLeft.transform, "ColLabel", Vector2.zero, Vector2.zero, 22, FontStyle.Bold, GoldColor, TextAnchor.MiddleCenter);
             Stretch(m_CollectionLabel.rectTransform);
 
-            // Top-right buttons: Collection + Exit (below circular menu row)
+            // Top-right buttons: Shop + Collection + Exit (below circular menu row)
+            var shopBtnObj = Panel(m_GameRoot.transform, "ShopBtn", new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-416f, -118f), new Vector2(210f, 50f), new Color(0.82f, 0.48f, 0.12f, 0.94f));
+            shopBtnObj.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
+            shopBtnObj.GetComponent<Image>().raycastTarget = true;
+            shopBtnObj.AddComponent<Button>().onClick.AddListener(() =>
+            {
+                if (m_CollectionModal != null) m_CollectionModal.SetActive(false);
+                if (m_ShopModal != null) m_ShopModal.SetActive(!m_ShopModal.activeSelf);
+            });
+            var shopTxt = Label(shopBtnObj.transform, "Lbl", Vector2.zero, Vector2.zero, 18, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Stretch(shopTxt.rectTransform);
+            shopTxt.text = "CỬA HÀNG CẦN/PHAO";
+
             var colBtnObj = Panel(m_GameRoot.transform, "CollectionBtn", new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-216f, -118f), new Vector2(190f, 50f), new Color(0.14f, 0.42f, 0.72f, 0.94f));
             colBtnObj.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
             colBtnObj.GetComponent<Image>().raycastTarget = true;
             var colBtn = colBtnObj.AddComponent<Button>();
-            colBtn.onClick.AddListener(() => { if (m_CollectionModal != null) m_CollectionModal.SetActive(!m_CollectionModal.activeSelf); });
+            colBtn.onClick.AddListener(() =>
+            {
+                if (m_ShopModal != null) m_ShopModal.SetActive(false);
+                if (m_CollectionModal != null) m_CollectionModal.SetActive(!m_CollectionModal.activeSelf);
+            });
             var colTxt = Label(colBtnObj.transform, "Lbl", Vector2.zero, Vector2.zero, 19, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
             Stretch(colTxt.rectTransform);
             colTxt.text = "BỘ SƯU TẬP";
@@ -168,7 +215,7 @@ namespace IUHCampus.Guardian.FountainFishing
             exitObj.AddComponent<Button>().onClick.AddListener(() => OnExitClicked?.Invoke());
             var exitTxt = Label(exitObj.transform, "Lbl", Vector2.zero, Vector2.zero, 19, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
             Stretch(exitTxt.rectTransform);
-            exitTxt.text = "[ESC] THOÁT";
+            exitTxt.text = Application.isMobilePlatform ? "THOÁT" : "[ESC] THOÁT";
 
             // Bottom timing bar & action button
             var bottom = Panel(m_GameRoot.transform, "Bottom", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
@@ -224,6 +271,8 @@ namespace IUHCampus.Guardian.FountainFishing
             m_CollectionBody = Label(m_CollectionModal.transform, "Body", new Vector2(28f, -64f), new Vector2(504f, 330f), 22, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
             m_CollectionModal.SetActive(false);
 
+            BuildShopModal(m_GameRoot.transform);
+
             // Clickable proximity prompt (works on both PC [E] and iOS touch)
             m_PromptRoot = Panel(root, "PromptRoot", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 175f), new Vector2(400f, 56f), PanelBg);
@@ -232,8 +281,58 @@ namespace IUHCampus.Guardian.FountainFishing
             m_PromptRoot.AddComponent<Button>().onClick.AddListener(() => OnPromptClicked?.Invoke());
             var pTxt = Label(m_PromptRoot.transform, "PromptText", Vector2.zero, Vector2.zero, 22, FontStyle.Bold, GoldColor, TextAnchor.MiddleCenter);
             Stretch(pTxt.rectTransform);
-            pTxt.text = "[E / Chạm] Câu cá & Vớt rác";
+            pTxt.text = Application.isMobilePlatform ? "Chạm để Câu cá & Vớt rác" : "[E / Chạm] Câu cá & Vớt rác";
             m_PromptRoot.SetActive(false);
+        }
+
+        private void BuildShopModal(Transform parent)
+        {
+            m_ShopModal = Panel(parent, "ShopModal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(720f, 420f), new Color(0.05f, 0.08f, 0.14f, 0.96f));
+            m_ShopModal.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
+
+            var title = Label(m_ShopModal.transform, "Title", new Vector2(20f, -14f), new Vector2(440f, 38f),
+                24, FontStyle.Bold, GoldColor, TextAnchor.MiddleLeft);
+            title.text = "CỬA HÀNG CẦN CÂU & PHAO";
+
+            m_ShopGoldLabel = Label(m_ShopModal.transform, "Gold", new Vector2(460f, -14f), new Vector2(236f, 38f),
+                21, FontStyle.Bold, GreenColor, TextAnchor.MiddleRight);
+            m_ShopGoldLabel.text = "VÀNG HIỆN CÓ: 0 G";
+
+            for (int i = 0; i < FishingRules.Rods.Length; i++)
+            {
+                int idx = i;
+                var btn = Panel(m_ShopModal.transform, $"Rod_{i}", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(28f + i * 224f, -72f), new Vector2(210f, 110f), new Color(0.14f, 0.30f, 0.48f, 0.95f));
+                btn.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
+                btn.GetComponent<Image>().raycastTarget = true;
+                btn.AddComponent<Button>().onClick.AddListener(() => OnBuyOrEquipRod?.Invoke(idx));
+                m_RodBtnLabels[i] = Label(btn.transform, "Lbl", Vector2.zero, Vector2.zero, 18, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+                Stretch(m_RodBtnLabels[i].rectTransform);
+            }
+
+            for (int i = 0; i < FishingRules.Lures.Length; i++)
+            {
+                int idx = i;
+                var btn = Panel(m_ShopModal.transform, $"Lure_{i}", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(28f + i * 224f, -206f), new Vector2(210f, 110f), new Color(0.32f, 0.22f, 0.48f, 0.95f));
+                btn.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
+                btn.GetComponent<Image>().raycastTarget = true;
+                btn.AddComponent<Button>().onClick.AddListener(() => OnBuyOrEquipLure?.Invoke(idx));
+                m_LureBtnLabels[i] = Label(btn.transform, "Lbl", Vector2.zero, Vector2.zero, 18, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+                Stretch(m_LureBtnLabels[i].rectTransform);
+            }
+
+            var closeObj = Panel(m_ShopModal.transform, "CloseShop", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 18f), new Vector2(200f, 44f), RedColor);
+            closeObj.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0f);
+            closeObj.GetComponent<Image>().raycastTarget = true;
+            closeObj.AddComponent<Button>().onClick.AddListener(() => m_ShopModal.SetActive(false));
+            var cTxt = Label(closeObj.transform, "Lbl", Vector2.zero, Vector2.zero, 19, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Stretch(cTxt.rectTransform);
+            cTxt.text = "ĐÓNG";
+
+            m_ShopModal.SetActive(false);
         }
 
         private static bool Contains(IReadOnlyCollection<string> set, string id)

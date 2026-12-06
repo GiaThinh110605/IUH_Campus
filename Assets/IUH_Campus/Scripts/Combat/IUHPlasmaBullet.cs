@@ -60,7 +60,7 @@ namespace IUHCampus.Combat
             if (travelDist > 0.001f)
             {
                 int layerMask = ~LayerMask.GetMask("Ignore Raycast", "TransparentFX");
-                RaycastHit[] hits = Physics.SphereCastAll(m_LastPos, 0.35f, travelDir.normalized, travelDist, layerMask, QueryTriggerInteraction.Collide);
+                RaycastHit[] hits = Physics.SphereCastAll(m_LastPos, 0.65f, travelDir.normalized, travelDist, layerMask, QueryTriggerInteraction.Collide);
                 float bestDist = float.MaxValue;
                 RaycastHit bestHit = default;
                 bool found = false;
