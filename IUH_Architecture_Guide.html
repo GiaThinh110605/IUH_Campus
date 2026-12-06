@@ -800,6 +800,7 @@
       <button class="tab-btn" data-tab="codewalk">3. Giải thích Code Thực tế</button>
       <button class="tab-btn" data-tab="modules">4. Chi tiết 12 Module</button>
       <button class="tab-btn" data-tab="reference">5. Tra cứu API &amp; Save</button>
+      <button class="tab-btn" data-tab="defense">6. Ôn Thuyết Trình &amp; Chấm Code (Q&amp;A)</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW -->
@@ -1394,6 +1395,79 @@ BuildPipeline.BuildPlayer(<span class="kw">new</span> BuildPlayerOptions {
           </div>
         </div>
       </div>
+
+      <!-- 13. Combo Võ thuật 360 & Mobile HUD -->
+      <div class="code-card">
+        <div class="code-head">
+          <h2>13. Combo Võ thuật 360° &amp; Điều khiển Mobile (<code>IUHCampusCombatManager.cs</code> + <code>IUHMobileControlsUI.cs</code>)</h2>
+          <span class="file-pill">Scripts/Combat/ &amp; Scripts/UI/</span>
+        </div>
+        <div class="code-split">
+          <div class="code-pane">
+<pre><code><span class="cmt">// [IUHCampusCombatManager.cs] Xoay xương Humanoid trong LateUpdate() để không bị Animator ghi đè</span>
+<span class="kw">public void</span> <span class="fn">PerformMeleePunch</span>()
+{
+    <span class="kw">if</span> (Time.time &lt; m_NextPunchTime) <span class="kw">return</span>;
+    m_ActiveMeleeStep = m_PunchComboIndex % 3; <span class="cmt">// 0: đấm phải, 1: móc trái, 2: đá xoáy 360°</span>
+    m_PunchComboIndex++;
+    m_MeleeAnimDuration = m_ActiveMeleeStep == 2 ? 0.44f : 0.30f;
+    m_MeleeAnimTimer = m_MeleeAnimDuration;
+    m_MeleeSavedRot = m_PlayerTransform.rotation;
+    m_HasSavedMeleeRot = <span class="kw">true</span>;
+}
+
+<span class="kw">private void</span> <span class="fn">LateUpdate</span>()
+{
+    <span class="kw">float</span> p = 1f - Mathf.<span class="fn">Clamp01</span>(m_MeleeAnimTimer / m_MeleeAnimDuration);
+    <span class="kw">float</span> swing = Mathf.<span class="fn">Sin</span>(p * Mathf.PI); <span class="cmt">// Đường cong đánh ra -> thu về mượt</span>
+    <span class="kw">if</span> (m_ActiveMeleeStep == 2 &amp;&amp; m_HasSavedMeleeRot)
+        m_PlayerTransform.rotation = m_MeleeSavedRot * Quaternion.<span class="fn">Euler</span>(0f, 360f * p, 0f);
+    <span class="kw">var</span> rUpperArm = m_PlayerAnimator.<span class="fn">GetBoneTransform</span>(HumanBodyBones.RightUpperArm);
+    <span class="kw">if</span> (m_ActiveMeleeStep == 0 &amp;&amp; rUpperArm != <span class="kw">null</span>)
+        rUpperArm.localRotation *= Quaternion.<span class="fn">Euler</span>(-78f * swing, 0f, -20f * swing);
+}</code></pre>
+          </div>
+          <div class="explain-pane">
+            <h3>Giải thích dễ hiểu (khi chấm code)</h3>
+            <div class="explain-item"><span class="explain-line">LateUpdate</span><strong>Tại sao dùng <code>LateUpdate()</code>?</strong> Vì Unity chạy <code>Animator</code> ở <code>Update()</code>; chỉnh xương <code>HumanBodyBones</code> ở <code>LateUpdate()</code> giúp đòn đấm/đá hoạt động ngay cả khi model VRoid không có Animation Clip võ thuật.</div>
+            <div class="explain-item"><span class="explain-line">Combo 3 đòn</span><strong>Chuỗi 3 bước:</strong> Biến <code>m_PunchComboIndex % 3</code> luân phiên Đấm phải → Đấm móc trái → Đá xoáy 360° theo đường cong <code>Mathf.Sin(p * Mathf.PI)</code> và tự trả về góc xoay ban đầu.</div>
+            <div class="explain-item"><span class="explain-line">Mobile HUD</span><strong>Gắn nút cảm ứng:</strong> <code>IUHMobileControlsUI</code> nối nút <strong>Tương tác</strong> với <code>PerformMeleePunch()</code> và tự ẩn HUD khi người chơi vào Minigame để không che màn hình.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. 4 Minigames & Chuan hoa URP iOS -->
+      <div class="code-card">
+        <div class="code-head">
+          <h2>14. Hệ thống 4 Minigames &amp; Tự sửa lỗi hồng URP trên iOS (<code>IUHFountainFishing.cs</code> + <code>IUHFestivalBooth.cs</code>)</h2>
+          <span class="file-pill">Scripts/Guardian/FountainFishing/ &amp; FestivalBooth/</span>
+        </div>
+        <div class="code-split">
+          <div class="code-pane">
+<pre><code><span class="cmt">// [IUHFountainFishing.cs] Chuyển shader Standard sang URP Lit để không bị hồng trên iOS</span>
+<span class="kw">private void</span> <span class="fn">EnsureUrpMaterials</span>(GameObject root, Color fallbackColor)
+{
+    Shader urp = Shader.<span class="fn">Find</span>(<span class="str">"Universal Render Pipeline/Lit"</span>)
+              ?? Shader.<span class="fn">Find</span>(<span class="str">"Universal Render Pipeline/Simple Lit"</span>);
+    <span class="kw">foreach</span> (<span class="kw">var</span> rend <span class="kw">in</span> root.<span class="fn">GetComponentsInChildren</span>&lt;Renderer&gt;(<span class="kw">true</span>))
+    {
+        <span class="cmt">// Nếu shader là Standard / Error / không phải URP -> tạo Material URP mới</span>
+        <span class="kw">var</span> fixedMat = <span class="kw">new</span> Material(urp);
+        <span class="cmt">// Giữ lại _MainTex gán sang _BaseMap và _Color sang _BaseColor</span>
+    }
+}
+
+<span class="cmt">// [IUHFountainFishing.cs &amp; IUHFestivalBooth.cs] Camera chuyên dụng góc chéo vai / sát kính</span>
+m_FishingCamera.depth = mainCam.depth + 5f; <span class="cmt">// Ưu tiên hiển thị khi vào minigame</span></code></pre>
+          </div>
+          <div class="explain-pane">
+            <h3>Giải thích dễ hiểu (khi chấm code)</h3>
+            <div class="explain-item"><span class="explain-line">Lỗi hồng iOS</span><strong>Nguyên nhân &amp; cách sửa:</strong> Asset 3D miễn phí (cá CuteFish, thú bông) dùng <code>Standard</code> shader bị lỗi hồng (Magenta) trong URP trên iPhone. Hàm <code>EnsureUrpMaterials()</code> tự chuyển sang <code>Universal Render Pipeline/Lit</code> và giữ nguyên texture gốc.</div>
+            <div class="explain-item"><span class="explain-line">4 Minigames</span><strong>Phân chia rõ ràng:</strong> Gia Thịnh làm 3 minigames (Đá Penalty Mech Robot, Câu cá &amp; Vớt rác, Máy Gắp Thú Arcade kính trong suốt URP); Minh Nhật làm Minigame Ném bóng rổ (<code>IUHBasketballCourt</code>).</div>
+            <div class="explain-item"><span class="explain-line">Kiểm thử</span><strong>Tách rule C# thuần:</strong> Quy tắc xác suất gắp thú và câu cá tách khỏi MonoBehaviour nên chạy đạt <strong>11/11 EditMode &amp; 4/4 PlayMode</strong> tests.</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: MODULES -->
@@ -1607,6 +1681,105 @@ BuildPipeline.BuildPlayer(<span class="kw">new</span> BuildPlayerOptions {
             <strong>Mẹo sửa code nhanh:</strong> Luật đánh bài → <code>Match3CombatRules.cs</code> • Cốt truyện → <code>IUHStoryDirector.cs</code> • Combat 3D → <code>IUHCampusCombatManager.cs</code> • Kết nối server → <code>GuardianApiClient.cs</code> &amp; <code>Server/app/</code>.
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: DEFENSE & Q&A -->
+    <section id="defense" class="panel">
+      <div class="card">
+        <h2>Số liệu vàng &amp; Phân công chính thức (Đồng bộ Slide 18 trang &amp; Report 12 trang)</h2>
+        <div class="stats-grid" style="margin-bottom:14px;">
+          <div class="stat"><div class="stat-val">58–60 FPS</div><div class="stat-lbl">Chạy thật trên iPhone 12 (URP)</div></div>
+          <div class="stat"><div class="stat-val">96.21 ms</div><div class="stat-lbl">API p50 Latency (&lt;= 150ms)</div></div>
+          <div class="stat"><div class="stat-val">0 / 4</div><div class="stat-lbl">Dương giả ảnh trống (ngưỡng 0.70)</div></div>
+          <div class="stat"><div class="stat-val">140 Passed</div><div class="stat-lbl">pytest Backend trong 2.37s</div></div>
+          <div class="stat"><div class="stat-val">8/8 &amp; 11+4</div><div class="stat-lbl">Unity AR Tests &amp; Booth Tests</div></div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Thành viên</th><th>Vai trò</th><th>Phân hệ phụ trách (trả lời khi hỏi phân công)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lâm Gia Thịnh</strong></td>
+              <td>Unity Client, AR &amp; iOS Lead</td>
+              <td>Scene Campus 3D URP, Luồng game (<code>IUHGameFlowManager</code>) &amp; Kho đồ/Nâng cấp (<code>IUHGuardianInventory</code>), Võ thuật 360°, Match-3 RPG, Live AR/AR Foundation, HUD Mobile, <strong>3 Minigames</strong> (Đá Penalty, Câu cá &amp; Vớt rác, Máy gắp thú), Build Mac/iPhone 12.</td>
+            </tr>
+            <tr>
+              <td><strong>Khưu Minh Nhật</strong></td>
+              <td>Backend, AI &amp; Gameplay Lead</td>
+              <td>Flask API, YOLOv8n ONNX, Docker Compose 5 services, Adafruit IO, Prometheus/Grafana; Tích hợp Unity–Backend (<code>GuardianEventOutbox</code>), Cốt truyện &amp; Sky Raid, Hệ thống VRoid/Tủ đồ &amp; <strong>Minigame Bóng rổ</strong>, Kiểm thử tự động (140 pytest &amp; NUnit).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Tóm tắt mạch thuyết trình 18 Slide (~5–7 phút)</h2>
+        <table>
+          <thead>
+            <tr><th>Phần</th><th>Slides</th><th>Ý chính cần nói ngắn gọn</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Động cơ &amp; Bài toán</strong></td><td>S1–S3</td><td>Giới thiệu đề tài; giải quyết 3 vấn đề: app học đường thiếu tương tác 3D, AI nặng pin nếu chạy trên iPhone, mất sự kiện khi rớt Wi-Fi.</td></tr>
+            <tr><td><strong>2. Dữ liệu &amp; Lý thuyết</strong></td><td>S4–S5</td><td>33 ảnh thật (Laptop, Điện thoại, Ghế, Sách/Balo, 4 ảnh trống); YOLOv8n ONNX FP32 chạy CPU; Transactional Outbox + UUID Idempotency.</td></tr>
+            <tr><td><strong>3. Kiến trúc &amp; Docker</strong></td><td>S6–S8</td><td>3 tầng (Unity Client ↔ Docker Backend 5 containers ↔ Adafruit IO); chỉ tốn 0,87% CPU &amp; 760 MB RAM; Outbox 2 tầng chống mất gói.</td></tr>
+            <tr><td><strong>4. Gameplay, AR &amp; Minigames</strong></td><td>S9–S13</td><td>3D URP &amp; Võ thuật 360°, Match-3 RPG 5×6, Live AR quét Laptop (lưới 6×6 chống tường trắng), 4 Minigames kiếm vàng.</td></tr>
+            <tr><td><strong>5. Giám sát ML &amp; Cloud</strong></td><td>S14–S15</td><td>Prometheus scrape 5s (Nginx chặn <code>/metrics</code> từ ngoài), Grafana vẽ p50/p95 &amp; Outbox, Adafruit IO hiển thị 5 feeds trực tuyến.</td></tr>
+            <tr><td><strong>6. Kiểm thử, iOS &amp; Kết luận</strong></td><td>S16–S18</td><td>140 pytest + 8/8 AR + 11+4 Máy gắp thú; build Xcode cài iPhone 12 (58–60 FPS); Video Demo 5:01 trên YouTube.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Câu hỏi Chấm điểm Code &amp; Vấn đáp hay gặp (Kèm đáp án ngắn gọn)</h2>
+        <table>
+          <thead>
+            <tr><th style="width:28%;">Câu hỏi có thể bị hỏi</th><th style="width:42%;">Cách trả lời ngắn gọn, đúng trọng tâm</th><th style="width:30%;">File code mở ra chỉ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Mất Wi-Fi trên iPhone thì game có mất điểm hoặc gửi trùng không?</strong></td>
+              <td>Không. Client lưu ngay vào <code>guardian_outbox.json</code>, thử lại theo backoff <code>2^(k-1)</code>s. Server SQLite kiểm tra <code>event_id</code> UUID nên nếu gửi lại chỉ trả <code>200 Duplicate</code>, không cộng điểm lần 2.</td>
+              <td><code>GuardianEventOutbox.cs</code><br/><code>Server/app/event_store.py</code></td>
+            </tr>
+            <tr>
+              <td><strong>2. Tại sao không chạy YOLOv8 trực tiếp trên iPhone mà đẩy về Docker?</strong></td>
+              <td>Để iPhone giữ mượt <strong>58–60 FPS</strong>, không nóng máy; dễ nâng cấp file <code>yolov8n.onnx</code> trên server không cần build lại iOS; và thu thập được p50/p95 tập trung trên Grafana.</td>
+              <td><code>Server/app/routes/predict.py</code><br/><code>Server/app/inference/detector.py</code></td>
+            </tr>
+            <tr>
+              <td><strong>3. Làm sao chống quét nhầm tường trắng / mặt bàn trống ở Live AR?</strong></td>
+              <td>2 lớp lọc: Client dùng <code>IUHARVisionAnalyzer</code> chia vùng giữa màn hình thành lưới <strong>6×6</strong> đếm số ô có độ tương phản cao; Server lọc ngưỡng tin cậy <strong>0.70</strong> → đạt <strong>0/4 dương giả</strong>.</td>
+              <td><code>IUHARVisionAnalyzer.cs</code><br/><code>IUHLiveARController.cs</code></td>
+            </tr>
+            <tr>
+              <td><strong>4. Tại sao tách Match-3 và luật Minigames ra khỏi <code>MonoBehaviour</code>?</strong></td>
+              <td>Để tách biệt hoàn toàn toán học &amp; luật chơi khỏi đồ họa Unity, giúp chạy Unit Test NUnit tự động siêu nhanh (8/8 AR, 11/11 EditMode Booth) mà không cần mở Scene.</td>
+              <td><code>Match3CombatRules.cs</code><br/><code>FestivalBoothRules.cs</code></td>
+            </tr>
+            <tr>
+              <td><strong>5. Tại sao sửa xương võ thuật trong <code>LateUpdate()</code>?</strong></td>
+              <td>Vì Unity Animator chạy ở <code>Update()</code> sẽ ghi đè góc xương mỗi frame. Đặt trong <code>LateUpdate()</code> giúp xoay xương tay/chân và đá xoáy 360° theo hàm <code>Sin</code> đè lên trên được.</td>
+              <td><code>IUHCampusCombatManager.cs</code><br/><code>IUHMobileControlsUI.cs</code></td>
+            </tr>
+            <tr>
+              <td><strong>6. Tại sao đồ 3D miễn phí lên iOS bị màu hồng và cách nhóm sửa?</strong></td>
+              <td>Do dùng <code>Standard</code> shader của Built-in RP không tương thích URP trên iOS. Hàm <code>EnsureUrpMaterials()</code> tự chuyển sang <code>Universal Render Pipeline/Lit</code> và giữ lại texture gốc.</td>
+              <td><code>IUHFountainFishing.cs</code><br/><code>IUHFestivalBooth.cs</code></td>
+            </tr>
+            <tr>
+              <td><strong>7. Nginx trong Docker làm nhiệm vụ gì?</strong></td>
+              <td>Reverse Proxy cổng 5001, giới hạn dung lượng ảnh upload tối đa <strong>6 MB</strong> và chặn endpoint <code>/metrics</code> từ ngoài (trả 404), chỉ cho Prometheus nội bộ scrape mỗi 5 giây.</td>
+              <td><code>Server/docker-compose.yml</code><br/><code>Server/nginx/default.conf</code></td>
+            </tr>
+            <tr>
+              <td><strong>8. Tại sao Adafruit IO chỉ dùng 5 feeds?</strong></td>
+              <td>Tài khoản Adafruit IO Free giới hạn tối đa 10 feeds (vượt sẽ báo lỗi 422), nên nhóm gom gọn 5 feeds cốt lõi (<code>quests</code>, <code>core</code>, <code>upgrades</code>, <code>lost-found</code>, <code>monsters</code>).</td>
+              <td><code>Server/app/sync_worker.py</code><br/><code>Server/app/cloud_client.py</code></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </div>
