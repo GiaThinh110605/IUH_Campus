@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using IUHCampus.Guardian;
 using StarterAssets;
@@ -10,70 +12,134 @@ namespace IUHCampus.Editor
 {
     public static class IUHDroneSceneSetup
     {
+        private const string AllyDroneModelPath = "Assets/IUH_Campus/ThirdParty/Quaternius/UltimateSpaceKit/SkyRaid_Ally.glb";
+        private const string VisualNodeName = "Drone_YellowAlly_Model";
+        private const float CompanionTargetMaxSpan = 0.72f;
+
+        [MenuItem("IUH Campus/Swap Guardian Drone to Yellow Ally Model")]
+        public static void SwapVisualToYellowAllyDrone()
+        {
+            var scene = SceneManager.GetActiveScene();
+            GameObject droneRoot = FindInScene(scene, "IUH_GUARDIAN_DRONE");
+            if (droneRoot == null)
+            {
+                Debug.LogError("[IUH Drone] IUH_GUARDIAN_DRONE not found in active scene.");
+                return;
+            }
+
+            var allyAsset = AssetDatabase.LoadAssetAtPath<GameObject>(AllyDroneModelPath);
+            if (allyAsset == null)
+            {
+                Debug.LogError($"[IUH Drone] Missing yellow ally drone model at {AllyDroneModelPath}");
+                return;
+            }
+
+            Undo.RecordObject(droneRoot, "Swap Guardian Drone Visual");
+            droneRoot.SetActive(true);
+
+            // Preserve functional children: Drone_FPV_Camera, Drone_TPP_Camera, Inspection_Spotlight
+            Transform fpvCamTr = FindDeep(droneRoot.transform, "Drone_FPV_Camera");
+            if (fpvCamTr != null)
+            {
+                Undo.SetTransformParent(fpvCamTr, droneRoot.transform, "Reparent FPV Camera");
+                fpvCamTr.localPosition = new Vector3(0f, 0.05f, 0.55f);
+                fpvCamTr.localRotation = Quaternion.identity;
+                fpvCamTr.localScale = Vector3.one;
+            }
+
+            Transform tppCamTr = FindDeep(droneRoot.transform, "Drone_TPP_Camera");
+            Transform spotTr = FindDeep(droneRoot.transform, "Inspection_Spotlight");
+
+            var toRemove = new List<GameObject>();
+            for (int i = 0; i < droneRoot.transform.childCount; i++)
+            {
+                Transform child = droneRoot.transform.GetChild(i);
+                if (child == fpvCamTr || child == tppCamTr || child == spotTr) continue;
+                toRemove.Add(child.gameObject);
+            }
+            foreach (var go in toRemove)
+            {
+                Undo.DestroyObjectImmediate(go);
+            }
+
+            GameObject visual = AttachYellowAllyVisual(droneRoot.transform, allyAsset);
+
+            // Position cleanly beside the student in the scene
+            GameObject student = FindInScene(scene, "Campus Student");
+            if (student != null)
+            {
+                droneRoot.transform.position = student.transform.position
+                    + student.transform.right * 1.4f
+                    + Vector3.up * 2.2f
+                    + student.transform.forward * -1.2f;
+                droneRoot.transform.rotation = student.transform.rotation;
+            }
+
+            var controller = droneRoot.GetComponent<IUHGuardianDroneController>();
+            if (controller != null)
+            {
+                var so = new SerializedObject(controller);
+                if (fpvCamTr != null) so.FindProperty("m_FPVCamera").objectReferenceValue = fpvCamTr.GetComponent<Camera>();
+                if (tppCamTr != null) so.FindProperty("m_TPPCamera").objectReferenceValue = tppCamTr.GetComponent<Camera>();
+                if (spotTr != null) so.FindProperty("m_Spotlight").objectReferenceValue = spotTr.GetComponent<Light>();
+                so.FindProperty("m_NeonCargoBox").objectReferenceValue = null;
+                so.FindProperty("m_NeonBoxRenderer").objectReferenceValue = null;
+                so.FindProperty("m_Rotors").ClearArray();
+
+                if (student != null)
+                {
+                    so.FindProperty("m_PlayerTransform").objectReferenceValue = student.transform;
+                    var tpc = student.GetComponent<ThirdPersonController>();
+                    if (tpc != null) so.FindProperty("m_ThirdPersonController").objectReferenceValue = tpc;
+                    var inp = student.GetComponent<StarterAssetsInputs>();
+                    if (inp != null) so.FindProperty("m_StarterInputs").objectReferenceValue = inp;
+                }
+                so.ApplyModifiedProperties();
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+
+            Bounds finalBounds = CalculateRendererBounds(visual);
+            Debug.Log($"<color=yellow>[IUH Drone]</color> Swapped IUH_GUARDIAN_DRONE to Yellow Ally model ({AllyDroneModelPath}). " +
+                      $"LocalScale={visual.transform.localScale:F3}, LocalPos={visual.transform.localPosition:F3}, WorldBoundsSize={finalBounds.size:F3}");
+            Selection.activeGameObject = droneRoot;
+        }
+
         [MenuItem("IUH Campus/Setup Guardian Drone System")]
         public static void SetupDroneInScene()
         {
-            var existing = GameObject.Find("IUH_GUARDIAN_DRONE");
+            var existing = FindInScene(SceneManager.GetActiveScene(), "IUH_GUARDIAN_DRONE");
             if (existing != null)
             {
                 Undo.DestroyObjectImmediate(existing);
             }
 
-            Material darkMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/Materials/M_IUH_Sign_Dark.mat");
-            if (darkMat == null) darkMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Starter Assets/Sample/Environment/Art/Materials/GreyBlue_Mat.mat");
-
-            Material chromeMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/Materials/M_IUH_Int_Chrome.mat");
-            Material holoMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/Materials/M_IUH_Waypoint_Holo.mat");
-            if (holoMat == null) holoMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/SharedCampusConcept/Materials/Festival LED.mat");
-
-            Material blueMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/Materials/M_IUH_BlueFacade.mat");
-            if (blueMat == null) blueMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/IUH_Campus/SharedCampusConcept/Materials/IUH blue.mat");
+            var allyAsset = AssetDatabase.LoadAssetAtPath<GameObject>(AllyDroneModelPath);
+            if (allyAsset == null)
+            {
+                Debug.LogError($"[IUH Drone] Missing yellow ally drone model at {AllyDroneModelPath}");
+                return;
+            }
 
             GameObject droneRoot = new GameObject("IUH_GUARDIAN_DRONE");
             Undo.RegisterCreatedObjectUndo(droneRoot, "Create Guardian Drone");
 
             var student = GameObject.Find("Campus Student");
-            Vector3 spawnPos = student != null ? student.transform.position + new Vector3(1.5f, 2.2f, -1.2f) : new Vector3(0f, 3f, 0f);
+            Vector3 spawnPos = student != null
+                ? student.transform.position + student.transform.right * 1.4f + Vector3.up * 2.2f + student.transform.forward * -1.2f
+                : new Vector3(0f, 3f, 0f);
             droneRoot.transform.position = spawnPos;
+            if (student != null) droneRoot.transform.rotation = student.transform.rotation;
 
             var droneController = droneRoot.AddComponent<IUHGuardianDroneController>();
 
-            // Fuselage
-            GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            body.name = "Drone_Fuselage";
-            body.transform.SetParent(droneRoot.transform, false);
-            body.transform.localScale = new Vector3(0.5f, 0.18f, 0.7f);
-            if (darkMat != null) body.GetComponent<Renderer>().sharedMaterial = darkMat;
-
-            // Canopy
-            GameObject canopy = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            canopy.name = "Drone_Canopy";
-            canopy.transform.SetParent(droneRoot.transform, false);
-            canopy.transform.localPosition = new Vector3(0f, 0.09f, 0.05f);
-            canopy.transform.localScale = new Vector3(0.38f, 0.16f, 0.48f);
-            if (blueMat != null) canopy.GetComponent<Renderer>().sharedMaterial = blueMat;
-
-            // Gimbal
-            GameObject gimbal = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            gimbal.name = "Camera_Gimbal";
-            gimbal.transform.SetParent(droneRoot.transform, false);
-            gimbal.transform.localPosition = new Vector3(0f, -0.04f, 0.38f);
-            gimbal.transform.localScale = new Vector3(0.18f, 0.18f, 0.18f);
-            if (chromeMat != null) gimbal.GetComponent<Renderer>().sharedMaterial = chromeMat;
-
-            // Lens
-            GameObject lens = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            lens.name = "Camera_Lens";
-            lens.transform.SetParent(gimbal.transform, false);
-            lens.transform.localPosition = new Vector3(0f, 0f, 0.08f);
-            lens.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            lens.transform.localScale = new Vector3(0.6f, 0.15f, 0.6f);
-            if (holoMat != null) lens.GetComponent<Renderer>().sharedMaterial = holoMat;
+            AttachYellowAllyVisual(droneRoot.transform, allyAsset);
 
             // FPV Cam
             GameObject fpvCamObj = new GameObject("Drone_FPV_Camera");
-            fpvCamObj.transform.SetParent(gimbal.transform, false);
-            fpvCamObj.transform.localPosition = new Vector3(0f, 0f, 0.12f);
+            fpvCamObj.transform.SetParent(droneRoot.transform, false);
+            fpvCamObj.transform.localPosition = new Vector3(0f, 0.05f, 0.55f);
             Camera fpvCam = fpvCamObj.AddComponent<Camera>();
             fpvCam.nearClipPlane = 0.05f;
             fpvCam.fieldOfView = 75f;
@@ -88,61 +154,6 @@ namespace IUHCampus.Editor
             tppCam.nearClipPlane = 0.1f;
             tppCam.fieldOfView = 65f;
             tppCam.enabled = false;
-
-            // 4 Rotor Arms & Propellers
-            List<IUHRotorSpinner> rotorSpinners = new List<IUHRotorSpinner>();
-            Vector3[] armOffsets = new Vector3[]
-            {
-                new Vector3( 0.45f, 0.04f,  0.45f),
-                new Vector3(-0.45f, 0.04f,  0.45f),
-                new Vector3( 0.45f, 0.04f, -0.45f),
-                new Vector3(-0.45f, 0.04f, -0.45f)
-            };
-
-            for (int i = 0; i < 4; i++)
-            {
-                Vector3 armPos = armOffsets[i];
-                GameObject arm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                arm.name = $"RotorArm_{i}";
-                arm.transform.SetParent(droneRoot.transform, false);
-                arm.transform.localPosition = armPos * 0.5f;
-                arm.transform.localRotation = Quaternion.LookRotation(armPos) * Quaternion.Euler(90f, 0f, 0f);
-                arm.transform.localScale = new Vector3(0.04f, armPos.magnitude * 0.5f, 0.04f);
-                if (darkMat != null) arm.GetComponent<Renderer>().sharedMaterial = darkMat;
-
-                GameObject motor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                motor.name = $"MotorPod_{i}";
-                motor.transform.SetParent(droneRoot.transform, false);
-                motor.transform.localPosition = armPos;
-                motor.transform.localScale = new Vector3(0.12f, 0.06f, 0.12f);
-                if (chromeMat != null) motor.GetComponent<Renderer>().sharedMaterial = chromeMat;
-
-                GameObject prop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                prop.name = $"Propeller_{i}";
-                prop.transform.SetParent(motor.transform, false);
-                prop.transform.localPosition = new Vector3(0f, 0.7f, 0f);
-                prop.transform.localScale = new Vector3(3.8f, 0.15f, 0.35f);
-                if (blueMat != null) prop.GetComponent<Renderer>().sharedMaterial = blueMat;
-
-                var spinner = prop.AddComponent<IUHRotorSpinner>();
-                rotorSpinners.Add(spinner);
-
-                GameObject led = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                led.name = $"LED_Nav_{i}";
-                led.transform.SetParent(motor.transform, false);
-                led.transform.localPosition = new Vector3(0f, -0.6f, 0f);
-                led.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
-                if (holoMat != null) led.GetComponent<Renderer>().sharedMaterial = holoMat;
-            }
-
-            // Glowing Hologram Neon Cargo Box
-            GameObject neonCube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            neonCube.name = "Neon_Hologram_Box";
-            neonCube.transform.SetParent(droneRoot.transform, false);
-            neonCube.transform.localPosition = new Vector3(0f, -0.32f, 0f);
-            neonCube.transform.localScale = new Vector3(0.35f, 0.35f, 0.35f);
-            Renderer neonRenderer = neonCube.GetComponent<Renderer>();
-            if (holoMat != null) neonRenderer.sharedMaterial = holoMat;
 
             // Spotlight
             GameObject spotObj = new GameObject("Inspection_Spotlight");
@@ -164,17 +175,10 @@ namespace IUHCampus.Editor
             so.FindProperty("m_FPVCamera").objectReferenceValue = fpvCam;
             so.FindProperty("m_TPPCamera").objectReferenceValue = tppCam;
             so.FindProperty("m_Spotlight").objectReferenceValue = spotLight;
-            so.FindProperty("m_NeonCargoBox").objectReferenceValue = neonCube;
-            so.FindProperty("m_NeonBoxRenderer").objectReferenceValue = neonRenderer;
+            so.FindProperty("m_NeonCargoBox").objectReferenceValue = null;
+            so.FindProperty("m_NeonBoxRenderer").objectReferenceValue = null;
             so.FindProperty("m_DroneHUD").objectReferenceValue = hud;
-
-            SerializedProperty rotorsProp = so.FindProperty("m_Rotors");
-            rotorsProp.ClearArray();
-            for (int i = 0; i < rotorSpinners.Count; i++)
-            {
-                rotorsProp.InsertArrayElementAtIndex(i);
-                rotorsProp.GetArrayElementAtIndex(i).objectReferenceValue = rotorSpinners[i];
-            }
+            so.FindProperty("m_Rotors").ClearArray();
 
             if (student != null)
             {
@@ -186,8 +190,73 @@ namespace IUHCampus.Editor
             }
             so.ApplyModifiedProperties();
 
-            Debug.Log("<color=cyan>[IUH Drone]</color> Guardian Drone setup completed successfully!");
+            Debug.Log("<color=cyan>[IUH Drone]</color> Guardian Drone setup completed with Yellow Ally model!");
             Selection.activeGameObject = droneRoot;
+        }
+
+        private static GameObject AttachYellowAllyVisual(Transform parent, GameObject allyAsset)
+        {
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(allyAsset, parent);
+            instance.name = VisualNodeName;
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            // Remove colliders and place on Ignore Raycast so follow camera and aim rays never collide with the drone
+            int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");
+            foreach (var col in instance.GetComponentsInChildren<Collider>(true))
+            {
+                Object.DestroyImmediate(col);
+            }
+            foreach (var tr in instance.GetComponentsInChildren<Transform>(true))
+            {
+                tr.gameObject.layer = ignoreRaycast;
+            }
+
+            // Normalize scale to a comfortable companion drone span (~1.05 m) and center around pivot
+            Bounds rawBounds = CalculateRendererBounds(instance);
+            float maxSpan = Mathf.Max(rawBounds.size.x, rawBounds.size.z);
+            float uniformScale = maxSpan > 0.001f ? CompanionTargetMaxSpan / maxSpan : 0.25f;
+            instance.transform.localScale = Vector3.one * uniformScale;
+
+            Bounds scaledBounds = CalculateRendererBounds(instance);
+            Vector3 worldOffset = parent.position - scaledBounds.center;
+            instance.transform.position += worldOffset;
+
+            Undo.RegisterCreatedObjectUndo(instance, "Attach Yellow Ally Drone Visual");
+            return instance;
+        }
+
+        private static Bounds CalculateRendererBounds(GameObject root)
+        {
+            var renderers = root.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return new Bounds(root.transform.position, Vector3.one);
+            Bounds b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+            return b;
+        }
+
+        private static GameObject FindInScene(Scene scene, string objName)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == objName) return root;
+                Transform deep = FindDeep(root.transform, objName);
+                if (deep != null) return deep.gameObject;
+            }
+            return null;
+        }
+
+        private static Transform FindDeep(Transform parent, string name)
+        {
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform c = parent.GetChild(i);
+                if (c.name == name) return c;
+                Transform found = FindDeep(c, name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private static IUHDroneHUD CreateDroneHUDCanvas(GameObject droneRoot)

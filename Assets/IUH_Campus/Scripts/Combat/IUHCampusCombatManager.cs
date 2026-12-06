@@ -81,6 +81,7 @@ namespace IUHCampus.Combat
         private IUHGuardianDroneController m_DroneController;
         private Animator m_PlayerAnimator;
         private GameObject m_RifleVisualObject;
+        private IUHBlasterHandPose m_BlasterHandPose;
         private bool m_IsMeleeOnly = false;
         private int m_PunchComboIndex = 0;
         private float m_NextPunchTime = 0f;
@@ -127,6 +128,8 @@ namespace IUHCampus.Combat
             {
                 m_PlayerTransform = student.transform;
                 m_PlayerAnimator = student.GetComponent<Animator>();
+                m_BlasterHandPose = student.GetComponent<IUHBlasterHandPose>()
+                    ?? student.AddComponent<IUHBlasterHandPose>();
             }
         }
 
@@ -366,6 +369,7 @@ namespace IUHCampus.Combat
                 if (flatFwd.sqrMagnitude > 0.001f)
                     m_PlayerTransform.rotation = Quaternion.LookRotation(flatFwd.normalized);
             }
+            if (m_BlasterHandPose != null) m_BlasterHandPose.NotifyWeaponFired();
             Vector3 muzzlePos = m_GunMuzzle != null
                 ? m_GunMuzzle.position
                 : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.2f : ray.origin);
@@ -528,6 +532,7 @@ namespace IUHCampus.Combat
             }
 
             m_AntiAirMissileReadyAt = Time.unscaledTime + m_AntiAirMissileCooldown;
+            if (m_BlasterHandPose != null) m_BlasterHandPose.NotifyWeaponFired(3.0f, 1.2f);
 
             if (m_MainCamera == null) m_MainCamera = Camera.main;
             Vector3 muzzlePos = m_GunMuzzle != null ? m_GunMuzzle.position : (m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 1.4f : transform.position);
@@ -721,6 +726,7 @@ namespace IUHCampus.Combat
             m_Skill2Timer = m_Skill2Cooldown;
 
             IUHCombatAudio.PlaySword();
+            if (m_BlasterHandPose != null) m_BlasterHandPose.NotifyWeaponFired(3.0f, 0.9f);
             IUHCombatFloatingText.Spawn(m_PlayerTransform != null ? m_PlayerTransform.position + Vector3.up * 2f : transform.position, "💥 BÃO LAZER TRUY ĐUỔI!", new Color(1f, 0.4f, 0.9f), 1.5f);
 
             StartCoroutine(LaserBarrageRoutine());

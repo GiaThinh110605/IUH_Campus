@@ -27,6 +27,9 @@ namespace IUHCampus.Guardian
         private CursorLockMode m_PrevLock;
         private bool m_PrevVisible;
 
+        public static IUHBackendSettingsPanel ActiveInstance { get; private set; }
+        public static bool IsAnyOpen => ActiveInstance != null && ActiveInstance.IsOpen;
+
         public bool IsOpen => m_Root != null && m_Root.activeSelf;
         public bool IsChecking => m_Check != null;
         public string Message => m_Message.text;
@@ -43,6 +46,7 @@ namespace IUHCampus.Guardian
             host.transform.SetParent(canvas, false);
             Stretch((RectTransform)host.transform, Vector2.zero, Vector2.one);
             var panel = host.AddComponent<IUHBackendSettingsPanel>();
+            ActiveInstance = panel;
             panel.m_Service = service;
             panel.Build((RectTransform)host.transform);
             panel.m_Root.SetActive(false);
@@ -183,7 +187,11 @@ namespace IUHCampus.Guardian
             if (Input.GetKeyDown(ToggleKey)) Toggle();
         }
 
-        private void OnDestroy() => CancelCheck();
+        private void OnDestroy()
+        {
+            CancelCheck();
+            if (ActiveInstance == this) ActiveInstance = null;
+        }
 
         // While typing an address, the player must not walk, look around or fire.
         private void FreePlayerInput(bool open)
@@ -196,7 +204,11 @@ namespace IUHCampus.Guardian
                 m_PlayerWasEnabled = m_Player != null && m_Player.enabled;
                 m_PrevLock = Cursor.lockState;
                 m_PrevVisible = Cursor.visible;
-                if (m_Player != null) m_Player.enabled = false;
+                if (m_Player != null)
+                {
+                    m_Player.ResetMotion();
+                    m_Player.enabled = false;
+                }
                 if (m_Inputs != null)
                 {
                     m_Inputs.cursorLocked = false;

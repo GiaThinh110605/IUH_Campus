@@ -67,6 +67,8 @@ namespace IUHCampus.Guardian.Visual
             {
                 var hit = hits[i];
                 if (hit.collider == capsule || hit.transform.IsChildOf(transform)) continue;
+                // Ignore vertical walls / steep ledges so jumping next to a wall or flowerbed never stalls mid-air.
+                if (hit.distance > 0f && hit.normal.y < .5f) continue;
                 // Already touching something (resting on an edge): stay put rather than pushing into it every frame.
                 gap = Mathf.Min(gap, hit.distance <= 0f ? 0f : hit.distance - extra);
             }

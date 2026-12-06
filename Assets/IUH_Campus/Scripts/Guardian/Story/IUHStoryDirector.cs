@@ -94,7 +94,6 @@ namespace IUHCampus.Guardian.Story
             }
             else
             {
-                world.ReleaseCombatAmbush();
                 StartCoroutine(Run());
             }
             ui.SetStoryToggle(IsFreeRoam, ToggleStoryMode);
@@ -127,7 +126,10 @@ namespace IUHCampus.Guardian.Story
             }
 
             if (progress.Phase == StoryPhase.Chapter)
+            {
                 night.SetNightImmediate();
+                world.ReleaseCombatAmbush();
+            }
             while (progress.Phase == StoryPhase.Chapter)
                 yield return Chapter();
             if (progress.Phase == StoryPhase.Ending)
