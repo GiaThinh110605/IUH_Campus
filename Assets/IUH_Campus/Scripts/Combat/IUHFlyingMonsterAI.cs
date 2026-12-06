@@ -13,7 +13,7 @@ namespace IUHCampus.Combat
         [SerializeField] private float m_FlightAltitude = 3.6f;
         [SerializeField] private float m_FlightSpeed = 5.2f;
         [SerializeField] private float m_PatrolRadius = 8f;
-        [SerializeField] private float m_AggroRadius = 65f;
+        [SerializeField] private float m_AggroRadius = 18f;
         [SerializeField] private float m_OptimalDistance = 7.5f;
 
         [Header("Combat & Weapons")]
@@ -43,11 +43,11 @@ namespace IUHCampus.Combat
 
         private void NormalizeCombatEnvelope()
         {
-            if (m_FlightAltitude > 8f) m_FlightAltitude = 5.5f;
-            if (m_AggroRadius < 65f) m_AggroRadius = 65f;
-            if (TryGetComponent<SphereCollider>(out var sc) && sc.radius < 1.5f)
+            if (m_FlightAltitude > 5.5f) m_FlightAltitude = 4.2f;
+            m_AggroRadius = Mathf.Clamp(m_AggroRadius, 10f, 22f);
+            if (TryGetComponent<SphereCollider>(out var sc) && sc.radius < 2.2f)
             {
-                sc.radius = 1.5f;
+                sc.radius = 2.2f;
             }
         }
 
@@ -126,8 +126,12 @@ namespace IUHCampus.Combat
                 return;
             }
 
-            // If Match-3 puzzle minigame is active, stop attacking and patrol peacefully
-            if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive)
+            // If Match-3 or any campus minigame is active, stop attacking and patrol peacefully
+            if ((IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.IsCombatActive) ||
+                IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput ||
+                IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth.BlocksExplorationInput ||
+                IUHCampus.Guardian.FountainFishing.IUHFountainFishing.BlocksExplorationInput ||
+                IUHCampus.Guardian.PenaltyKick.IUHPenaltyPitch.BlocksExplorationInput)
             {
                 if (m_LaserBeam != null) m_LaserBeam.enabled = false;
                 PatrolSky();
@@ -142,10 +146,13 @@ namespace IUHCampus.Combat
 
             Vector3 toPlayer = m_PlayerTransform.position - transform.position;
             float horizontalDist = new Vector2(toPlayer.x, toPlayer.z).magnitude;
+            float zoneDist = Vector2.Distance(
+                new Vector2(m_PlayerTransform.position.x, m_PlayerTransform.position.z),
+                new Vector2(m_OriginPos.x, m_OriginPos.z));
 
-            if (horizontalDist <= m_AggroRadius)
+            if (zoneDist <= m_AggroRadius)
             {
-                // In Combat: circle around player at high altitude and engage
+                // In Combat: player entered this sky monster's patrol zone
                 EngagePlayer(toPlayer, horizontalDist);
             }
             else

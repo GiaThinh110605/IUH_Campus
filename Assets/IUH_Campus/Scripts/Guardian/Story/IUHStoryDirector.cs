@@ -62,6 +62,12 @@ namespace IUHCampus.Guardian.Story
             }
 
             IUHCheckInSpot.StoryControlled = false;
+            if (!PlayerPrefs.HasKey(ProgressKey))
+            {
+                var freeRoam = StoryCheckpoints.CreateAtCheckpoint(CheckpointCount - 1, m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
+                PlayerPrefs.SetString(ProgressKey, freeRoam.Serialize());
+                PlayerPrefs.Save();
+            }
             progress = StoryProgress.Deserialize(PlayerPrefs.GetString(ProgressKey), m_StoryScript.checkIns.Length, m_StoryScript.ToChapterDefs());
             world = new IUHStoryWorldLock();
             world.CaptureAndLock();
@@ -83,13 +89,14 @@ namespace IUHCampus.Guardian.Story
             shop = IUHUpgradeShopUI.Instance ?? FindAnyObjectByType<IUHUpgradeShopUI>(FindObjectsInactive.Include);
             if (progress.Phase == StoryPhase.Completed)
             {
-                world.RestoreToys();
+                world.RestoreAll(_ => false);
                 StartCoroutine(Aftershocks());
             }
             else
             {
                 StartCoroutine(Run());
             }
+            ui.SetStoryToggle(IsFreeRoam, ToggleStoryMode);
 
             if (!string.IsNullOrEmpty(pendingDemoCaption))
             {
@@ -343,6 +350,18 @@ namespace IUHCampus.Guardian.Story
         {
             PlayerPrefs.SetString(ProgressKey, progress.Serialize());
             PlayerPrefs.Save();
+        }
+
+        public void SkipToFreeRoam()
+        {
+            if (CheckpointCount <= 0) return;
+            JumpToCheckpoint(CheckpointCount - 1);
+        }
+
+        public void ToggleStoryMode()
+        {
+            if (IsFreeRoam) ResetStory();
+            else SkipToFreeRoam();
         }
 
         public void ResetStory()

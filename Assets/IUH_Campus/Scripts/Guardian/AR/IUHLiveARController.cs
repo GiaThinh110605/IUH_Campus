@@ -948,7 +948,7 @@ namespace IUHCampus.Guardian.AR
                     string curUrl = tempCfg.BaseUrl;
                     if (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost"))
                     {
-                        tempCfg.baseUrl = "http://192.168.1.137:5001";
+                        tempCfg.baseUrl = "http://192.168.1.136:5001";
                         tempCfg.timeoutSeconds = 5;
                         m_MobileLanApiClient = new IUHCampus.Guardian.Backend.GuardianApiClient(tempCfg);
                         apiClient = m_MobileLanApiClient;

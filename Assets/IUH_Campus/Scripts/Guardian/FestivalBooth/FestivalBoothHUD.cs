@@ -1,40 +1,36 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace IUHCampus.Guardian.FestivalBooth
 {
     /// <summary>
-    /// Runtime Canvas HUD for the Festival Can-Knockdown booth: scoreboard (top-left),
-    /// exit button (top-right), Aim & Power bars with a touch/click throw button (bottom-centre),
-    /// result banner (centre) and proximity [E] prompt.
+    /// Runtime HUD for the Festival Claw Machine: scoreboard, holdable 4-way claw directional pad,
+    /// Grab button, Exit button, result banner, and clickable proximity prompt.
     /// </summary>
     public sealed class IUHFestivalBoothHUD : MonoBehaviour
     {
         private static readonly Color PanelBg = new Color(0.06f, 0.08f, 0.14f, 0.88f);
-        private static readonly Color AccentGold = new Color(1f, 0.82f, 0.25f);
-        private static readonly Color AccentRed = new Color(0.92f, 0.24f, 0.22f);
-        private static readonly Color AccentGreen = new Color(0.18f, 0.85f, 0.36f);
+        private static readonly Color AccentGold = new Color(1f, 0.84f, 0.25f);
         private static readonly Color BallActive = new Color(0.95f, 0.42f, 0.14f);
         private static readonly Color BallSpent = new Color(0.32f, 0.35f, 0.42f, 0.65f);
 
-        public event Action OnActionClicked;
+        public event Action OnPromptClicked;
+        public event Action OnGrabClicked;
         public event Action OnExitClicked;
+
+        public Vector2 MoveInput { get; private set; }
 
         private GameObject m_GameRoot;
         private GameObject m_PromptRoot;
         private Text m_ScoreLabel;
-        private Text m_BestLabel;
+        private Text m_CollectionLabel;
         private Text m_PhaseHint;
         private Text m_ResultLabel;
-        private RectTransform m_AimPointer;
-        private RectTransform m_PowerPointer;
-        private CanvasGroup m_AimGroup;
-        private CanvasGroup m_PowerGroup;
-        private readonly Image[] m_BallIcons = new Image[FestivalBoothRules.ThrowsPerRound];
-        private readonly List<UnityEngine.Object> m_OwnedAssets = new List<UnityEngine.Object>();
+        private readonly Image[] m_CoinIcons = new Image[FestivalBoothRules.PlaysPerRound];
         private float m_ResultUntil;
+        private bool m_LeftHeld, m_RightHeld, m_UpHeld, m_DownHeld;
 
         public string ResultText => m_ResultLabel != null ? m_ResultLabel.text : string.Empty;
 
@@ -53,17 +49,12 @@ namespace IUHCampus.Guardian.FestivalBooth
             return hud;
         }
 
-        private void OnDestroy()
-        {
-            for (int i = 0; i < m_OwnedAssets.Count; i++)
-            {
-                if (m_OwnedAssets[i] != null) Destroy(m_OwnedAssets[i]);
-            }
-            m_OwnedAssets.Clear();
-        }
-
         private void Update()
         {
+            float x = (m_RightHeld ? 1f : 0f) - (m_LeftHeld ? 1f : 0f);
+            float y = (m_UpHeld ? 1f : 0f) - (m_DownHeld ? 1f : 0f);
+            MoveInput = new Vector2(x, y);
+
             if (m_ResultLabel != null && m_ResultLabel.gameObject.activeSelf && Time.unscaledTime >= m_ResultUntil)
             {
                 m_ResultLabel.gameObject.SetActive(false);
@@ -78,70 +69,59 @@ namespace IUHCampus.Guardian.FestivalBooth
         public void ShowGame(bool visible)
         {
             if (m_GameRoot != null) m_GameRoot.SetActive(visible);
-            if (!visible && m_ResultLabel != null) m_ResultLabel.gameObject.SetActive(false);
+            if (!visible)
+            {
+                m_LeftHeld = m_RightHeld = m_UpHeld = m_DownHeld = false;
+                MoveInput = Vector2.zero;
+                if (m_ResultLabel != null) m_ResultLabel.gameObject.SetActive(false);
+            }
         }
 
-        public void UpdateScoreboard(int knockedCans, int throwsLeft, int bestCans)
+        public void UpdateScoreboard(int grabbedCount, int playsLeft, int collectionCount)
         {
             if (m_ScoreLabel != null)
             {
-                m_ScoreLabel.text = $"LON ĐỔ: {knockedCans}/{FestivalBoothRules.TotalCans}";
+                m_ScoreLabel.text = $"ĐÃ GẮP: {grabbedCount} THÚ";
             }
-            if (m_BestLabel != null)
+            if (m_CollectionLabel != null)
             {
-                m_BestLabel.text = $"KỶ LỤC: {bestCans}/{FestivalBoothRules.TotalCans}";
+                m_CollectionLabel.text = $"BỘ SƯU TẬP: {collectionCount}/{FestivalBoothRules.Plushies.Length}";
             }
-            for (int i = 0; i < m_BallIcons.Length; i++)
+            for (int i = 0; i < m_CoinIcons.Length; i++)
             {
-                if (m_BallIcons[i] != null)
+                if (m_CoinIcons[i] != null)
                 {
-                    m_BallIcons[i].color = i < throwsLeft ? BallActive : BallSpent;
+                    m_CoinIcons[i].color = i < playsLeft ? BallActive : BallSpent;
                 }
             }
         }
 
-        public void SetPhase(BoothPhase phase, float aimT, float powerT)
+        public void SetPhase(BoothPhase phase)
         {
-            if (m_AimGroup != null) m_AimGroup.alpha = phase == BoothPhase.Aim ? 1f : 0.45f;
-            if (m_PowerGroup != null) m_PowerGroup.alpha = phase == BoothPhase.Power ? 1f : 0.45f;
-
-            if (m_AimPointer != null)
+            if (m_PhaseHint == null) return;
+            switch (phase)
             {
-                m_AimPointer.anchorMin = new Vector2(aimT, 0f);
-                m_AimPointer.anchorMax = new Vector2(aimT, 1f);
-                m_AimPointer.anchoredPosition = Vector2.zero;
-            }
-            if (m_PowerPointer != null)
-            {
-                m_PowerPointer.anchorMin = new Vector2(powerT, 0f);
-                m_PowerPointer.anchorMax = new Vector2(powerT, 1f);
-                m_PowerPointer.anchoredPosition = Vector2.zero;
-            }
-
-            if (m_PhaseHint != null)
-            {
-                switch (phase)
-                {
-                    case BoothPhase.Aim:
-                        m_PhaseHint.text = "CHỌN HƯỚNG (SPACE / CHẠM)";
-                        break;
-                    case BoothPhase.Power:
-                        m_PhaseHint.text = "CHỌN LỰC NÉM (SPACE / CHẠM)";
-                        break;
-                    case BoothPhase.Flight:
-                        m_PhaseHint.text = "ĐANG NÉM...";
-                        break;
-                    case BoothPhase.RoundEnd:
-                        m_PhaseHint.text = "HOÀN TẤT LƯỢT CHƠI";
-                        break;
-                    default:
-                        m_PhaseHint.text = string.Empty;
-                        break;
-                }
+                case BoothPhase.Aiming:
+                    m_PhaseHint.text = Application.isMobilePlatform
+                        ? "Di chuyển cần gắp rồi chạm GẮP!"
+                        : "WASD di chuyển cần gắp · SPACE để GẮP!";
+                    break;
+                case BoothPhase.Lowering:
+                    m_PhaseHint.text = "Đang hạ càng gắp...";
+                    break;
+                case BoothPhase.Lifting:
+                    m_PhaseHint.text = "Đang kéo thú lên...";
+                    break;
+                case BoothPhase.Returning:
+                    m_PhaseHint.text = "Đưa về cửa nhận thưởng...";
+                    break;
+                default:
+                    m_PhaseHint.text = string.Empty;
+                    break;
             }
         }
 
-        public void ShowResult(string message, Color color, float durationSeconds = 2.2f)
+        public void ShowResult(string message, Color color, float durationSeconds = 2.0f)
         {
             if (m_ResultLabel == null) return;
             m_ResultLabel.text = message;
@@ -157,7 +137,7 @@ namespace IUHCampus.Guardian.FestivalBooth
 
             BuildScoreboard(m_GameRoot.transform);
             BuildExitButton(m_GameRoot.transform);
-            BuildMeters(m_GameRoot.transform);
+            BuildControls(m_GameRoot.transform);
             BuildResultBanner(m_GameRoot.transform);
             BuildPrompt(root);
         }
@@ -165,29 +145,28 @@ namespace IUHCampus.Guardian.FestivalBooth
         private void BuildScoreboard(Transform parent)
         {
             var box = CreatePanel(parent, "Scoreboard", new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(28f, -28f), new Vector2(360f, 128f), PanelBg);
-            var rt = box.GetComponent<RectTransform>();
-            rt.pivot = new Vector2(0f, 1f);
+                new Vector2(28f, -28f), new Vector2(390f, 128f), PanelBg);
+            box.GetComponent<RectTransform>().pivot = new Vector2(0f, 1f);
 
-            m_ScoreLabel = CreateText(box.transform, "Score", new Vector2(18f, -14f), new Vector2(324f, 36f),
-                26, FontStyle.Bold, AccentGold, TextAnchor.MiddleLeft);
-            m_BestLabel = CreateText(box.transform, "Best", new Vector2(18f, -50f), new Vector2(324f, 28f),
+            m_ScoreLabel = CreateText(box.transform, "Score", new Vector2(18f, -14f), new Vector2(354f, 36f),
+                25, FontStyle.Bold, AccentGold, TextAnchor.MiddleLeft);
+            m_CollectionLabel = CreateText(box.transform, "Collection", new Vector2(18f, -50f), new Vector2(354f, 28f),
                 19, FontStyle.Normal, Color.white, TextAnchor.MiddleLeft);
 
-            for (int i = 0; i < m_BallIcons.Length; i++)
+            for (int i = 0; i < m_CoinIcons.Length; i++)
             {
-                var dotGo = new GameObject($"Ball_{i}", typeof(RectTransform), typeof(Image));
+                var dotGo = new GameObject($"Coin_{i}", typeof(RectTransform), typeof(Image));
                 dotGo.transform.SetParent(box.transform, false);
                 var dotRt = dotGo.GetComponent<RectTransform>();
-                dotRt.anchorMin = new Vector2(0f, 0f);
-                dotRt.anchorMax = new Vector2(0f, 0f);
-                dotRt.pivot = new Vector2(0f, 0f);
+                dotRt.anchorMin = Vector2.zero;
+                dotRt.anchorMax = Vector2.zero;
+                dotRt.pivot = Vector2.zero;
                 dotRt.anchoredPosition = new Vector2(20f + i * 36f, 14f);
                 dotRt.sizeDelta = new Vector2(24f, 24f);
                 var img = dotGo.GetComponent<Image>();
                 img.color = BallActive;
                 img.raycastTarget = false;
-                m_BallIcons[i] = img;
+                m_CoinIcons[i] = img;
             }
         }
 
@@ -195,72 +174,76 @@ namespace IUHCampus.Guardian.FestivalBooth
         {
             var btnObj = CreatePanel(parent, "ExitButton", new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-28f, -28f), new Vector2(170f, 52f), PanelBg);
-            var rt = btnObj.GetComponent<RectTransform>();
-            rt.pivot = new Vector2(1f, 1f);
-            var btn = btnObj.AddComponent<Button>();
-            btn.onClick.AddListener(() => OnExitClicked?.Invoke());
+            btnObj.GetComponent<RectTransform>().pivot = new Vector2(1f, 1f);
+            btnObj.GetComponent<Image>().raycastTarget = true;
+            btnObj.AddComponent<Button>().onClick.AddListener(() => OnExitClicked?.Invoke());
             var lbl = CreateText(btnObj.transform, "Label", Vector2.zero, Vector2.zero, 20, FontStyle.Bold,
                 Color.white, TextAnchor.MiddleCenter);
             Stretch(lbl.rectTransform);
-            lbl.text = "[ESC] THOÁT";
+            lbl.text = Application.isMobilePlatform ? "THOÁT" : "[ESC] THOÁT";
         }
 
-        private void BuildMeters(Transform parent)
+        private void BuildControls(Transform parent)
         {
-            var box = CreatePanel(parent, "Meters", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 26f), new Vector2(540f, 178f), PanelBg);
-            var rt = box.GetComponent<RectTransform>();
-            rt.pivot = new Vector2(0.5f, 0f);
+            var hintBox = CreatePanel(parent, "HintBox", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 24f), new Vector2(560f, 44f), PanelBg);
+            hintBox.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0f);
+            m_PhaseHint = CreateText(hintBox.transform, "Hint", Vector2.zero, Vector2.zero, 20, FontStyle.Bold,
+                AccentGold, TextAnchor.MiddleCenter);
+            Stretch(m_PhaseHint.rectTransform);
 
-            m_PhaseHint = CreateText(box.transform, "Hint", new Vector2(20f, -12f), new Vector2(500f, 30f),
-                20, FontStyle.Bold, AccentGold, TextAnchor.MiddleCenter);
-            m_PhaseHint.rectTransform.anchorMin = new Vector2(0f, 1f);
-            m_PhaseHint.rectTransform.anchorMax = new Vector2(1f, 1f);
-            m_PhaseHint.rectTransform.pivot = new Vector2(0.5f, 1f);
-            m_PhaseHint.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+            // 4-way claw D-pad (bottom-left)
+            var dpad = CreatePanel(parent, "ClawDPad", new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Vector2(40f, 36f), new Vector2(220f, 220f), Color.clear);
+            dpad.GetComponent<RectTransform>().pivot = Vector2.zero;
 
-            m_AimPointer = BuildBar(box.transform, "AimBar", -52f, AccentGreen, out m_AimGroup);
-            m_PowerPointer = BuildBar(box.transform, "PowerBar", -96f, AccentRed, out m_PowerGroup);
+            AddHoldButton(dpad.transform, "Up", new Vector2(75f, 145f), "▲", d => m_UpHeld = d);
+            AddHoldButton(dpad.transform, "Down", new Vector2(75f, 5f), "▼", d => m_DownHeld = d);
+            AddHoldButton(dpad.transform, "Left", new Vector2(5f, 75f), "◀", d => m_LeftHeld = d);
+            AddHoldButton(dpad.transform, "Right", new Vector2(145f, 75f), "▶", d => m_RightHeld = d);
 
-            var throwObj = CreatePanel(box.transform, "ThrowButton", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 12f), new Vector2(240f, 40f), new Color(0.95f, 0.45f, 0.12f, 0.95f));
-            var throwRt = throwObj.GetComponent<RectTransform>();
-            throwRt.pivot = new Vector2(0.5f, 0f);
-            var btn = throwObj.AddComponent<Button>();
-            btn.onClick.AddListener(() => OnActionClicked?.Invoke());
-            var txt = CreateText(throwObj.transform, "Label", Vector2.zero, Vector2.zero, 20, FontStyle.Bold,
+            // Big Grab button (bottom-right)
+            var grabObj = CreatePanel(parent, "GrabButton", new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-44f, 44f), new Vector2(170f, 170f), new Color(0.95f, 0.36f, 0.14f, 0.95f));
+            grabObj.GetComponent<RectTransform>().pivot = new Vector2(1f, 0f);
+            grabObj.GetComponent<Image>().raycastTarget = true;
+            grabObj.AddComponent<Button>().onClick.AddListener(() => OnGrabClicked?.Invoke());
+            var gTxt = CreateText(grabObj.transform, "Lbl", Vector2.zero, Vector2.zero, 30, FontStyle.Bold,
                 Color.white, TextAnchor.MiddleCenter);
-            Stretch(txt.rectTransform);
-            txt.text = "CHỐT / NÉM";
+            Stretch(gTxt.rectTransform);
+            gTxt.text = "GẮP!";
         }
 
-        private RectTransform BuildBar(Transform parent, string name, float yOffset, Color fillColor, out CanvasGroup group)
+        private static void AddHoldButton(Transform parent, string name, Vector2 pos, string symbol, Action<bool> onHold)
         {
-            var barObj = CreatePanel(parent, name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, yOffset), new Vector2(460f, 26f), new Color(0.15f, 0.18f, 0.24f, 1f));
-            var rt = barObj.GetComponent<RectTransform>();
-            rt.pivot = new Vector2(0.5f, 1f);
-            group = barObj.AddComponent<CanvasGroup>();
+            var go = CreatePanel(parent, name, Vector2.zero, Vector2.zero, pos, new Vector2(70f, 70f), PanelBg);
+            go.GetComponent<RectTransform>().pivot = Vector2.zero;
+            go.GetComponent<Image>().raycastTarget = true;
+            var trigger = go.AddComponent<EventTrigger>();
 
-            var centerBand = CreatePanel(barObj.transform, "CenterZone", new Vector2(0.35f, 0f), new Vector2(0.65f, 1f),
-                Vector2.zero, Vector2.zero, fillColor);
-            var centerRt = centerBand.GetComponent<RectTransform>();
-            centerRt.offsetMin = Vector2.zero;
-            centerRt.offsetMax = Vector2.zero;
+            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            down.callback.AddListener(_ => onHold(true));
+            trigger.triggers.Add(down);
 
-            var ptrObj = CreatePanel(barObj.transform, "Pointer", new Vector2(0.5f, 0f), new Vector2(0.5f, 1f),
-                Vector2.zero, new Vector2(10f, 8f), Color.white);
-            var ptrRt = ptrObj.GetComponent<RectTransform>();
-            ptrRt.pivot = new Vector2(0.5f, 0.5f);
-            return ptrRt;
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(_ => onHold(false));
+            trigger.triggers.Add(up);
+
+            var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exit.callback.AddListener(_ => onHold(false));
+            trigger.triggers.Add(exit);
+
+            var lbl = CreateText(go.transform, "Lbl", Vector2.zero, Vector2.zero, 28, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Stretch(lbl.rectTransform);
+            lbl.text = symbol;
         }
 
         private void BuildResultBanner(Transform parent)
         {
             m_ResultLabel = CreateText(parent, "ResultBanner", Vector2.zero, new Vector2(760f, 110f),
                 38, FontStyle.Bold, AccentGold, TextAnchor.MiddleCenter);
-            m_ResultLabel.rectTransform.anchorMin = new Vector2(0.5f, 0.62f);
-            m_ResultLabel.rectTransform.anchorMax = new Vector2(0.5f, 0.62f);
+            m_ResultLabel.rectTransform.anchorMin = new Vector2(0.5f, 0.65f);
+            m_ResultLabel.rectTransform.anchorMax = new Vector2(0.5f, 0.65f);
             m_ResultLabel.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             m_ResultLabel.gameObject.SetActive(false);
         }
@@ -268,13 +251,14 @@ namespace IUHCampus.Guardian.FestivalBooth
         private void BuildPrompt(Transform parent)
         {
             m_PromptRoot = CreatePanel(parent, "PromptRoot", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 110f), new Vector2(420f, 54f), PanelBg);
-            var rt = m_PromptRoot.GetComponent<RectTransform>();
-            rt.pivot = new Vector2(0.5f, 0f);
+                new Vector2(0f, 110f), new Vector2(420f, 56f), PanelBg);
+            m_PromptRoot.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0f);
+            m_PromptRoot.GetComponent<Image>().raycastTarget = true;
+            m_PromptRoot.AddComponent<Button>().onClick.AddListener(() => OnPromptClicked?.Invoke());
             var txt = CreateText(m_PromptRoot.transform, "PromptText", Vector2.zero, Vector2.zero,
                 22, FontStyle.Bold, AccentGold, TextAnchor.MiddleCenter);
             Stretch(txt.rectTransform);
-            txt.text = "[E] Chơi Bắn Lon Hội Chợ";
+            txt.text = Application.isMobilePlatform ? "Chạm để Chơi Gắp Thú" : "[E / Chạm] Chơi Gắp Thú";
             m_PromptRoot.SetActive(false);
         }
 

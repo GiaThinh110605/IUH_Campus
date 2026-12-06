@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using IUHCampus.Core;
 using IUHCampus.Guardian.Match3;
 using IUHCampus.Guardian.SkyRaid;
 using StarterAssets;
@@ -60,12 +61,19 @@ namespace IUHCampus.Guardian.Basketball
             m_Rim = rim;
         }
 
-        float CurrentCursor => BasketballRules.Cursor(Time.time - m_PhaseStart, BasketballRules.CursorSpeed(Made));
+        float CurrentCursor => BasketballRules.Cursor((Time.time - m_PhaseStart) * (Application.isMobilePlatform ? 0.70f : 1f), BasketballRules.CursorSpeed(Made));
 
         void Awake()
         {
             m_HUD = IUHBasketballHUD.Create();
             m_HUD.OnExitClicked += Exit;
+            m_HUD.OnPromptClicked += HandlePromptClicked;
+        }
+
+        void HandlePromptClicked()
+        {
+            var player = FindPlayer();
+            if (player != null) TryStart(player);
         }
 
         void OnDestroy()
@@ -77,12 +85,12 @@ namespace IUHCampus.Guardian.Basketball
             if (m_BallTex != null) Destroy(m_BallTex);
         }
 
-        bool InSpot(Transform player)
+        bool InSpot(Transform player, float scale = 1f)
         {
             if (player == null || m_ThrowSpot == null) return false;
             Vector3 d = player.position - m_ThrowSpot.position;
             d.y = 0f;
-            return d.magnitude <= m_SpotRadius;
+            return d.magnitude <= m_SpotRadius * scale;
         }
 
         static bool OtherActivityRunning()
@@ -190,11 +198,11 @@ namespace IUHCampus.Guardian.Basketball
                 var player = FindPlayer();
                 bool canStart = InSpot(player) && !OtherActivityRunning();
                 m_HUD.SetPrompt(canStart);
-                if (canStart && Pressed(KeyCode.E)) TryStart(player);
+                if (canStart && (Pressed(KeyCode.E) || IUHInputHelper.IsInteractKeyDown())) TryStart(player);
                 return;
             }
 
-            if (IUHSkyRaidDirector.AnyRunning || Pressed(KeyCode.Escape)) { Exit(); return; }
+            if (IUHSkyRaidDirector.AnyRunning || Pressed(KeyCode.Escape) || (m_Player != null && !InSpot(m_Player, 2.2f))) { Exit(); return; }
 
             if (CurrentPhase == Phase.Flight) { Fly(); return; }
             if (Pressed(KeyCode.Space) || ClickPressed()) Lock();
@@ -512,6 +520,14 @@ namespace IUHCampus.Guardian.Basketball
                 return false;
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) return true;
+            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            {
+                int id = Touchscreen.current.primaryTouch.touchId.ReadValue();
+                if (UnityEngine.EventSystems.EventSystem.current != null &&
+                    UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(id))
+                    return false;
+                return true;
+            }
 #endif
             try { return Input.GetMouseButtonDown(0); } catch { return false; }
         }

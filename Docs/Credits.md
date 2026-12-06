@@ -32,3 +32,13 @@
 ## Vũ khí Plasma Blaster (05/12/2026)
 
 - Blaster Kit (2.1) — Kenney, [nguồn](https://kenney.nl/assets/blaster-kit), [chi tiết](../Assets/IUH_Campus/ThirdParty/Kenney/BlasterKit/SOURCE.md), [giấy phép](../Assets/IUH_Campus/ThirdParty/Kenney/BlasterKit/LICENSE.txt); CC0 1.0. Dùng 1 model: `blaster-g.glb` làm vũ khí cầm tay cho nhân vật sinh viên.
+
+
+## Mini-game Câu cá Đài phun nước (06/12/2026)
+
+- Animated Cute Fish Pack — Quaternius, [nguồn](https://quaternius.com/packs/cutefish.html), [chi tiết](../Assets/IUH_Campus/ThirdParty/Quaternius/CuteFish/SOURCE.md), [giấy phép](../Assets/IUH_Campus/ThirdParty/Quaternius/CuteFish/License.txt); CC0 1.0. Dùng `FishingRod_Lvl3.fbx`, `Lure_1.fbx`, `Koi.fbx`, `Goldfish.fbx`, `BlueTang.fbx`, `Clownfish.fbx`, `Betta.fbx`, `Puffer.fbx`.
+
+
+## Thủ môn Mech Penalty (06/12/2026)
+
+- Animated Mech Pack — Quaternius, [nguồn](https://quaternius.com/packs/animatedmech.html), [chi tiết](../Assets/IUH_Campus/ThirdParty/Quaternius/AnimatedMech/SOURCE.md), [giấy phép](../Assets/IUH_Campus/ThirdParty/Quaternius/AnimatedMech/License.txt); CC0 1.0. Dùng `George.fbx` + `George_Texture.png` làm thủ môn cho `PENALTY_PITCH`.

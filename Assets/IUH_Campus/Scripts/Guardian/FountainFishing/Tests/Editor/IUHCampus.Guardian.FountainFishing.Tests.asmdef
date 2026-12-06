@@ -1,0 +1,18 @@
+{
+    "name": "IUHCampus.Guardian.FountainFishing.Tests",
+    "rootNamespace": "IUHCampus.Guardian.FountainFishing.Tests",
+    "references": [
+        "IUHCampus.Guardian.FountainFishing.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

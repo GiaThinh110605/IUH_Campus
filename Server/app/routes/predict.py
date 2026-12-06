@@ -65,4 +65,23 @@ def predict_image():
         metrics["detections"].labels(label=detection["label"]).inc()
     if result["target_found"]:
         metrics["target_found"].inc()
+    if current_app.extensions.get("cloud_configured"):
+        _enqueue_ai_telemetry(result, target)
     return jsonify(result)
+
+
+def _enqueue_ai_telemetry(result, target):
+    inference_ms = max(1.0, float(result.get("inference_time_ms") or 1.0))
+    fps = round(1000.0 / inference_ms, 1)
+    best_conf = result.get("best_confidence")
+    if best_conf is None and result.get("detections"):
+        best_conf = max(float(d.get("confidence", 0.0)) for d in result["detections"])
+    conf_pct = round(float(best_conf or 0.0) * 100.0, 1)
+    label = target or (result["detections"][0]["label"] if result.get("detections") else "none")
+    stream_line = f"{label}: {conf_pct:.0f}% | {inference_ms:.0f}ms | {fps:.1f} FPS"
+    current_app.extensions["event_store"].enqueue_telemetry({
+        "ai-confidence-pct": int(round(conf_pct)),
+        "ai-fps": int(round(fps)),
+        "ai-latency-ms": int(round(inference_ms)),
+        "ai-stream-log": stream_line,
+    })

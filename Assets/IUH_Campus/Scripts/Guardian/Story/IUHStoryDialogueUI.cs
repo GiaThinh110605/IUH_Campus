@@ -20,6 +20,10 @@ namespace IUHCampus.Guardian.Story
         Text objective;
         Text caption;
         Button dialogue;
+        Button storyToggleButton;
+        Text storyToggleLabel;
+        Action storyToggleAction;
+        GameObject minigameDrawer;
         IReadOnlyList<string> lines;
         Action finished;
         int index;
@@ -53,11 +57,89 @@ namespace IUHCampus.Guardian.Story
             speakerText = Label("Speaker", panel, 34, new Vector2(.03f, .70f), new Vector2(.97f, .98f));
             speakerText.color = DefaultSpeakerColor;
             body = Label("Line", panel, 34, new Vector2(.03f, .06f), new Vector2(.97f, .70f));
-            objective = Label("Objective", safeRoot, 30, new Vector2(.025f, .92f), new Vector2(.75f, .99f));
+            objective = Label("Objective", safeRoot, 26, new Vector2(.025f, .92f), new Vector2(.39f, .99f));
+            BuildStoryToggleButton();
             caption = Label("Caption", safeRoot, 56, new Vector2(.1f, .36f), new Vector2(.9f, .64f));
             caption.alignment = TextAnchor.MiddleCenter;
             dialogue.gameObject.SetActive(false);
             caption.gameObject.SetActive(false);
+        }
+
+        void BuildStoryToggleButton()
+        {
+            var btnRect = Rect("StoryModeToggle", safeRoot, new Vector2(.35f, .932f), new Vector2(.51f, .984f));
+            var img = btnRect.gameObject.AddComponent<Image>();
+            img.color = new Color(.06f, .10f, .18f, .86f);
+            storyToggleButton = btnRect.gameObject.AddComponent<Button>();
+            storyToggleButton.onClick.AddListener(() => storyToggleAction?.Invoke());
+            storyToggleLabel = Label("Label", btnRect, 17, Vector2.zero, Vector2.one);
+            storyToggleLabel.alignment = TextAnchor.MiddleCenter;
+            storyToggleLabel.color = new Color(1f, .86f, .30f);
+            storyToggleLabel.text = "Bỏ qua Cốt truyện";
+            btnRect.gameObject.SetActive(false);
+
+            var mgBtnRect = Rect("MinigamesToggle", safeRoot, new Vector2(.52f, .932f), new Vector2(.65f, .984f));
+            var mgImg = mgBtnRect.gameObject.AddComponent<Image>();
+            mgImg.color = new Color(.08f, .24f, .42f, .88f);
+            var mgBtn = mgBtnRect.gameObject.AddComponent<Button>();
+            mgBtn.onClick.AddListener(() => { if (minigameDrawer != null) minigameDrawer.SetActive(!minigameDrawer.activeSelf); });
+            var mgLbl = Label("Label", mgBtnRect, 17, Vector2.zero, Vector2.one);
+            mgLbl.alignment = TextAnchor.MiddleCenter;
+            mgLbl.color = Color.white;
+            mgLbl.text = "Mini-games ▼";
+
+            var drawer = Rect("MinigamesDrawer", safeRoot, new Vector2(.35f, .865f), new Vector2(.65f, .925f));
+            drawer.gameObject.AddComponent<Image>().color = new Color(.05f, .08f, .15f, .90f);
+            minigameDrawer = drawer.gameObject;
+            AddWarpButton(drawer, "Bóng rổ", new Vector2(.01f, .10f), new Vector2(.245f, .90f), new Vector3(48f, 0.2f, -31.5f));
+            AddWarpButton(drawer, "Gắp thú", new Vector2(.26f, .10f), new Vector2(.495f, .90f), new Vector3(28f, 0.2f, -20.6f));
+            AddWarpButton(drawer, "Penalty", new Vector2(.51f, .10f), new Vector2(.745f, .90f), new Vector3(-48f, 0.2f, -33.2f));
+            AddWarpButton(drawer, "Câu cá", new Vector2(.76f, .10f), new Vector2(.99f, .90f), new Vector3(7.4f, 0.2f, 10.0f));
+            minigameDrawer.SetActive(false);
+        }
+
+        void AddWarpButton(Transform parent, string title, Vector2 min, Vector2 max, Vector3 destination)
+        {
+            var r = Rect("Warp_" + title, parent, min, max);
+            r.gameObject.AddComponent<Image>().color = new Color(.14f, .42f, .68f, .95f);
+            r.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            {
+                ExitAllActiveMinigames();
+                var student = GameObject.Find("Campus Student") ?? GameObject.FindGameObjectWithTag("Player");
+                if (student != null)
+                {
+                    var cc = student.GetComponent<CharacterController>();
+                    bool wasEnabled = cc != null && cc.enabled;
+                    if (cc != null) cc.enabled = false;
+                    student.transform.position = destination;
+                    if (cc != null) cc.enabled = wasEnabled;
+                }
+                if (minigameDrawer != null) minigameDrawer.SetActive(false);
+            });
+            var lbl = Label("Lbl", r, 17, Vector2.zero, Vector2.one);
+            lbl.alignment = TextAnchor.MiddleCenter;
+            lbl.color = Color.white;
+            lbl.text = title;
+        }
+
+        static void ExitAllActiveMinigames()
+        {
+            foreach (var b in FindObjectsByType<IUHCampus.Guardian.Basketball.IUHBasketballCourt>(FindObjectsSortMode.None))
+                if (b.IsActive) b.Exit();
+            foreach (var f in FindObjectsByType<IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth>(FindObjectsSortMode.None))
+                if (f.IsActive) f.Exit();
+            foreach (var p in FindObjectsByType<IUHCampus.Guardian.PenaltyKick.IUHPenaltyPitch>(FindObjectsSortMode.None))
+                if (p.IsActive) p.Exit();
+            foreach (var fi in FindObjectsByType<IUHCampus.Guardian.FountainFishing.IUHFountainFishing>(FindObjectsSortMode.None))
+                if (fi.IsActive) fi.Exit();
+        }
+
+        public void SetStoryToggle(bool isFreeRoam, Action onToggle)
+        {
+            storyToggleAction = onToggle;
+            if (storyToggleButton == null || storyToggleLabel == null) return;
+            storyToggleLabel.text = isFreeRoam ? "Chơi lại Cốt truyện" : "Bỏ qua Cốt truyện";
+            storyToggleButton.gameObject.SetActive(true);
         }
 
         void ApplySafeArea()

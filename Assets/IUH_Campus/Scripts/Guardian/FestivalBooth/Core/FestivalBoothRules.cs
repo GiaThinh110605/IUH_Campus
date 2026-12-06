@@ -5,95 +5,90 @@ namespace IUHCampus.Guardian.FestivalBooth
     public enum BoothPhase
     {
         Idle,
-        Aim,
-        Power,
-        Flight,
+        Aiming,
+        Lowering,
+        Lifting,
+        Returning,
         RoundEnd
     }
 
-    public readonly struct BoothRoundSummary
+    public readonly struct PlushieDef
     {
-        public readonly int KnockedCans;
-        public readonly int ThrowsUsed;
-        public readonly bool IsCleared;
-        public readonly bool IsJackpot;
+        public readonly string Id;
+        public readonly string DisplayName;
         public readonly int GoldReward;
 
-        public BoothRoundSummary(int knockedCans, int throwsUsed, bool isCleared, bool isJackpot, int goldReward)
+        public PlushieDef(string id, string displayName, int goldReward)
         {
-            KnockedCans = knockedCans;
-            ThrowsUsed = throwsUsed;
-            IsCleared = isCleared;
-            IsJackpot = isJackpot;
+            Id = id;
+            DisplayName = displayName;
             GoldReward = goldReward;
         }
     }
 
     /// <summary>
-    /// Pure rules for the Festival Can-Knockdown booth: 5 throws to topple a 6-can pyramid
-    /// on a moving platform, with a Jackpot bonus for clearing all cans on the first throw.
+    /// Pure rules for the Festival Claw Machine minigame: move the claw in X/Z inside the cabinet,
+    /// drop to grab one of 15 plushies, lift, and deliver to the prize chute.
     /// </summary>
     public static class FestivalBoothRules
     {
-        public const int ThrowsPerRound = 5;
-        public const int TotalCans = 6;
-        public const int GoldPerCan = 4;
-        public const int ClearBonus = 12;
-        public const int JackpotBonus = 25;
+        public const int PlaysPerRound = 5;
+        public const float GrabRadius = 0.48f;
+        public const float CabinetHalfWidth = 0.95f;
+        public const float CabinetHalfDepth = 0.75f;
+        public const float ClawMoveSpeed = 1.65f;
 
-        public const float MinThrowSpeed = 10.5f;
-        public const float MaxThrowSpeed = 19.5f;
-        public const float MaxAimAngleDeg = 22f;
-        public const float AimSweepSpeed = 1.05f;
-        public const float PowerSweepSpeed = 1.35f;
-
-        /// <summary>Triangle wave 0 -> 1 -> 0 for aim/power meters.</summary>
-        public static float Cursor(float seconds, float speed)
+        public static readonly PlushieDef[] Plushies =
         {
-            if (seconds < 0f) seconds = 0f;
-            double phase = seconds * speed;
-            float f = (float)(phase - Math.Floor(phase));
-            return f < 0.5f ? f * 2f : 2f - f * 2f;
+            new PlushieDef("Bear", "Gấu Bông", 10),
+            new PlushieDef("Cat", "Mèo Bông", 10),
+            new PlushieDef("Chick", "Gà Con", 8),
+            new PlushieDef("Crocodile", "Cá Sấu", 14),
+            new PlushieDef("Dog", "Cún Bông", 10),
+            new PlushieDef("Elephant", "Voi Con", 14),
+            new PlushieDef("Fox", "Cáo Nhỏ", 12),
+            new PlushieDef("Koala", "Gấu Koala", 14),
+            new PlushieDef("Lion", "Sư Tử", 18),
+            new PlushieDef("Panda", "Gấu Trúc", 16),
+            new PlushieDef("Penguin", "Chim Cánh Cụt", 12),
+            new PlushieDef("Pig", "Heo Hồng", 8),
+            new PlushieDef("Rabbit", "Thỏ Trắng", 10),
+            new PlushieDef("Shark", "Cá Mập", 25),
+            new PlushieDef("Unicorn", "Kỳ Lân (Hiếm)", 35)
+        };
+
+        public static (float x, float z) ClampClaw(float x, float z, float halfW = CabinetHalfWidth, float halfD = CabinetHalfDepth)
+        {
+            float cx = x < -halfW ? -halfW : (x > halfW ? halfW : x);
+            float cz = z < -halfD ? -halfD : (z > halfD ? halfD : z);
+            return (cx, cz);
         }
 
-        /// <summary>Maps normalized cursor [0..1] to horizontal aim angle in degrees.</summary>
-        public static float AimAngleDegrees(float cursorT)
+        public static int FindNearestPlushie(float clawX, float clawZ, (float x, float z)[] positions, float radius = GrabRadius)
         {
-            float clamped = Clamp01(cursorT);
-            return (clamped - 0.5f) * 2f * MaxAimAngleDeg;
+            if (positions == null || positions.Length == 0) return -1;
+            int bestIdx = -1;
+            float bestDistSq = radius * radius;
+            for (int i = 0; i < positions.Length; i++)
+            {
+                float dx = positions[i].x - clawX;
+                float dz = positions[i].z - clawZ;
+                float d2 = dx * dx + dz * dz;
+                if (d2 <= bestDistSq)
+                {
+                    bestDistSq = d2;
+                    bestIdx = i;
+                }
+            }
+            return bestIdx;
         }
 
-        /// <summary>Maps normalized cursor [0..1] to projectile launch speed.</summary>
-        public static float ThrowSpeed(float powerT)
+        public static float GrabSuccessChance(float distance, float radius = GrabRadius)
         {
-            float clamped = Clamp01(powerT);
-            return MinThrowSpeed + (MaxThrowSpeed - MinThrowSpeed) * clamped;
-        }
-
-        /// <summary>Horizontal oscillation offset of the moving can platform.</summary>
-        public static float TargetOffsetX(float seconds, float amplitude, float frequency)
-        {
-            return (float)Math.Sin(seconds * frequency * Math.PI * 2.0) * amplitude;
-        }
-
-        public static BoothRoundSummary EvaluateRound(int knockedCans, int throwsUsed)
-        {
-            int cans = Math.Max(0, Math.Min(TotalCans, knockedCans));
-            int throwsCount = Math.Max(1, Math.Min(ThrowsPerRound, throwsUsed));
-            bool cleared = cans >= TotalCans;
-            bool jackpot = cleared && throwsCount == 1;
-
-            int gold = cans * GoldPerCan;
-            if (cleared) gold += ClearBonus;
-            if (jackpot) gold += JackpotBonus;
-
-            return new BoothRoundSummary(cans, throwsCount, cleared, jackpot, gold);
-        }
-
-        private static float Clamp01(float value)
-        {
-            if (value < 0f) return 0f;
-            return value > 1f ? 1f : value;
+            if (radius <= 0f || distance > radius) return 0f;
+            float norm = 1f - (distance / radius);
+            // Dead-center alignment guarantees high grab rate; edge alignment is lower
+            return 0.45f + 0.55f * norm;
         }
     }
 }

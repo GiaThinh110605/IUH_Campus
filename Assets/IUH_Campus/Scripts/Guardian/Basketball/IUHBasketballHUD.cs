@@ -38,6 +38,7 @@ namespace IUHCampus.Guardian.Basketball
 
         public string StatusText => m_BallLabel.text + " · " + m_BestLabel.text;
         public string ResultText => m_Result.text;
+        public event System.Action OnPromptClicked;
         public event System.Action OnExitClicked;
 
         sealed class Bar
@@ -68,11 +69,19 @@ namespace IUHCampus.Guardian.Basketball
             m_RoundedPanelSprite = CreateRoundedRectSprite(64, 64, 14);
             m_BallSprite = CreateBasketballIconSprite(96);
 
-            // [E] Prompt pill
-            var promptPanel = RoundedBox(root, "Prompt", new Vector2(.39f, .14f), new Vector2(.61f, .205f), Panel, PanelBorder);
+            // [E] Prompt pill (clickable on mobile touch)
+            var promptPanel = RoundedBox(root, "Prompt", new Vector2(.37f, .14f), new Vector2(.63f, .205f), Panel, PanelBorder);
             // RoundedBox returns the inner fill; hide the outer border too (it stayed on screen as a light bar).
             m_Prompt = promptPanel.parent.gameObject;
-            Label(promptPanel, "<color=#38E8FF><b>[E]</b></color> Ném bóng rổ", 30, TextAnchor.MiddleCenter, Color.white);
+            Label(promptPanel, Application.isMobilePlatform ? "Chạm để Ném bóng rổ" : "<color=#38E8FF><b>[E / Chạm]</b></color> Ném bóng rổ", 28, TextAnchor.MiddleCenter, Color.white);
+            var promptImg = promptPanel.GetComponent<Image>();
+            if (promptImg != null)
+            {
+                promptImg.raycastTarget = true;
+                var promptBtn = promptPanel.gameObject.AddComponent<Button>();
+                promptBtn.targetGraphic = promptImg;
+                promptBtn.onClick.AddListener(() => OnPromptClicked?.Invoke());
+            }
 
             m_Game = new GameObject("Game", typeof(RectTransform));
             m_Game.transform.SetParent(root, false);
@@ -106,7 +115,7 @@ namespace IUHCampus.Guardian.Basketball
 
             // Exit hint (top-right, clickable)
             var exit = RoundedBox(m_Game.transform, "Exit", new Vector2(.885f, .92f), new Vector2(.985f, .975f), Panel, PanelBorder);
-            Label(exit, "<color=#FFC940><b>[Esc]</b></color> Thoát", 23, TextAnchor.MiddleCenter, Color.white);
+            Label(exit, Application.isMobilePlatform ? "Thoát" : "<color=#FFC940><b>[Esc]</b></color> Thoát", 23, TextAnchor.MiddleCenter, Color.white);
             var exitImg = exit.GetComponent<Image>();
             if (exitImg != null)
             {
