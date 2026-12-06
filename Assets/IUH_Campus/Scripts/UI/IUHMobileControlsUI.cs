@@ -199,6 +199,12 @@ namespace IUHCampus.UI
             if (m_BtnSprint == null) m_BtnSprint = FindButton("HUD_Actions/Run_Button", "BtnSprint");
             if (m_BtnJump == null) m_BtnJump = FindButton("HUD_Actions/Jump_Button", "BtnJump");
             if (m_BtnFireworks == null) m_BtnFireworks = FindButton("HUD_Actions/Firework_Button", "BtnFireworks");
+            if (m_BtnFireworks != null)
+            {
+                m_BtnFireworks.gameObject.SetActive(false);
+                Destroy(m_BtnFireworks.gameObject);
+                m_BtnFireworks = null;
+            }
             if (m_BtnVehicle == null) m_BtnVehicle = FindButton("HUD_Actions/Vehicle_Button", "BtnVehicle");
             if (m_BtnAim == null) m_BtnAim = FindButton("HUD_Actions/BtnAim", "BtnAim");
             if (m_BtnAim != null)
@@ -220,15 +226,32 @@ namespace IUHCampus.UI
             if (m_BtnMissile == null)
             {
                 m_BtnMissile = CreateStyledCircleButton(
-                    actionsRoot, "BtnMissile", new Vector2(-390f, 145f), new Vector2(104f, 104f),
+                    actionsRoot, "BtnMissile", new Vector2(-228f, 255f), new Vector2(96f, 96f),
                     new Color(0.95f, 0.35f, 0.12f, 0.95f), "missile", "Tên lửa");
             }
             if (m_BtnJump == null)
             {
                 m_BtnJump = CreateStyledCircleButton(
-                    actionsRoot, "Jump_Button", new Vector2(-75f, 275f), new Vector2(96f, 96f),
+                    actionsRoot, "Jump_Button", new Vector2(-88f, 255f), new Vector2(96f, 96f),
                     new Color(0.22f, 0.91f, 0.47f, 0.95f), "jump", "Nhảy");
             }
+
+            // Re-arrange the 4 remaining action buttons into a clean 2x2 grid after removing Fireworks
+            SetActionPos(m_BtnFire, new Vector2(-88f, 115f));
+            SetActionPos(m_BtnInteract, new Vector2(-228f, 115f));
+            SetActionPos(m_BtnJump, new Vector2(-88f, 255f));
+            SetActionPos(m_BtnMissile, new Vector2(-228f, 255f));
+        }
+
+        private static void SetActionPos(Button btn, Vector2 pos)
+        {
+            if (btn == null) return;
+            var rt = btn.GetComponent<RectTransform>();
+            if (rt == null) return;
+            rt.anchorMin = new Vector2(1f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
         }
 
         private static Button CreateStyledCircleButton(
@@ -506,6 +529,13 @@ namespace IUHCampus.UI
 
         private void Update()
         {
+            bool inMinigame = IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput
+                || IUHCampus.Guardian.FestivalBooth.IUHFestivalBooth.BlocksExplorationInput
+                || IUHCampus.Guardian.PenaltyKick.IUHPenaltyPitch.BlocksExplorationInput
+                || IUHCampus.Guardian.FountainFishing.IUHFountainFishing.BlocksExplorationInput;
+            SetMinigameHudHidden(inMinigame);
+            if (inMinigame) return;
+
             EnsurePlayerReferences();
 
             var droneCtrl = IUHCampus.Guardian.IUHGuardianDroneController.Instance;
@@ -562,6 +592,16 @@ namespace IUHCampus.UI
                     txt.text = ready ? "Tên lửa" : $"{IUHCampusCombatManager.Instance.AntiAirMissileRemaining:0.0}s";
                 }
             }
+        }
+
+        private void SetMinigameHudHidden(bool hidden)
+        {
+            var move = transform.Find("HUD_Movement");
+            if (move != null && move.gameObject.activeSelf == hidden) move.gameObject.SetActive(!hidden);
+            var act = transform.Find("HUD_Actions");
+            if (act != null && act.gameObject.activeSelf == hidden) act.gameObject.SetActive(!hidden);
+            var top = transform.Find("HUD_Top");
+            if (top != null && top.gameObject.activeSelf == hidden) top.gameObject.SetActive(!hidden);
         }
 
         private void EnsurePlayerReferences()
@@ -868,7 +908,6 @@ namespace IUHCampus.UI
                     IUHInputHelper.VirtualJumpPressed = false;
                     m_StarterInputs?.JumpInput(false);
                 });
-            BindClick(m_BtnFireworks, () => IUHCampusFireworksManager.Instance?.TriggerPlayerFirework());
             BindClick(m_BtnVehicle, () => IUHInputHelper.VirtualVehiclePressed = true);
         }
 

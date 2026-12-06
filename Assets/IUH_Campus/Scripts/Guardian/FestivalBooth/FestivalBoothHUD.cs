@@ -19,6 +19,7 @@ namespace IUHCampus.Guardian.FestivalBooth
         private static readonly Color BallActive = new Color(0.95f, 0.42f, 0.14f);
         private static readonly Color BallSpent = new Color(0.32f, 0.35f, 0.42f, 0.65f);
 
+        public event Action OnPromptClicked;
         public event Action OnActionClicked;
         public event Action OnExitClicked;
 
@@ -271,10 +272,12 @@ namespace IUHCampus.Guardian.FestivalBooth
                 new Vector2(0f, 110f), new Vector2(420f, 54f), PanelBg);
             var rt = m_PromptRoot.GetComponent<RectTransform>();
             rt.pivot = new Vector2(0.5f, 0f);
+            m_PromptRoot.GetComponent<Image>().raycastTarget = true;
+            m_PromptRoot.AddComponent<Button>().onClick.AddListener(() => OnPromptClicked?.Invoke());
             var txt = CreateText(m_PromptRoot.transform, "PromptText", Vector2.zero, Vector2.zero,
                 22, FontStyle.Bold, AccentGold, TextAnchor.MiddleCenter);
             Stretch(txt.rectTransform);
-            txt.text = "[E] Chơi Bắn Lon Hội Chợ";
+            txt.text = "[E / Chạm] Chơi Bắn Lon Hội Chợ";
             m_PromptRoot.SetActive(false);
         }
 

@@ -15,7 +15,7 @@ namespace IUHCampus.EditorTools
     {
         public const string RootName = "FESTIVAL_BOOTH";
         private const string MaterialDir = "Assets/IUH_Campus/Materials/FestivalBooth";
-        private static readonly Vector3 DefaultCentre = new Vector3(58f, 0f, -30f);
+        private static readonly Vector3 DefaultCentre = new Vector3(28f, 0f, -19f);
 
         [MenuItem("IUH/Campus/Add Festival Booth")]
         private static void MenuAdd()
@@ -95,8 +95,9 @@ namespace IUHCampus.EditorTools
                 rb.mass = 0.25f;
             }
 
-            // Throw spot
+            // Throw spot + luminous festival sign beacon
             var spot = Part(root, "ThrowSpot", PrimitiveType.Cylinder, new Vector3(0f, 0.065f, -2.2f), new Vector3(2.2f, 0.01f, 2.2f), spotMat, false);
+            Part(root, "FestivalBeacon", PrimitiveType.Sphere, new Vector3(0f, 4.1f, 1.85f), new Vector3(0.55f, 0.55f, 0.55f), spotMat, false);
 
             var booth = root.AddComponent<IUHFestivalBooth>();
             var so = new SerializedObject(booth);

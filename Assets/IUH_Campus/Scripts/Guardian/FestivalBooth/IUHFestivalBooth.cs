@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using IUHCampus.Core;
 using IUHCampus.Guardian.Basketball;
 using IUHCampus.Guardian.Match3;
 using IUHCampus.Guardian.SkyRaid;
@@ -25,7 +26,7 @@ namespace IUHCampus.Guardian.FestivalBooth
         [SerializeField] private Transform m_ThrowSpot;
         [SerializeField] private Transform m_Table;
         [SerializeField] private Transform m_TargetPlatform;
-        [SerializeField] private float m_SpotRadius = 1.3f;
+        [SerializeField] private float m_SpotRadius = 2.0f;
         [SerializeField] private float m_MoveAmplitude = 0.95f;
         [SerializeField] private float m_MoveFrequency = 0.35f;
         [SerializeField] private float m_FlightTimeout = 2.0f;
@@ -44,6 +45,9 @@ namespace IUHCampus.Guardian.FestivalBooth
         public BoothRoundSummary LastSummary { get; private set; }
 
         private Transform m_Player;
+        private Transform m_RightUpperArm;
+        private Transform m_RightLowerArm;
+        private float m_ThrowPoseUntil;
         private ThirdPersonController m_Controller;
         private bool m_ControllerWasEnabled;
         private IUHFestivalBoothHUD m_HUD;
@@ -68,6 +72,7 @@ namespace IUHCampus.Guardian.FestivalBooth
         private void Awake()
         {
             m_HUD = IUHFestivalBoothHUD.Create();
+            m_HUD.OnPromptClicked += HandlePromptClick;
             m_HUD.OnActionClicked += HandleActionInput;
             m_HUD.OnExitClicked += Exit;
             if (m_TargetPlatform != null) m_PlatformBaseLocalPos = m_TargetPlatform.localPosition;
@@ -79,6 +84,7 @@ namespace IUHCampus.Guardian.FestivalBooth
             if (IsActive) Exit();
             if (m_HUD != null)
             {
+                m_HUD.OnPromptClicked -= HandlePromptClick;
                 m_HUD.OnActionClicked -= HandleActionInput;
                 m_HUD.OnExitClicked -= Exit;
                 Destroy(m_HUD.gameObject);
@@ -97,6 +103,12 @@ namespace IUHCampus.Guardian.FestivalBooth
             if (!IsActive)
             {
                 UpdateProximityPrompt();
+                return;
+            }
+
+            if (m_Player != null && !InSpot(m_Player, 2.2f))
+            {
+                Exit();
                 return;
             }
 
@@ -126,6 +138,11 @@ namespace IUHCampus.Guardian.FestivalBooth
             }
         }
 
+        private void HandlePromptClick()
+        {
+            if (!IsActive && m_Player != null) TryStart(m_Player);
+        }
+
         public bool TryStart(Transform player)
         {
             if (IsActive || m_TargetPlatform == null || OtherActivityRunning() || !InSpot(player)) return false;
@@ -135,6 +152,7 @@ namespace IUHCampus.Guardian.FestivalBooth
             s_ActiveCount++;
             ThrowsLeft = FestivalBoothRules.ThrowsPerRound;
             KnockedCans = 0;
+            CacheArmBones(player);
 
             m_Controller = player.GetComponent<ThirdPersonController>();
             if (m_Controller != null)
@@ -251,6 +269,7 @@ namespace IUHCampus.Guardian.FestivalBooth
         private void LaunchBall()
         {
             ThrowsLeft = Mathf.Max(0, ThrowsLeft - 1);
+            m_ThrowPoseUntil = Time.time + 0.45f;
             CurrentPhase = BoothPhase.Flight;
             m_FlightElapsed = 0f;
             m_HUD.SetPhase(BoothPhase.Flight, m_AimT, m_PowerT);
@@ -414,12 +433,42 @@ namespace IUHCampus.Guardian.FestivalBooth
             }
         }
 
-        private bool InSpot(Transform player)
+        private void LateUpdate()
+        {
+            if (!IsActive || m_RightUpperArm == null) return;
+            if (Time.time < m_ThrowPoseUntil)
+            {
+                m_RightUpperArm.localRotation = Quaternion.Euler(-75f, 0f, 12f);
+                if (m_RightLowerArm != null) m_RightLowerArm.localRotation = Quaternion.Euler(-20f, 0f, 0f);
+            }
+            else if (CurrentPhase == BoothPhase.Aim || CurrentPhase == BoothPhase.Power)
+            {
+                m_RightUpperArm.localRotation = Quaternion.Euler(-125f, 0f, 18f);
+                if (m_RightLowerArm != null) m_RightLowerArm.localRotation = Quaternion.Euler(-65f, 0f, 0f);
+            }
+        }
+
+        private void CacheArmBones(Transform player)
+        {
+            var anim = player != null ? player.GetComponentInChildren<Animator>() : null;
+            if (anim != null && anim.isHuman)
+            {
+                m_RightUpperArm = anim.GetBoneTransform(HumanBodyBones.RightUpperArm);
+                m_RightLowerArm = anim.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            }
+            else
+            {
+                m_RightUpperArm = null;
+                m_RightLowerArm = null;
+            }
+        }
+
+        private bool InSpot(Transform player, float scale = 1f)
         {
             if (player == null || m_ThrowSpot == null) return false;
             Vector3 d = player.position - m_ThrowSpot.position;
             d.y = 0f;
-            return d.magnitude <= m_SpotRadius;
+            return d.magnitude <= m_SpotRadius * scale;
         }
 
         private static bool OtherActivityRunning()
@@ -432,11 +481,7 @@ namespace IUHCampus.Guardian.FestivalBooth
 
         private static bool WasInteractPressed()
         {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.E);
-#endif
+            return IUHInputHelper.IsInteractKeyDown();
         }
 
         private static bool WasActionPressed()

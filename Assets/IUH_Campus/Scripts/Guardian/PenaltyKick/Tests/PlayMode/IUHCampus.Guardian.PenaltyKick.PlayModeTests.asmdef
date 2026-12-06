@@ -1,0 +1,20 @@
+{
+    "name": "IUHCampus.Guardian.PenaltyKick.PlayModeTests",
+    "rootNamespace": "IUHCampus.Guardian.PenaltyKick.PlayModeTests",
+    "references": [
+        "IUHCampus.Guardian.PenaltyKick.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}
