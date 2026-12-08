@@ -176,6 +176,18 @@ namespace IUHCampus.Guardian.AR
             floorReticle.transform.localScale = new Vector3(1.3f, 0.015f, 1.3f);
             var col = floorReticle.GetComponent<Collider>();
             if (col != null) Destroy(col);
+            var ringRend = floorReticle.GetComponent<Renderer>();
+            if (ringRend != null)
+            {
+                Shader ringShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+                if (ringShader != null)
+                {
+                    var ringMat = new Material(ringShader);
+                    if (ringMat.HasProperty("_BaseColor")) ringMat.SetColor("_BaseColor", new Color(0.18f, 0.72f, 0.95f, 1f));
+                    if (ringMat.HasProperty("_Color")) ringMat.SetColor("_Color", new Color(0.18f, 0.72f, 0.95f, 1f));
+                    ringRend.sharedMaterial = ringMat;
+                }
+            }
 
             GameObject lightGO = new GameObject("AR_Monster_Light");
             lightGO.transform.SetParent(m_MonsterAnchor.transform, false);
@@ -937,59 +949,65 @@ namespace IUHCampus.Guardian.AR
 
             var backend = FindAnyObjectByType<IUHCampus.Guardian.Backend.GuardianBackendService>();
             byte[] jpg = CaptureCameraJpg();
-            if (jpg != null && jpg.Length > 0)
+            if (jpg == null || jpg.Length == 0)
             {
-                IUHCampus.Guardian.Backend.GuardianApiClient apiClient = backend != null ? backend.Client : null;
-                IUHCampus.Guardian.Backend.GuardianBackendConfig tempCfg = null;
-                if (apiClient == null || Application.isMobilePlatform)
-                {
-                    // Trên iPhone thật, 127.0.0.1 trỏ về chính iPhone -> dùng IP LAN của Mac nếu chưa cấu hình URL khác
-                    tempCfg = ScriptableObject.CreateInstance<IUHCampus.Guardian.Backend.GuardianBackendConfig>();
-                    string curUrl = tempCfg.BaseUrl;
-                    if (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost"))
-                    {
-                        tempCfg.baseUrl = "http://192.168.1.136:5001";
-                        tempCfg.timeoutSeconds = 5;
-                        m_MobileLanApiClient = new IUHCampus.Guardian.Backend.GuardianApiClient(tempCfg);
-                        apiClient = m_MobileLanApiClient;
-                    }
-                }
-
-                string targetClass = GetBackendTargetClass(m_CurrentPropIndex);
-                var task = PredictWithBackendAsync(apiClient, jpg, targetClass);
-                while (!task.IsCompleted) yield return null;
-                if (tempCfg != null) Destroy(tempCfg);
-
-                if (!task.IsFaulted && task.Result != null &&
-                    task.Result.Status == IUHCampus.Guardian.Backend.GuardianRequestStatus.Success)
-                {
-                    usedBackend = true;
-                    var pred = task.Result;
-                    if (pred.TargetFound)
-                    {
-                        float conf = Mathf.Clamp((float)(pred.BestConfidence ?? 0.85) * 100f, 70f, 99f);
-                        result = new ARAnalysisResult
-                        {
-                            isSuccess = true,
-                            detectedPropIndex = m_CurrentPropIndex,
-                            confidence = conf,
-                            message = $"ĐÃ KHÓA MỤC TIÊU (YOLOv8): {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}"
-                        };
-                    }
-                    else
-                    {
-                        string seen = (pred.Detections != null && pred.Detections.Length > 0)
-                            ? $" (AI thấy: {pred.Detections[0].label})"
-                            : " (Không thấy vật thể mục tiêu - có thể là vách tường)";
-                        result = FailedAnalysis(m_CurrentPropIndex, 15f,
-                            $"KHÔNG PHẢI {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}!{seen}");
-                    }
-                }
+                HandleScanFailure(FailedAnalysis(m_CurrentPropIndex, 0f,
+                    "CAMERA CHƯA SẴN SÀNG! Hãy kiểm tra quyền Camera trên iPhone."));
+                yield break;
             }
 
-            if (!usedBackend)
+            IUHCampus.Guardian.Backend.GuardianApiClient apiClient = backend != null ? backend.Client : null;
+            IUHCampus.Guardian.Backend.GuardianBackendConfig tempCfg = null;
+            if (apiClient == null)
             {
-                result = PerformRealCameraAnalysis(m_CurrentPropIndex);
+                tempCfg = ScriptableObject.CreateInstance<IUHCampus.Guardian.Backend.GuardianBackendConfig>();
+                string curUrl = tempCfg.BaseUrl;
+                if (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost"))
+                {
+                    tempCfg.baseUrl = "http://192.168.1.231:5001";
+                }
+                tempCfg.timeoutSeconds = 10;
+                m_MobileLanApiClient = new IUHCampus.Guardian.Backend.GuardianApiClient(tempCfg);
+                apiClient = m_MobileLanApiClient;
+            }
+
+            string targetClass = GetBackendTargetClass(m_CurrentPropIndex);
+            var task = PredictWithBackendAsync(apiClient, jpg, targetClass);
+            while (!task.IsCompleted) yield return null;
+            if (tempCfg != null) Destroy(tempCfg);
+
+            if (!task.IsFaulted && task.Result != null &&
+                task.Result.Status == IUHCampus.Guardian.Backend.GuardianRequestStatus.Success)
+            {
+                usedBackend = true;
+                var pred = task.Result;
+                if (pred.TargetFound)
+                {
+                    float conf = Mathf.Clamp((float)(pred.BestConfidence ?? 0.85) * 100f, 70f, 99f);
+                    result = new ARAnalysisResult
+                    {
+                        isSuccess = true,
+                        detectedPropIndex = m_CurrentPropIndex,
+                        confidence = conf,
+                        message = $"ĐÃ KHÓA MỤC TIÊU (YOLOv8): {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}"
+                    };
+                }
+                else
+                {
+                    string seen = (pred.Detections != null && pred.Detections.Length > 0)
+                        ? $" (AI thấy: {pred.Detections[0].label})"
+                        : " (Không thấy vật thể mục tiêu - hãy đưa vật thể vào giữa khung hình)";
+                    result = FailedAnalysis(m_CurrentPropIndex, 15f,
+                        $"KHÔNG PHẢI {GetPropDisplayName(m_CurrentPropIndex).ToUpper()}!{seen}");
+                }
+            }
+            else
+            {
+                string errDetail = (!task.IsFaulted && task.Result != null)
+                    ? $"{task.Result.Status} HTTP {task.Result.HttpStatus}"
+                    : "Lỗi kết nối";
+                result = FailedAnalysis(m_CurrentPropIndex, 0f,
+                    $"KHÔNG KẾT NỐI ĐƯỢC YOLOv8 SERVER ({errDetail})! Kiểm tra IP máy chủ.");
             }
 
             if (!result.isSuccess)

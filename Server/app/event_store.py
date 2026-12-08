@@ -120,8 +120,7 @@ class EventStore:
     def enqueue_telemetry(self, values):
         if not values:
             return
-        with self.connection() as db:
-            db.execute("BEGIN IMMEDIATE")
+        with self.transaction() as db:
             now = time.time()
             for feed, val in values.items():
                 if feed not in TELEMETRY_FEEDS or val is None:

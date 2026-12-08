@@ -279,7 +279,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (result) (rate(scan_results_total[5m])) / clamp_min(sum(rate(scan_results_total[5m])), 0.000001)",
+          "expr": "sum by (result) (rate(scan_results_total[5m])) / clamp_min(sum(rate(scan_results_total[5m])), 0.000001) or (sum(rate(predict_target_found_total[5m])) / clamp_min(sum(rate(inference_seconds_count[5m])), 0.000001))",
           "legendFormat": "{{result}}"
         }
       ],
@@ -306,7 +306,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (label) (monsters_revealed_total)",
+          "expr": "sum by (label) (monsters_revealed_total) or sum by (label) (detections_total)",
           "legendFormat": "{{label}}"
         }
       ],

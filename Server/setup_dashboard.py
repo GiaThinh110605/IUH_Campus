@@ -96,10 +96,25 @@ def main():
         ok = r is not None and 200 <= r.status_code < 300
         actions.append({"block": spec["name"], "status": "created" if ok else f"failed_{b_err or r.status_code}"})
 
+    layout_status = "dry_run"
+    if apply_changes:
+        refreshed, _ = client._request("GET", f"/dashboards/{DASHBOARD_KEY}")
+        refreshed_blocks = refreshed.json().get("blocks", []) if refreshed and refreshed.status_code == 200 else []
+        by_name = {b.get("name"): str(b.get("id")) for b in refreshed_blocks}
+        grid = [
+            {"x": s["col"], "y": s["row"], "w": s["w"], "h": s["h"], "i": by_name[s["name"]]}
+            for s in DASHBOARD_LAYOUT if s["name"] in by_name
+        ]
+        if grid:
+            layouts = {bp: grid for bp in ("xl", "lg", "md", "sm", "xs")}
+            lr, lerr = client._request("POST", f"/dashboards/{DASHBOARD_KEY}/update_layouts", json={"layouts": layouts})
+            layout_status = "updated" if lr is not None and 200 <= lr.status_code < 300 else f"failed_{lerr or lr.status_code}"
+
     print(json.dumps({
         "existing_feed_count": len(existing_keys),
         "feed_results": feed_results,
         "dashboard_actions": actions,
+        "layout_status": layout_status,
     }, ensure_ascii=False, indent=2))
     return 0
 

@@ -7,14 +7,14 @@
 
 **Giảng viên hướng dẫn:** ThS. Nguyễn Ngọc Lễ  
 **Nhóm sinh viên thực hiện:**
-- **Lâm Gia Thịnh** — Unity Client 3D/2D, Live AR Computer Vision, Mobile Deployment iOS/Android.
-- **Nguyễn Minh Nhật** — Backend REST API, ONNX Runtime, Dockerization, Adafruit IO Cloud, Prometheus & Grafana.
+- **Lâm Gia Thịnh** — Unity Client 3D URP, Luồng game & Kho đồ (`IUHGuardianInventory`), Võ thuật 360°, Match-3 RPG, Live AR, HUD Mobile, 3 Minigames (Đá Penalty, Câu cá & Vớt rác, Máy gắp thú), Build Mac/iPhone 12.
+- **Khưu Minh Nhật** — Backend Flask/Gunicorn, YOLOv8n ONNX, Docker Compose, Adafruit IO Cloud, Prometheus/Grafana; Tích hợp Unity–Backend (`GuardianEventOutbox`), Cốt truyện & Sky Raid, Hệ thống VRoid/Tủ đồ & Minigame Bóng rổ, Kiểm thử tự động (`140 pytest` & NUnit).
 
 ---
 
 ## 📺 VIDEO DEMO & MINH HỌA ĐỒ ÁN
-> **Link Video Demo (YouTube / Google Drive):** `[DÁN ĐƯỜNG LINK VIDEO DEMO VÀO ĐÂY]`  
-*(Video minh họa 3-5 phút: Khởi động cụm Docker 5 container -> Chạy game trên iPhone/Unity -> Quét camera AR nhận diện vật thể thật -> Trận đấu Match-3 -> Số liệu tự động đồng bộ lên Adafruit IO & Grafana)*
+> **Link Video Demo (YouTube — 5 phút 01 giây):** https://www.youtube.com/watch?v=4DP7F1ILD04  
+*(Video minh họa gameplay thực tế trên iPhone 12: Khởi động cụm Docker 5 container -> Khám phá Campus 3D & Võ thuật 360° -> Live AR quét Laptop thật -> Trận đấu Match-3 RPG -> 4 Minigames -> Số liệu đồng bộ lên Adafruit IO & Grafana)*
 
 ---
 
@@ -35,41 +35,39 @@ Dự án đáp ứng đầy đủ và trọn vẹn **100/100 điểm kỹ thuậ
 
 ---
 
-## 🏛️ KIẾN TRÚC HỆ THỐNG & QUY TRÌNH W9
+## 🏛️ KIẾN TRÚC HỆ THỐNG 3 TẦNG (UNITY CLIENT — DOCKER BACKEND — CLOUD IOT)
 
 ```mermaid
 flowchart TD
-    subgraph Client [UNITY CLIENT ENGINE - Desktop PC/Mac & iPhone 12]
-        A[3D Campus Environment] --> B[Live AR Camera Scanner]
-        B --> C[IUHARVisionAnalyzer / ONNX Predict]
-        C --> D[AR Live Combat: Neon Rune Slash]
-        D --> E[2D Match-3 RPG Battle Board]
-        E --> F[Gameplay Events: Win / Core Rewards]
+    subgraph Client [1. UNITY CLIENT - iPhone 12 & macOS]
+        A[3D Campus URP & Võ thuật 360°] --> B[Live AR Camera + Lưới 6x6]
+        B --> C[2D Match-3 RPG & 4 Minigames]
+        C --> D[GuardianEventOutbox: guardian_outbox.json]
     end
 
-    subgraph Docker [DOCKER CLOUD BACKEND - 5 Services]
-        G[Nginx Reverse Proxy :5001] --> H[Flask / Gunicorn API :5001]
-        H --> I[ONNX Runtime CPU: yolov8n.onnx 640]
-        H <--> J[(Persistent SQLite: events / outbox)]
+    subgraph Docker [2. DOCKER BACKEND - 5 Services]
+        G[Nginx Reverse Proxy :5001] --> H[Flask + Gunicorn API :5001]
+        H --> I[YOLOv8n ONNX 640x640 CPU]
+        H <--> J[(SQLite: events / outbox)]
         K[Sync Worker] <--> J
-        L[Prometheus :9090] -->|Scrape metrics| H
-        M[Grafana :3000] --> L
+        L[Prometheus :19090] -->|Scrape /metrics 5s| H
+        M[Grafana :13000] --> L
     end
 
-    subgraph Cloud [CLOUD PLATFORM]
-        K -->|HTTPS REST API / Rate-limited| N[Adafruit IO Cloud Feeds]
+    subgraph Cloud [3. CLOUD IOT PLATFORM]
+        K -->|HTTPS REST API v2| N[Adafruit IO: iuh-campus-guardian]
     end
 
-    F -->|POST /gameplay/events| G
+    D -->|POST /gameplay/events| G
     B -->|POST /predict multipart| G
 ```
 
-### Quy trình 5 bước chuẩn W9 Production (Theo W9-En.pdf):
-1. **Export ONNX (`Server/export_onnx.py`):** Xuất YOLOv8n sang ONNX FP32 opset 17, kích thước `1x3x640x640` tối ưu hóa.
-2. **Flask REST API (`Server/app/__init__.py` & `Server/app/routes/predict.py`):** Xây dựng API phi trạng thái (Stateless), chạy trên Gunicorn WSGI 2 workers với ONNX Runtime CPU.
-3. **Containerization (`Server/Dockerfile` & `docker-compose.yml`):** Đóng gói Docker đa dịch vụ, user non-root, kiểm tra sức khỏe tự động `/health`.
-4. **Kubernetes Readiness & Reverse Proxy:** Nginx proxy bảo vệ tầng trước, sẵn sàng mở rộng quy mô pod ngang.
-5. **Prometheus Monitoring (`prometheus_flask_exporter`):** Xuất độ đo `/metrics` cho Prometheus và trực quan hóa trên Grafana.
+### Luồng vận hành 5 thành phần cốt lõi của IUH Campus Guardian:
+1. **Unity Client (`iPhone 12 / macOS`):** Tái hiện sân trường IUH 3D URP (`58–60 FPS`), Võ thuật 360°, 2D Match-3 RPG, 4 Minigames, Live AR (`IUHLiveARController` + `IUHARVisionAnalyzer` lưới 6×6) và hàng đợi ngoại tuyến `GuardianEventOutbox`.
+2. **YOLOv8n ONNX Runtime (`Server/app/routes/predict.py`):** Chạy `yolov8n.onnx` (`640×640`) trên CPU qua Flask + Gunicorn (2 workers), ngưỡng tin cậy `0.70`, độ trễ `p50 = 96.21 ms`.
+3. **Transactional Outbox & SQLite (`Server/app/event_store.py`):** Lưu `events` và `outbox` với khóa UUID chống trùng lặp (`Idempotency`), `sync_worker.py` đẩy nền lên Adafruit IO.
+4. **Docker Compose & Nginx (`Server/docker-compose.yml`):** Đóng gói 5 containers (`nginx`, `iuh-guardian-api`, `iuh-guardian-sync`, `prometheus`, `grafana`); Nginx cổng `5001` giới hạn upload 6 MB và chặn `/metrics` từ ngoài.
+5. **Giám sát ML & IoT Cloud:** Prometheus (`19090`) thu thập metrics mỗi 5s, Grafana (`13000`) vẽ p50/p95 & detections, Adafruit IO hiển thị Live Telemetry.
 
 ---
 
@@ -155,19 +153,25 @@ Hồ sơ kiểm thử chi tiết tại [Docs/Kiem_Thu_Backend.md](Docs/Kiem_Thu_
 
 ---
 
-## 📁 TÀI LIỆU BÁO CÁO CUỐI KỲ (FINAL REPORT)
+## 📁 TÀI LIỆU BÁO CÁO & HỒ SƠ NỘP BÀI CUỐI KỲ
 
-Toàn bộ tài liệu báo cáo học thuật chính thức được đóng gói trong thư mục [report_final/](report_final/):
-
-| Tệp tài liệu | Định dạng | Mô tả chi tiết |
+| Tệp / Thư mục | Định dạng | Mô tả chi tiết |
 | :--- | :---: | :--- |
-| [Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.pdf](report_final/Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.pdf) | **PDF (19 trang)** | Bản in ấn chính thức xuất chuẩn academic, font Times New Roman VN, có bìa, mục lục, header/footer đánh số trang tự động. |
-| [Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.docx](report_final/Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.docx) | **DOCX (Word)** | Bản tài liệu Word đầy đủ định dạng bảng biểu, màu sắc tiêu đề chuẩn để chỉnh sửa hoặc nộp bản mềm. |
-| [Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.md](report_final/Bao_Cao_Cuoi_Ky_IUH_Campus_Guardian.md) | **Markdown** | Bản nguồn Markdown chi tiết 8 chương học thuật. |
-| [plan.md](plan.md) & [plan.txt](plan.txt) | **Markdown / Text** | Kế hoạch dự án 3 tuần và phân chia trách nhiệm. |
-| [Docs/Kiem_Thu_Backend.md](Docs/Kiem_Thu_Backend.md) | **Markdown** | Báo cáo chi tiết 19 ca kiểm thử Backend. |
+| `ReportIUHCampus.pdf` | **PDF (12 trang)** | Báo cáo học thuật chính thức (9 phần, có bảng phân công thành viên & bằng chứng thực tế). |
+| `SlideIUHCampus.pptx` | **PPTX (18 slides)** | Slide thuyết trình tóm tắt kiến trúc, gameplay, kiểm thử & phân công. |
+| `packages/` | **UnityPackage + Config** | Gồm `IUH_Campus.unitypackage`, `ProjectSettings.zip`, `Packages.zip` và `HUONG_DAN_IMPORT_UNITYPACKAGE.txt`. |
+| `Link_YouTube_Demo.txt` | **YouTube (5m01s)** | https://www.youtube.com/watch?v=4DP7F1ILD04 |
+| [plan.md](plan.md) & [plan.txt](plan.txt) | **Markdown / Text** | Kế hoạch dự án và bảng tiêu chí đánh giá (Rubric 100 điểm). |
+| [Docs/Kiem_Thu_Backend.md](Docs/Kiem_Thu_Backend.md) | **Markdown** | Báo cáo chi tiết kịch bản kiểm thử Backend (`140 pytest passed`). |
 | [Docs/Evidence/](Docs/Evidence/) | **Thư mục chứng cứ** | Kho lưu trữ toàn bộ file log JSON, benchmark và ảnh chụp màn hình thực tế. |
 
 ---
 
-*Đồ án được thực hiện nghiêm túc, độc lập và trung thực bởi nhóm sinh viên Lâm Gia Thịnh & Nguyễn Minh Nhật.*
+*Đồ án được thực hiện nghiêm túc, độc lập và trung thực bởi nhóm sinh viên **Lâm Gia Thịnh** & **Khưu Minh Nhật**.*
+
+**Video Demo YouTube (5m01s):** https://www.youtube.com/watch?v=4DP7F1ILD04
+
+# Build app
+- Build xcode: open ../Builds/iOS/IUH_Campus/Unity-iPhone.xcodeproj
+- docker ps --format "table {{.Names}}\t{{.Ports}}"
+- Xem ip: ipconfig getifaddr en0
