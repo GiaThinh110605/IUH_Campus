@@ -1,0 +1,34 @@
+HƯỚNG DẪN IMPORT IUH_Campus.unitypackage VÀO PROJECT UNITY MỚI (CHUẨN 0 LỖI)
+=============================================================================
+
+Yêu cầu môi trường: Unity Editor 6000.5.8f1 (template Universal 3D / URP).
+Quan trọng: BẮT BUỘC thực hiện Bước 2 (chép đè cả Packages và ProjectSettings)
+TRƯỚC khi Import file IUH_Campus.unitypackage, để tránh lỗi thiếu Cinemachine,
+glTFast (.glb), UniVRM (.vrm), mất Layer/Tag và lỗi Input System.
+
+Bước 1: Tạo project Unity mới và đóng Editor
+  - Mở Unity Hub -> New project -> chọn đúng bản Unity 6000.5.8f1, template 3D (URP).
+  - Đợi project tạo xong -> ĐÓNG Unity Editor lại.
+
+Bước 2: Giải nén và chép đè CẢ 2 file Packages.zip & ProjectSettings.zip (BẮT BUỘC)
+  - Giải nén `Packages.zip` và copy đè thư mục `Packages/` vào thư mục gốc project mới.
+    (Kiểm tra đúng đường dẫn: <Project>/Packages/manifest.json — không bị lồng Packages/Packages/).
+  - Giải nén `ProjectSettings.zip` và copy đè thư mục `ProjectSettings/` vào thư mục gốc project mới.
+    (Kiểm tra đúng đường dẫn: <Project>/ProjectSettings/TagManager.asset — không bị lồng 2 tầng).
+  -> Đảm bảo nạp đủ:
+     + UniVRM (VRM10), Cinemachine 3.1.7, glTFast 6.20.0, Input System 1.20.0, URP 17.5.0
+     + Tag & Layer (`Ground`, `Interactable`, `NPC`, ...)
+     + URP Pipeline Asset (`PC_RPAsset`) & Quality Settings
+     + Active Input Handling = Both (hỗ trợ WASD + chuột/phím tắt + Mobile Touch)
+
+Bước 3: Mở lại project trong Unity Hub
+  - Mở lại project vừa tạo và đợi 1–2 phút để Unity tự tải xong toàn bộ packages trong manifest.json.
+
+Bước 4: Import IUH_Campus.unitypackage và chạy thử
+  - Vào menu: Assets -> Import Package -> Custom Package...
+  - Chọn file `IUH_Campus.unitypackage` -> giữ chọn tất cả -> bấm Import (đợi ~5–8 phút).
+  - Mở scene chính: `Assets/IUH_Campus/Scenes/IUH_SharedCampus_Concept.unity` và nhấn Play.
+
+Lưu ý xử lý nhanh (nếu lỡ Import .unitypackage trước khi copy Packages.zip):
+  - Copy đè lại `Packages.zip` -> mở lại Unity -> click phải thư mục `Assets/IUH_Campus/ThirdParty`
+    chọn Reimport (để nạp lại các model .vrm và .glb), rồi mở lại scene chính.
