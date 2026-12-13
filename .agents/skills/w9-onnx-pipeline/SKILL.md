@@ -14,7 +14,7 @@ ADAFRUIT_AIO_USERNAME="Thinh2005"
 ADAFRUIT_AIO_KEY="your_adafruit_aio_key_here"
 ADAFRUIT_FEED_KEY="lost-found-count"
 PORT=5001
-CONFIDENCE_THRESHOLD=0.70
+CONFIDENCE_THRESHOLD=0.55
 ```
 
 ## 2. Xuất Mô hình YOLOv8 sang ONNX
@@ -25,7 +25,7 @@ python3 export_onnx.py
 ```
 - Kiểm tra file output: `models/yolov8n.onnx` phải tồn tại.
 - Kích thước ảnh chuẩn vào: `640x640`.
-- Chế độ suy luận: Dynamic batch hoặc fixed batch size 1; mục tiêu: YOLOv8n 640: API total p50 ≤ 150 ms, p95 ≤ 220 ms trên CPU (Ryzen 7 6800H, Docker, Gunicorn 2 worker); confidence ≥ 0.70. Ưu tiên độ chính xác; 416 nhanh hơn nhưng trượt nhiều hơn trên mẫu thử B2.
+- Chế độ suy luận: Dynamic batch hoặc fixed batch size 1; mục tiêu: YOLOv8n 640: API total p50 ≤ 150 ms, p95 ≤ 220 ms trên CPU (Ryzen 7 6800H, Docker, Gunicorn 2 worker); production threshold mặc định/tối thiểu 0.55. Ngưỡng thấp có thể tăng recall nhưng cũng tăng false positive; kiểm tra trên ảnh thật có nhãn.
 
 ## 3. Triển khai Docker Container
 Khởi động backend bằng Docker Compose:
@@ -54,7 +54,7 @@ Thực hiện gọi API kiểm tra:
   ```bash
   curl -X POST http://localhost:5001/predict \
     -F "image=@sample.jpg" \
-    -F "threshold=0.70"
+    -F "threshold=0.55"
   ```
 
 ## 5. Xác minh Đồng bộ Adafruit IO

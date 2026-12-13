@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 
-from tools.real_eval import MODELS, NoLabeledImagesError, evaluate
+from tools.real_eval import MODELS, REPORT_THRESHOLD, NoLabeledImagesError, evaluate
 
 SERVER = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = SERVER.parent / 'Docs/Evidence/CampusGuardian/B2/real-eval.md'
@@ -15,7 +15,7 @@ def _header_lines(report):
         f"- Ngày (Asia/Bangkok): {report['date']}",
         f"- Commit nền: `{report['commit']}`; script đánh giá thay đổi trong commit B2.6 (SHA256 trong JSON).",
         f"- OS: {report['os']}; CPU: {report['cpu']}; ONNX CPUExecutionProvider, {report['threads']} intra-op threads.",
-        f"- Model: YOLOv8n 640 FP32, SHA256 `{report['model_sha256']}`. Backend vẫn mặc định 0.70.",
+        f"- Model: YOLOv8n 640 FP32, SHA256 `{report['model_sha256']}`. Backend hiện mặc định ngưỡng 0.55.",
         f"- Phát hiện {report['discovered_count']} ảnh; đánh giá {len(report['labels'])}; loại {len(report['excluded'])} ảnh gốc >5 MiB theo xác nhận người dùng.",
         '- Nhãn theo thư mục do người dùng xác nhận, cellphone = cell phone; không suy ra nhãn từ nội dung ảnh.',
         '- Preprocessing: EXIF Orientation trước RGB/resize LANCZOS; cạnh dài ≤640 px, không upscale. Cùng giới hạn kích thước GuardianImageEncoder, không mô phỏng Unity JPEG/render filter.',
@@ -70,17 +70,18 @@ def _source_lines(report):
 
 
 def _failure_lines(report):
+    evaluated = next(result for result in report['results'] if result['threshold'] == REPORT_THRESHOLD)
     lines = [
         '',
-        '## Ảnh trượt tại 0.70',
+        f"## Ảnh trượt tại {REPORT_THRESHOLD:.2f}",
         '',
-        'Dự đoán giải thích dùng ngưỡng chẩn đoán 0.01, không tính vào kết quả 0.70. Chỉ liệt kê sáu lớp mục tiêu.',
+        f'Dự đoán giải thích dùng ngưỡng chẩn đoán 0.01, không tính vào kết quả {REPORT_THRESHOLD:.2f}. Chỉ liệt kê sáu lớp mục tiêu.',
         '',
         '| File | Nhãn mong đợi | Model thấy (nhãn/conf tại ≥0.01) |',
         '|---|---|---|',
     ]
     failures = []
-    for row in report['results'][-1]['images']:
+    for row in evaluated['images']:
         if (row['target_class'] != 'none' and not row['target_found']) or row['false_positive']:
             failures.append(row)
             predictions = ', '.join(

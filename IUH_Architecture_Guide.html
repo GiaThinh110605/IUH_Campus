@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IUH Campus Guardian — Hướng dẫn Trình bày & Chấm Code</title>
+  <title>IUH Campus Guardian — Ôn vấn đáp Lâm Gia Thịnh</title>
   <style>
     :root {
       --font-scale: 1;
@@ -480,6 +480,13 @@
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
       header { padding: 16px; }
     }
+
+    .layer-box code { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .viva-deep-dive { margin-bottom: 16px; }
+    .viva-deep-dive pre { overflow-x: auto; background: var(--code-bg); color: var(--code-text); border-radius: 9px; padding: 14px; margin: 10px 0; font: 12.5px/1.65 var(--font-mono); white-space: pre; }
+    .viva-deep-dive ol { list-style: decimal; padding-left: 1.5rem; margin: 8px 0; }
+    .viva-deep-dive ol li { margin: 4px 0; }
+    .viva-answer { background: var(--accent-bg); border-left: 4px solid var(--accent); border-radius: 6px; color: var(--text); padding: 10px 13px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -508,15 +515,15 @@
         <span class="badge purple">Flask + SQLite Outbox + Docker</span>
         <span class="badge amber">Adafruit IO + Prometheus/Grafana</span>
       </div>
-      <h1>IUH Campus Guardian — Hướng dẫn Trình bày & Chấm Code</h1>
+      <h1>IUH Campus Guardian — Phần của Lâm Gia Thịnh</h1>
       <p class="subtitle">
-        Tài liệu hướng dẫn trình bày thực tế cho thầy cô, kèm câu hỏi thường gặp và cách trả lời ngắn gọn.
+        Tài liệu ôn vấn đáp chuyên sâu cho phần Unity Client, Campus 3D URP, Gameplay, AR, HUD Mobile, ba minigame và build Mac/iOS của Lâm Gia Thịnh.
       </p>
       <div class="stats-grid">
-        <div class="stat"><div class="stat-val">58–60 FPS</div><div class="stat-lbl">Chạy thật trên iPhone 12 (URP)</div></div>
+        <div class="stat"><div class="stat-val">iOS Export</div><div class="stat-lbl">Xcode project thành công, 0 lỗi (30/11/2026)</div></div>
         <div class="stat"><div class="stat-val">96.21 ms</div><div class="stat-lbl">API p50 Latency (&lt;= 150ms)</div></div>
-        <div class="stat"><div class="stat-val">0 / 4</div><div class="stat-lbl">Dương giả ảnh trống (ngưỡng 0.70)</div></div>
-        <div class="stat"><div class="stat-val">140 Passed</div><div class="stat-lbl">pytest Backend trong 2.37s</div></div>
+        <div class="stat"><div class="stat-val">6 × 6</div><div class="stat-lbl">Ô đặc trưng trong bộ phân tích ảnh offline</div></div>
+        <div class="stat"><div class="stat-val">134 Passed</div><div class="stat-lbl">pytest Backend theo bằng chứng 30/11/2026</div></div>
         <div class="stat"><div class="stat-val">8/8 & 11+4</div><div class="stat-lbl">Unity AR Tests & Booth Tests</div></div>
       </div>
     </header>
@@ -588,7 +595,7 @@
             <tr><td>S6–S8</td><td>Kiến trúc & Docker</td><td>3 tầng (Unity Client ↔ Docker Backend 5 containers ↔ Adafruit IO); chỉ tốn 0,87% CPU & 760 MB RAM; Outbox 2 tầng chống mất gói.</td></tr>
             <tr><td>S9–S13</td><td>Gameplay, AR & Minigames</td><td>3D URP & Võ thuật 360°, Match-3 RPG 5×6, Live AR quét Laptop (lưới 6×6 chống tường trắng), 4 Minigames kiếm vàng.</td></tr>
             <tr><td>S14–S15</td><td>Giám sát ML & Cloud</td><td>Prometheus scrape 5s (Nginx chặn <code>/metrics</code> từ ngoài), Grafana vẽ p50/p95 & Outbox, Adafruit IO hiển thị 5 feeds trực tuyến.</td></tr>
-            <tr><td>S16–S18</td><td>Kiểm thử, iOS & Kết luận</td><td>140 pytest + 8/8 AR + 11+4 Máy gắp thú; build Xcode cài iPhone 12 (58–60 FPS); Video Demo 5:01 trên YouTube.</td></tr>
+            <tr><td>S16–S18</td><td>Kiểm thử, iOS & Kết luận</td><td>134 pytest theo bằng chứng; iOS export Xcode thành công; kiểm tra tích hợp trên iPhone 12. Không nêu FPS nếu chưa có số đo thiết bị.</td></tr>
           </tbody>
         </table>
 
@@ -607,12 +614,7 @@
             <tr>
               <td><strong>Lâm Gia Thịnh</strong></td>
               <td>Unity Client, AR & iOS Lead</td>
-              <td>Scene Campus 3D URP, Luồng game (<code>IUHGameFlowManager</code>) & Kho đồ/Nâng cấp (<code>IUHGuardianInventory</code>), Võ thuật 360°, Match-3 RPG, Live AR/AR Foundation, HUD Mobile, <strong>3 Minigames</strong> (Đá Penalty, Câu cá & Vớt rác, Máy gắp thú), Build Mac/iPhone 12.</td>
-            </tr>
-            <tr>
-              <td><strong>Khưu Minh Nhật</strong></td>
-              <td>Backend, AI & Gameplay Lead</td>
-              <td>Flask API, YOLOv8n ONNX, Docker Compose 5 services, Adafruit IO, Prometheus/Grafana; Tích hợp Unity–Backend (<code>GuardianEventOutbox</code>), Cốt truyện & Sky Raid, Hệ thống VRoid/Tủ đồ & <strong>Minigame Bóng rổ</strong>, Kiểm thử tự động (140 pytest & NUnit).</td>
+              <td>Scene Campus 3D URP; mạch truyện/gameplay (<code>IUHStoryDirector</code>) & Kho đồ/Nâng cấp (<code>IUHGuardianInventory</code>); Võ thuật 360°; Match-3 RPG; Live AR camera; HUD Mobile; <strong>3 minigame</strong> (Penalty, Câu cá & Vớt rác, Máy gắp thú); build Mac/iOS và kiểm tra trên iPhone 12.</td>
             </tr>
           </tbody>
         </table>
@@ -632,17 +634,17 @@
             </tr>
             <tr>
               <td><strong>2. Tại sao không chạy YOLOv8 trực tiếp trên iPhone mà đẩy về Docker?</strong></td>
-              <td>Để iPhone giữ mượt <strong>58–60 FPS</strong>, không nóng máy; dễ nâng cấp file <code>yolov8n.onnx</code> trên server không cần build lại iOS; và thu thập được p50/p95 tập trung trên Grafana.</td>
+              <td>Để tập trung suy luận và cập nhật model ở backend, đồng thời theo dõi p50/p95 tập trung. Hiệu năng iPhone cần được đo riêng; không suy ra FPS chỉ từ việc dùng backend.</td>
               <td><code>Server/app/routes/predict.py</code><br/><code>Server/app/inference/detector.py</code></td>
             </tr>
             <tr>
               <td><strong>3. Làm sao chống quét nhầm tường trắng / mặt bàn trống ở Live AR?</strong></td>
-              <td>2 lớp lọc: Client dùng <code>IUHARVisionAnalyzer</code> chia vùng giữa màn hình thành lưới <strong>6×6</strong> đếm số ô có độ tương phản cao; Server lọc ngưỡng tin cậy <strong>0.70</strong> → đạt <strong>0/4 dương giả</strong>.</td>
+              <td>2 lớp lọc: Client dùng <code>IUHARVisionAnalyzer</code> chia vùng giữa màn hình thành lưới <strong>6×6</strong> đo độ sáng, tương phản, cạnh và mật độ chi tiết; backend production hiện dùng ngưỡng mặc định 0.55. Ngưỡng thấp có thể tăng recall nhưng cần đánh giá false positive trên ảnh thật có nhãn.</td>
               <td><code>IUHARVisionAnalyzer.cs</code><br/><code>IUHLiveARController.cs</code></td>
             </tr>
             <tr>
               <td><strong>4. Tại sao tách Match-3 và luật Minigames ra khỏi <code>MonoBehaviour</code>?</strong></td>
-              <td>Để tách biệt hoàn toàn toán học & luật chơi khỏi đồ họa Unity, giúp chạy Unit Test NUnit tự động siêu nhanh (8/8 AR, 11/11 EditMode Booth) mà không cần mở Scene.</td>
+              <td>Để tách biệt hoàn toàn toán học & luật chơi khỏi đồ họa Unity, giúp chạy Unit Test NUnit tự động siêu nhanh (NUnit EditMode và PlayMode theo các test liên quan) mà không cần mở Scene.</td>
               <td><code>Match3CombatRules.cs</code><br/><code>FestivalBoothRules.cs</code></td>
             </tr>
             <tr>
@@ -683,7 +685,260 @@
           </tbody>
         </table>
       </div>
-    </section>
+
+      <div class="card">
+        <h2>Cách học nhanh: hiểu luồng, không học thuộc từng dòng</h2>
+        <p class="muted">Với mỗi hệ thống, hãy nêu 3 ý: <strong>đầu vào</strong> (người chơi/cảm biến), <strong>logic</strong> (class xử lý), <strong>đầu ra</strong> (thay đổi gameplay/UI/lưu dữ liệu). Các đoạn dưới đây là trích đoạn rút gọn từ mã nguồn thật; đường dẫn file được ghi rõ để mở rộng khi thầy hỏi sâu.</p>
+        <div class="note"><strong>Phạm vi:</strong> phần chính là Unity Client, AR, gameplay và build bạn phụ trách; Backend/Cloud chỉ được tóm tắt để giải thích cách các tầng kết nối.</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>Kiến trúc tổng thể trong slide — 3 tầng</h2>
+        <p class="muted">Slide 6 mô tả cách các phần ghép thành một hệ thống; trọng tâm phần của bạn là Unity Client.</p>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="layer-box">
+            <span class="layer-tag tag-blue">Tầng 1 · Unity Client</span>
+            <ul class="clean">
+              <li>Chạy trò chơi 3D/AR và gameplay.</li>
+              <li>Giữ sự kiện cần gửi trong hàng đợi nếu chưa có mạng.</li>
+            </ul>
+            <p class="muted"><strong>File thật:</strong><br>
+              <code>Assets/IUH_Campus/Scripts/Guardian/AR/IUHLiveARController.cs</code><br>
+              <code>Assets/IUH_Campus/Scripts/Guardian/Match3/Core/Match3BoardModel.cs</code><br>
+              <code>Assets/IUH_Campus/Scripts/Guardian/Backend/GuardianEventOutbox.cs</code>
+            </p>
+          </div>
+          <div class="layer-box">
+            <span class="layer-tag tag-amber">Tầng 2 · Docker Backend</span>
+            <ul class="clean">
+              <li>Nhận yêu cầu từ game, xử lý nhận diện và lưu sự kiện.</li>
+              <li>Các dịch vụ được khai báo trong Docker Compose.</li>
+            </ul>
+            <p class="muted"><strong>File thật:</strong><br>
+              <code>Server/docker-compose.yml</code><br>
+              <code>Server/app/routes/predict.py</code><br>
+              <code>Server/app/event_store.py</code>
+            </p>
+          </div>
+          <div class="layer-box">
+            <span class="layer-tag tag-green">Tầng 3 · Cloud IoT</span>
+            <ul class="clean">
+              <li>Worker lấy dữ liệu đã lưu và gửi lên Adafruit IO.</li>
+              <li>Dashboard giúp xem dữ liệu đã đồng bộ.</li>
+            </ul>
+            <p class="muted"><strong>File thật:</strong><br>
+              <code>Server/app/sync_worker.py</code><br>
+              <code>Server/app/cloud_client.py</code>
+            </p>
+          </div>
+        </div>
+        <p><strong>Luồng dễ nhớ:</strong> Game tạo dữ liệu → Backend tiếp nhận và lưu → Cloud nhận dữ liệu để hiển thị.</p>
+        <p><strong>Hai hàng đợi khác nhau:</strong> <code>guardian_outbox.json</code> giữ sự kiện trên máy người chơi; hàng đợi <code>outbox</code> trong SQLite chờ worker gửi tiếp lên Cloud.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Unity là nơi người chơi tương tác; Backend nhận và lưu dữ liệu; Cloud hiển thị dữ liệu đã đồng bộ. Nếu mạng lỗi, Unity giữ sự kiện trong file outbox để gửi lại sau. File code của từng tầng em có ghi ngay dưới sơ đồ.”</div>
+        <p class="muted">Nguồn: <code>report_final/SlideIUHCampus.pptx</code> — slide 6 (kiến trúc 3 tầng), slide 8 (luồng Outbox).</p>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>1. Campus 3D URP — chất lượng hình ảnh theo nền tảng</h2>
+        <p class="muted">URP là pipeline dựng hình của Unity. PC và Mobile dùng cấu hình riêng để cân bằng chất lượng với chi phí GPU; giá trị dưới đây là thông số asset, không phải kết quả đo FPS.</p>
+        <p><code>Assets/Settings/PC_RPAsset.asset</code> — render scale <strong>1.0</strong>; <code>Mobile_RPAsset.asset</code> — render scale <strong>0.8</strong>. Shadow distance lần lượt <strong>110 m / 50 m</strong>, cascade <strong>4 / 1</strong>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Scene campus chứa thế giới 3D; URP quyết định cách Unity render ánh sáng, vật liệu và bóng. Em dùng cấu hình mobile nhẹ hơn để giảm số pixel và chi phí bóng đổ. Đây là tối ưu cấu hình, còn FPS phải đo riêng trên thiết bị.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>2. Story/Game Flow — tiến trình là một state machine</h2>
+        <p class="muted">Lõi <code>StoryProgress</code> là C# thuần, không cần Scene để quyết định pha kế tiếp. <code>IUHStoryDirector</code> đọc tiến trình rồi đồng bộ nó với encounter và thế giới.</p>
+<pre><code>public bool CompleteCheckIn(int index)
+{
+    if (Phase != StoryPhase.Prologue || index != CheckInsDone)
+        return false;
+    CheckInsDone++;
+    if (CheckInsDone == checkInCount)
+        Phase = StoryPhase.Incident;
+    return true;
+}
+
+public void FinishIncident()
+{
+    if (Phase == StoryPhase.Incident)
+        Phase = StoryPhase.Chapter;
+}</code></pre>
+        <p><strong>Ý nghĩa:</strong> chỉ check-in đúng thứ tự ở Prologue mới được tính; đủ số điểm mới sang Incident. Cách kiểm tra điều kiện trước khi đổi state giúp tránh nhảy pha sai hoặc tính lặp.</p>
+        <p><strong>Lưu ý khi vấn đáp:</strong> tiến trình mới chưa lưu không nhất thiết bắt đầu ở Prologue; <code>IUHStoryDirector</code> hiện có nhánh khởi tạo checkpoint cuối/free-roam.</p>
+        <p class="muted">Mở: <code>Scripts/Guardian/Story/Core/StoryProgress.cs</code> và <code>Scripts/Guardian/Story/IUHStoryDirector.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Story được mô hình hóa thành các trạng thái, mỗi thao tác chỉ hợp lệ trong đúng pha. Ví dụ check-in phải theo thứ tự; đủ check-in thì chuyển pha. Lõi luật tách khỏi Unity nên có thể test nhanh mà không mở Scene.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>3. Kho đồ/Nâng cấp — thưởng có chống nhận trùng</h2>
+        <p class="muted">Một nguồn dữ liệu <code>IUHGuardianInventory</code> quản lý Vàng, vật phẩm và cấp nâng cấp; giao diện Shop gọi hàm nghiệp vụ thay vì tự sửa số vàng.</p>
+<pre><code>public bool TryClaimMilestoneReward(
+    string milestoneId, int gold, IReadOnlyList&lt;string&gt; items)
+{
+    if (string.IsNullOrEmpty(milestoneId) || gold &lt; 0 ||
+        HasClaimedMilestone(milestoneId))
+        return false;
+
+    m_IsBatchingReward = true;
+    try
+    {
+        AddGold(gold);
+        if (items != null)
+            foreach (string item in items) AddItem(item);
+        PlayerPrefs.SetInt(MilestoneKeyPrefix + milestoneId, 1);
+    }
+    finally { m_IsBatchingReward = false; }
+
+    SaveData();
+    OnDataChanged?.Invoke();
+    return true;
+}</code></pre>
+        <p><strong>Ý nghĩa:</strong> mã mốc thưởng là chìa khóa idempotency cục bộ: mốc đã nhận thì trả về <code>false</code>. Dữ liệu kho được lưu bằng <code>PlayerPrefs</code>; event báo UI cập nhật hiển thị.</p>
+        <p class="muted">Mở: <code>Scripts/Guardian/IUHGuardianInventory.cs</code>, <code>Scripts/Guardian/IUHUpgradeShopUI.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Inventory là nơi duy nhất thay đổi Gold và item. Khi nhận thưởng, hệ thống kiểm tra ID mốc trước, cộng tài sản một lần rồi lưu; Shop kiểm tra đủ tiền và giới hạn cấp trước khi nâng.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>4. Võ thuật 360° — combo, đường cong và vùng va chạm</h2>
+        <p class="muted">Ba lần đánh luân phiên hai cú đấm và cú đá xoay. Cú cuối quay nhân vật, đồng thời tìm collider nằm trong vùng trước mặt để áp sát thương.</p>
+<pre><code>m_ActiveMeleeStep = m_PunchComboIndex % 3;
+m_PunchComboIndex++;
+m_MeleeAnimDuration =
+    m_ActiveMeleeStep == 2 ? 0.44f : 0.30f;
+m_MeleeSavedRot = m_PlayerTransform.rotation;
+m_HasSavedMeleeRot = true;
+
+float p = 1f - Mathf.Clamp01(
+    m_MeleeAnimTimer / Mathf.Max(0.01f, m_MeleeAnimDuration));
+float swing = Mathf.Sin(p * Mathf.PI);
+if (m_ActiveMeleeStep == 2 &amp;&amp; m_HasSavedMeleeRot)
+    m_PlayerTransform.rotation =
+        m_MeleeSavedRot * Quaternion.Euler(0f, 360f * p, 0f);
+
+foreach (var col in Physics.OverlapSphere(center, hitRadius))
+    TryApplyMeleeHit(col, center);</code></pre>
+        <p><strong>Ý nghĩa:</strong> modulo 3 tạo vòng combo; <code>Mathf.Sin</code> làm biên độ tăng rồi giảm; <code>OverlapSphere</code> truy vấn collider quanh vùng đánh. Phần xoay đủ 360° tạo chuyển động procedural, không phải motion-capture.</p>
+        <p class="muted">Mở: <code>Scripts/Combat/IUHCampusCombatManager.cs</code>; input mobile được nối qua <code>Scripts/UI/IUHMobileControlsUI.cs</code> và <code>Scripts/Core/IUHInputHelper.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Mỗi lần bấm đánh tăng chỉ số combo. Cú thứ ba quay đủ một vòng trong khoảng 0,44 giây. Cùng lúc, game kiểm tra vùng hình cầu trước người chơi để biết đòn có trúng quái hay không.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>5. Match-3 RPG — model kiểm tra nước đi trước khi đổi ô</h2>
+        <p class="muted">Bàn cờ là model 6×5, có năm loại ngọc. Chỉ đổi hai ô kề cạnh nếu sau khi đổi tạo được match; nếu không thì model hoàn tác.</p>
+<pre><code>public bool CanSwap(BoardCoord a, BoardCoord b)
+{
+    if (!IsValidCoord(a.X, a.Y) || !IsValidCoord(b.X, b.Y))
+        return false;
+    if (!AreAdjacent(a, b)) return false;
+
+    SwapDirect(a, b);
+    bool hasMatch = FindMatches().Count &gt; 0;
+    SwapDirect(a, b);
+    return hasMatch;
+}</code></pre>
+        <p><strong>Ý nghĩa:</strong> đây là “thử trước rồi hoàn tác”: Model tạm đổi để tìm match, rồi luôn đưa bàn cờ về trạng thái cũ; Manager chỉ thực hiện nước đi thật nếu kết quả hợp lệ. Sau đó <code>ProcessStep</code> xóa match, làm rơi/bù ngọc và báo tài nguyên cho luật combat/Boss.</p>
+        <p class="muted">Mở: <code>Scripts/Guardian/Match3/Core/Match3BoardModel.cs</code>, <code>Match3CombatRules.cs</code>, <code>Match3CombatManager.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Model xử lý luật bàn cờ, View chỉ vẽ và nhận tương tác, Manager nối với trận RPG. Tách như vậy giúp luật match/cascade kiểm thử được mà không cần dựng giao diện.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>6. Live AR — camera làm nền, vật thể Unity ở lớp trước</h2>
+        <p class="muted">Phần Live AR lấy hình camera bằng <code>WebCamTexture</code>, gắn texture lên vật liệu của background Quad; thế giới 3D AR được vẽ phía trước. Đây là camera AR tùy biến, không nên gọi nhầm toàn bộ thành AR Foundation.</p>
+<pre><code>m_WebCamTexture = !string.IsNullOrEmpty(backCamName)
+    ? new WebCamTexture(backCamName, 1280, 720, 30)
+    : new WebCamTexture(1280, 720, 30);
+m_WebCamTexture.Play();
+
+m_CameraQuadMaterial.mainTexture = m_WebCamTexture;</code></pre>
+        <p><strong>Giải thích:</strong> <code>WebCamTexture</code> cung cấp frame camera; Quad hiển thị frame đó như nền, còn vật thể Unity tạo cảm giác được đặt vào khung cảnh thật. Phân tích ảnh offline là heuristic đặc trưng ảnh, không phải YOLO chạy trên iPhone; hỗ trợ AR Foundation plane raycast thuộc thành phần riêng <code>IUHARPlaneReticle</code>.</p>
+        <p><strong>Mục tiêu AR hiện tại:</strong> <code>IUHLiveARController</code> tạo model minh họa Laptop, Bottle và Chair bằng primitive 3D; tab đang chọn quyết định object nào hiện trước camera. Việc nhận diện chai/ghế qua backend phụ thuộc nhãn và ngưỡng trả về từ detector.</p>
+        <p class="muted">Mở: <code>Scripts/Guardian/AR/IUHLiveARController.cs</code>, <code>IUHARVisionAnalyzer.cs</code>, <code>IUHARPlaneReticle.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Em hiển thị camera thật làm nền rồi đặt đối tượng 3D của Unity ở phía trước. Cần phân biệt phần camera/gyro tự quản lý với thành phần dò mặt phẳng AR Foundation; bộ phân tích offline dùng đặc trưng ảnh, không gọi là YOLO.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>7. HUD Mobile — chuyển thao tác chạm thành input gameplay</h2>
+        <p class="muted">Joystick tạo vector di chuyển đưa vào Starter Assets; thao tác vuốt tích lũy delta rồi gửi vào input camera.</p>
+<pre><code>if (m_IsDraggingJoystick &amp;&amp; m_InputVector.sqrMagnitude &gt; 0.001f)
+{
+    m_StarterInputs.MoveInput(m_InputVector);
+}
+
+if (IsTouchLookActive &amp;&amp; m_AccumulatedLookDelta.sqrMagnitude &gt; 0.0001f)
+{
+    m_StarterInputs.LookInput(m_AccumulatedLookDelta);
+    m_AccumulatedLookDelta = Vector2.zero;
+}</code></pre>
+        <p><strong>Ý nghĩa:</strong> joystick và vuốt là hai luồng input riêng; sau khi gửi look delta, nó được xóa để không lặp lại thao tác ở frame sau. Script cũng ép Landscape và nút hành động nối qua <code>IUHInputHelper</code>.</p>
+        <p class="muted">Mở: <code>Scripts/UI/IUHMobileControlsUI.cs</code>, <code>Scripts/Core/IUHInputHelper.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “HUD không chứa luật chiến đấu. Nó chuyển touch thành Move/Look hoặc lệnh hành động; các controller gameplay nhận input đó. Nhờ tách lớp, thay nút cảm ứng không phải viết lại luật game.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>8. Ba minigame — luật thuần C# và phần trình bày</h2>
+        <h3>Penalty: 5 lượt, luật xác định kết quả cú sút</h3>
+<pre><code>public static PenaltyOutcome ResolveShot(
+    float aimX, float powerT, float keeperX)
+{
+    if (Math.Abs(aimX) &gt; GoalHalfWidth)
+        return PenaltyOutcome.MissWide;
+    if (powerT &gt; OverbarThreshold)
+        return PenaltyOutcome.MissOver;
+    if (Math.Abs(aimX - keeperX) &lt;= KeeperSaveHalfWidth)
+        return PenaltyOutcome.Saved;
+    return PenaltyOutcome.Goal;
+}</code></pre>
+        <p><code>PenaltyRules</code> kiểm tra lần lượt bóng ra ngoài ngang, sút quá cao, thủ môn cản được, còn lại là bàn thắng. Một vòng có 5 cú sút; thưởng được tính riêng.</p>
+        <h3>Câu cá &amp; vớt rác: thời điểm bấm quyết định vùng</h3>
+<pre><code>public static CatchZone ZoneAt(float cursorT, float greenBonus = 0f)
+{
+    float dist = Math.Abs(cursorT - 0.5f);
+    if (dist &lt;= GreenHalfWidth + greenBonus)
+        return CatchZone.Green;
+    return dist &lt;= OrangeHalfWidth
+        ? CatchZone.Orange : CatchZone.Red;
+}</code></pre>
+        <p>Vùng xanh/cam có thể bắt các loại vật phẩm khác nhau; vùng đỏ trượt. Danh mục có cá, hộp quà và rác sinh thái; sưu tập, cần câu và mồi được lưu.</p>
+        <h3>Máy gắp thú: vị trí càng và trạng thái lượt</h3>
+<pre><code>public static int FindNearestPlushie(
+    float clawX, float clawZ,
+    (float x, float z)[] positions,
+    float radius = GrabRadius)
+{
+    if (positions == null || positions.Length == 0) return -1;
+    int bestIdx = -1;
+    float bestDistSq = radius * radius;
+    for (int i = 0; i &lt; positions.Length; i++)
+    {
+        float dx = positions[i].x - clawX;
+        float dz = positions[i].z - clawZ;
+        float d2 = dx * dx + dz * dz;
+        if (d2 &lt;= bestDistSq) { bestDistSq = d2; bestIdx = i; }
+    }
+    return bestIdx;
+}</code></pre>
+        <p>Càng chỉ gắp thú trong bán kính quy định; controller đưa máy qua các trạng thái Aim → Lowering → Lifting → Returning. Mỗi vòng có tối đa 5 lượt.</p>
+        <p class="muted">Mở: <code>Scripts/Guardian/PenaltyKick/Core/PenaltyRules.cs</code>, <code>FountainFishing/Core/FishingRules.cs</code>, <code>FestivalBooth/Core/FestivalBoothRules.cs</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Ba trò cùng dùng mô hình controller–rules: controller điều khiển hoạt ảnh và input, rules thuần C# quyết định kết quả. Penalty phụ thuộc hướng/lực, câu cá phụ thuộc vùng timing, máy gắp phụ thuộc khoảng cách càng đến thú.”</div>
+      </div>
+
+      <div class="card viva-deep-dive">
+        <h2>9. Build macOS và iPhone 12</h2>
+        <h3>Cách build bản macOS bằng Unity</h3>
+        <ol>
+          <li>Mở <strong>File → Build Profiles</strong>, chọn hoặc thêm profile <strong>macOS</strong>, rồi kiểm tra Scene List có các scene cần build.</li>
+          <li>Kiểm tra cấu hình Player/Quality phù hợp máy Mac muốn chạy; chọn kiến trúc đích nếu profile có lựa chọn này.</li>
+          <li>Chọn <strong>Build</strong> và lưu tại <code>Builds/macOS/IUH_Campus.app</code>. Unity sẽ tạo gói ứng dụng tại đúng đường dẫn đã chọn.</li>
+          <li>Mở <code>IUH_Campus.app</code> để chạy thử. Nếu phân phối app sang máy khác, cần xem xét ký ứng dụng và yêu cầu bảo mật của macOS.</li>
+        </ol>
+        <p><strong>Vì sao đặt trong <code>Builds/macOS/</code>?</strong> Đây là thư mục đầu ra riêng, tách sản phẩm build khỏi mã nguồn và <code>Assets</code>, giúp dễ tìm, chạy thử hoặc đóng gói mà Unity không nhập các file build ngược thành asset. Phần đuôi <code>.app</code> trên macOS là một application bundle — nhìn như một ứng dụng trong Finder nhưng bên trong là thư mục chứa executable, dữ liệu và tài nguyên cần chạy.</p>
+        <p><strong>iOS, nói ngắn gọn:</strong> đổi Build Profile sang <strong>iOS</strong>, chọn <strong>Build</strong> và xuất Xcode project, ví dụ vào <code>Builds/iOS/IUH_Campus_Xcode/</code>. Mở file <code>.xcodeproj</code> bằng Xcode, chọn Team/signing và iPhone 12 làm thiết bị đích rồi Build/Run. Unity xuất project; Xcode mới ký và cài ứng dụng lên iPhone.</p>
+        <p class="muted">Trong mã hiện có, <code>IUHIOSCommandLineBuild.BuildIOS()</code> đặt target là <code>BuildTarget.iOS</code> và output là <code>Builds/iOS/IUH_Campus</code>; đây là ví dụ đường dẫn đầu ra trong code. Khi build thực tế, dùng Build Profiles theo quy trình dự án.</p>
+        <p><strong>Bằng chứng:</strong> hồ sơ bàn giao ghi iOS export thành công và thử nghiệm tích hợp trên iPhone 12. Không có số đo FPS được xác nhận trong tài liệu này, nên không kết luận hiệu năng theo FPS.</p>
+        <p class="muted">Mở: <code>Assets/IUH_Campus/Editor/IUHIOSCommandLineBuild.cs</code>, <code>Docs/Evidence/CampusGuardian/FINAL-SUBMISSION-20261130.md</code>.</p>
+        <div class="viva-answer"><strong>Nói khi thi:</strong> “Em chọn profile macOS trong Build Profiles rồi xuất ứng dụng vào thư mục Builds riêng. Đuôi .app là application bundle của macOS, không phải một file đơn. Với iPhone, Unity xuất project Xcode; em dùng Xcode chọn signing và thiết bị để cài chạy. Bản iOS đã được kiểm tra trên iPhone 12.”</div>
+      </div>
+</section>
   </div>
 
   <script>

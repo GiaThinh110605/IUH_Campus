@@ -1,6 +1,6 @@
 # Backend runtime tuning / real-photo evaluation (B2.5)
 
-The deployed model remains `models/yolov8n.onnx` (640 FP32), confidence minimum 0.70. No smaller or quantized model and no experimental threshold is applied automatically.
+The deployed model remains `models/yolov8n.onnx` (640 FP32), confidence default/minimum 0.55. This favors recall for the current AR scans; validate false positives against labeled real images before changing it again. No smaller or quantized model is applied automatically.
 
 ## ONNX Runtime
 
@@ -37,7 +37,7 @@ Dynamic signed INT8 uses ONNX Runtime `quantize_dynamic(..., weight_type=QInt8)`
 .\.venv\Scripts\python.exe eval_real.py --threads 4
 ```
 
-Expected directory: `Server/tests/fixtures/real/`. Filename prefix before `_` is the user-confirmed image-level target: `book`, `laptop`, `chair`, `bottle`, `backpack`, `cellphone` maps to `cell phone`, and `none` means no allowed target class. Other names are listed and skipped. The script generates `labels.csv`, then evaluates 640/512/480/416 FP32 and dynamic INT8 at 0.50/0.60/0.70 in a pure detector experiment; production API minimum stays 0.70. Five warmups precede each model/threshold evaluation. Recall is image-level per class, and false positives count `none` images with any allowed detection. p50 includes local file/image decoding and model pipeline, not HTTP.
+Expected directory: `Server/tests/fixtures/real/`. Filename prefix before `_` is the user-confirmed image-level target: `book`, `laptop`, `chair`, `bottle`, `backpack`, `cellphone` maps to `cell phone`, and `none` means no allowed target class. Other names are listed and skipped. The script generates `labels.csv`, then evaluates 640/512/480/416 FP32 and dynamic INT8 at 0.50/0.55/0.70 in a pure detector experiment; production API default/minimum is 0.55. Five warmups precede each model/threshold evaluation. Recall is image-level per class, and false positives count `none` images with any allowed detection. p50 includes local file/image decoding and model pipeline, not HTTP.
 
 Output: `Docs/Evidence/CampusGuardian/B2/real-eval.md` and a JSON detail file. Missing/empty/unlabelled directories print instructions and exit 2 without a traceback. A report with N/A rows is written instead of fabricated measurements. No photos are created or modified by evaluation.
 
@@ -66,7 +66,7 @@ Required fields: event_id UUID, session_id UUID, quest_id and milestone_id match
 
 | event_type | payload whitelist |
 |---|---|
-| scan_confirmed | label from ALLOWED_CLASSES; finite confidence from configured minimum0.70 through1 |
+| scan_confirmed | label from ALLOWED_CLASSES; finite confidence from configured minimum0.55 through1 |
 | combat_won / combat_lost | Omit payload or use empty object |
 | upgrade_purchased | branch attack/defense/vitality, integer level1..2 |
 
@@ -114,7 +114,7 @@ Generate opt-in demo data: `python tools/demo_traffic.py` (60seconds, new UUIDs,
 
 ## B6 — Phiên quét đồ bị nhiễm
 
-Model640/ngưỡng0.70 và schema `/predict` cũ được giữ nguyên khi không gửi scan_session_id. Dùng game session UUID tạo một lượt scan; backend chọn ngẫu nhiên bảo mật1..2lớp từ ALLOWED_CLASSES bằng secrets.SystemRandom, chỉ lưu trong SQLite và trả gợi ý tiếng Việt. SCAN_INFECTED_MIN/MAX mặc định1/2 (chỉ cho1..2), SCAN_SESSION_TTL_MINUTES=15. Mapping gợi ý ở config/scan_hints.json. Không có API/log/metrics nào xuất danh sách lớp nhiễm chưa reveal.
+Model640/ngưỡng mặc định0.55 và schema `/predict` cũ được giữ nguyên khi không gửi scan_session_id. Dùng game session UUID tạo một lượt scan; backend chọn ngẫu nhiên bảo mật1..2lớp từ ALLOWED_CLASSES bằng secrets.SystemRandom, chỉ lưu trong SQLite và trả gợi ý tiếng Việt. SCAN_INFECTED_MIN/MAX mặc định1/2 (chỉ cho1..2), SCAN_SESSION_TTL_MINUTES=15. Mapping gợi ý ở config/scan_hints.json. Không có API/log/metrics nào xuất danh sách lớp nhiễm chưa reveal.
 
 | API | Request | Response |
 |---|---|---|

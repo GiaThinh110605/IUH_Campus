@@ -1,6 +1,8 @@
 using UnityEngine;
+using System.Collections;
 using StarterAssets;
 using IUHCampus.Guardian.Match3;
+using IUHCampus.Guardian.Visual;
 using Unity.Cinemachine;
 using UnityEngine.Rendering.Universal;
 #if ENABLE_INPUT_SYSTEM
@@ -155,6 +157,16 @@ namespace IUHCampus.World
             }
 
             Apply();
+            if (Application.platform == RuntimePlatform.IPhonePlayer)
+                StartCoroutine(ApplyMobileCharacterFallbackAfterStartup());
+        }
+
+        private IEnumerator ApplyMobileCharacterFallbackAfterStartup()
+        {
+            yield return null;
+            IUHMobileCharacterMaterialFallback.Apply(gameObject);
+            yield return new WaitForEndOfFrame();
+            IUHMobileCharacterMaterialFallback.LogRenderState(gameObject);
         }
         /// <summary>
         /// True only when the root has really fallen through the y = 0 ground. The old test (y &lt; 0.05) also caught a

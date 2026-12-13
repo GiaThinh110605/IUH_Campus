@@ -42,7 +42,7 @@ namespace IUHCampus.Guardian.Backend
         {
             if (float.IsNaN(confidence) || float.IsInfinity(confidence)) throw new ArgumentException("Confidence must be finite.");
             string payload = JsonUtility.ToJson(new Scan { label = label });
-            // Preserve 0.70f as JSON 0.7 instead of JsonUtility's widened 0.699999988 value.
+            // Preserve the float's round-trip decimal form instead of JsonUtility's widened value.
             payload = payload.Substring(0, payload.Length - 1) + ",\"confidence\":" + confidence.ToString("R", CultureInfo.InvariantCulture) + "}";
             return Create(quest, milestone, "scan_confirmed", payload);
         }

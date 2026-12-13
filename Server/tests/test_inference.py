@@ -32,7 +32,7 @@ def test_decode_filters_class_threshold_and_scales_to_original():
     names = {i: f"class_{i}" for i in range(80)}
     names[7] = "book"
     raw = np.zeros((1, 84, 3), np.float32)
-    raw[0, :4, :] = np.array([[160, 160, 400], [280, 280, 280], [160, 160, 80], [160, 160, 80]])
+    raw[0, :4, :] = np.array([[160, 400, 400], [280, 280, 280], [160, 160, 80], [160, 160, 80]])
     raw[0, 11, 0] = .9
     raw[0, 11, 1] = .69
     raw[0, 5, 2] = .99
@@ -42,12 +42,32 @@ def test_decode_filters_class_threshold_and_scales_to_original():
     assert result[0]["class_id"] == 7
     np.testing.assert_allclose(result[0]["bbox"], [100, 50, 200, 200])
 
+    lower_threshold_result = decode(raw, names, {"book"}, .55, transform)
+    assert len(lower_threshold_result) == 2
+    assert lower_threshold_result[1]["confidence"] == pytest.approx(.69)
 
-@pytest.mark.parametrize("value", ["0.69", "1.01", "nan", "oops"])
+
+@pytest.mark.parametrize("value", ["0.54", "1.01", "nan", "oops"])
 def test_bad_threshold_is_400(value):
     from app import create_app
-    client = create_app({"TESTING": True, "MODEL_PATH": ""}).test_client()
+    client = create_app({"TESTING": True, "MODEL_PATH": "", "CONFIDENCE_THRESHOLD": 0.55}).test_client()
     assert client.post("/predict", data={"threshold": value}).status_code == 400
+
+
+def test_predict_accepts_configured_minimum_threshold():
+    import io
+    from app import create_app
+
+    client = create_app({"TESTING": True, "MODEL_PATH": "", "CONFIDENCE_THRESHOLD": 0.55}).test_client()
+    image = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(image, format="PNG")
+    image.seek(0)
+    response = client.post("/predict", data={
+        "image": (image, "frame.png"),
+        "threshold": "0.55",
+    })
+    assert response.status_code == 503
+    assert response.get_json() == {"error": "model_not_loaded"}
 
 
 def test_unknown_target_is_400():

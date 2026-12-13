@@ -74,7 +74,7 @@ def test_outside_pool_predict_still_detects_but_clean(pool_app, monkeypatch, lab
     detector = pool_app.extensions['detector']
     pool_app.extensions['model_registry'].session = object()
     def predict(image, threshold, target):
-        assert target == label and threshold == .70
+        assert target == label and threshold == .55
         return {'detections': [{'label': label, 'confidence': .95}],
                 'target_found': True, 'inference_time_ms': 1}
     monkeypatch.setattr(detector, 'predict', predict)

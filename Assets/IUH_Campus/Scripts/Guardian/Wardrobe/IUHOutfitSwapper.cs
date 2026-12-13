@@ -85,6 +85,8 @@ namespace IUHCampus.Guardian.Wardrobe
 
             var blasterPose = player.GetComponent<IUHCampus.Combat.IUHBlasterHandPose>();
             if (blasterPose != null) blasterPose.RebindSkeleton();
+
+            Visual.IUHMobileCharacterMaterialFallback.Apply(player);
         }
 
         // References inside the copy point at the moved objects, so a JSON round trip re-targets them.
