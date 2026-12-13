@@ -75,6 +75,14 @@ namespace IUHCampus.Guardian.AR
             {
                 if (r == gameObject || r == m_ARWorldRoot || r == m_ARCanvasRoot) continue;
                 if (r.name.Contains("AR_") || r.name.Contains("EventSystem")) continue;
+                if (r.GetComponentInChildren<IUHCampus.Guardian.Backend.GuardianBackendService>(true) != null) continue;
+                if (r.name == "Firework_Rocket" || r.name == "Firework_Burst_FX" ||
+                    r.name == "VFX_Shockwave_Ring" || r.name == "VFX_Slice_Arc" ||
+                    r.name == "VFX_Cyber_Sparks" || r.name == "Plasma_Bullet")
+                {
+                    Destroy(r);
+                    continue;
+                }
                 if (r.activeSelf)
                 {
                     r.SetActive(false);
@@ -528,6 +536,12 @@ namespace IUHCampus.Guardian.AR
             if (m_IsARActive) return;
             m_IsARActive = true;
 
+            if (!Application.isMobilePlatform)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+
             // 1. Ẩn Mobile Controls của campus để không đè lên màn hình AR
             if (IUHCampus.UI.IUHMobileControlsUI.Instance != null)
             {
@@ -659,6 +673,8 @@ namespace IUHCampus.Guardian.AR
         {
             if (!m_IsARActive) return;
             m_IsARActive = false;
+            m_IsScanningActive = false;
+            StopAllCoroutines();
 
             if (m_WebCamTexture != null && m_WebCamTexture.isPlaying)
             {
@@ -670,10 +686,14 @@ namespace IUHCampus.Guardian.AR
             m_ARWorldRoot.SetActive(false);
             m_ARCanvasRoot.SetActive(false);
 
-            if (IUHARRuneSlashCombat.Instance != null && IUHARRuneSlashCombat.Instance.IsCombatActive)
+            if (IUHARRuneSlashCombat.Instance != null)
             {
-                IUHARRuneSlashCombat.Instance.ExitCombatToCampus();
-                return;
+                if (IUHARRuneSlashCombat.Instance.IsCombatActive)
+                {
+                    IUHARRuneSlashCombat.Instance.ExitCombatToCampus();
+                    return;
+                }
+                IUHARRuneSlashCombat.Instance.CloseCombatUI();
             }
 
             if (m_MonsterAnchor != null) m_MonsterAnchor.SetActive(false);
@@ -708,6 +728,13 @@ namespace IUHCampus.Guardian.AR
         private void Update()
         {
             if (!m_IsARActive) return;
+
+            if (!Application.isMobilePlatform && Input.GetKeyDown(KeyCode.Escape) &&
+                (IUHARRuneSlashCombat.Instance == null || !IUHARRuneSlashCombat.Instance.IsCombatActive))
+            {
+                CloseARMode();
+                return;
+            }
 
             // 0. Cập nhật góc xoay và tỉ lệ Background Quad theo hướng hiển thị của camera iPhone
             UpdateBackgroundQuadOrientation();
@@ -775,6 +802,12 @@ namespace IUHCampus.Guardian.AR
                         m_ManualCameraRotation.y -= touch.deltaPosition.y * 0.25f;
                         m_ManualCameraRotation.y = Mathf.Clamp(m_ManualCameraRotation.y, -45f, 45f);
                     }
+                }
+                else if (!Application.isMobilePlatform && Input.GetMouseButton(1))
+                {
+                    m_ManualCameraRotation.x += Input.GetAxis("Mouse X") * 2.5f;
+                    m_ManualCameraRotation.y -= Input.GetAxis("Mouse Y") * 2.5f;
+                    m_ManualCameraRotation.y = Mathf.Clamp(m_ManualCameraRotation.y, -45f, 45f);
                 }
                 m_ARCamera.transform.localRotation = Quaternion.Euler(m_ManualCameraRotation.y, m_ManualCameraRotation.x, 0f);
             }
@@ -989,9 +1022,14 @@ namespace IUHCampus.Guardian.AR
             {
                 tempCfg = ScriptableObject.CreateInstance<IUHCampus.Guardian.Backend.GuardianBackendConfig>();
                 string curUrl = tempCfg.BaseUrl;
-                if (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost"))
+                if (Application.isMobilePlatform &&
+                    (string.IsNullOrEmpty(curUrl) || curUrl.Contains("127.0.0.1") || curUrl.Contains("localhost")))
                 {
                     tempCfg.baseUrl = "http://192.168.1.231:5001";
+                }
+                else if (!Application.isMobilePlatform && string.IsNullOrEmpty(curUrl))
+                {
+                    tempCfg.baseUrl = "http://127.0.0.1:5001";
                 }
                 tempCfg.timeoutSeconds = 10;
                 m_MobileLanApiClient = new IUHCampus.Guardian.Backend.GuardianApiClient(tempCfg);
@@ -1289,6 +1327,7 @@ namespace IUHCampus.Guardian.AR
             if (m_CorruptedBottle != null) m_CorruptedBottle.SetActive(false);
             if (m_CorruptedChair != null) m_CorruptedChair.SetActive(false);
 
+            UpdateTabButtonColors();
             string name = GetPropDisplayName(m_CurrentPropIndex);
 
             m_TargetDetected = false;

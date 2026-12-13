@@ -1261,7 +1261,7 @@ namespace IUHCampus.Guardian.AR
 
             foreach (var vfx in FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
-                if (vfx != null && vfx.name == "VFX_Shockwave_Ring")
+                if (vfx != null && (vfx.name == "VFX_Shockwave_Ring" || vfx.name == "VFX_Slice_Arc" || vfx.name == "VFX_Cyber_Sparks"))
                     Destroy(vfx.gameObject);
             }
         }

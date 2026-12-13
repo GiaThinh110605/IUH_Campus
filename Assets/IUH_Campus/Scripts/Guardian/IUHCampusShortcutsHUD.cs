@@ -38,7 +38,7 @@ namespace IUHCampus.Guardian
             "Sân chính", "Trùm cuối", "Kết thúc", "Tự do"
         };
 
-        enum IconKind { Backpack, Upgrade, Wardrobe, Guide, Gear }
+        enum IconKind { CameraAR, Backpack, Upgrade, Wardrobe, Guide, Gear }
 
         GameObject m_RootGroup;
         GameObject m_DemoDrawer;
@@ -96,6 +96,7 @@ namespace IUHCampus.Guardian
 
             var items = new (string label, string key, IconKind icon, Action action)[]
             {
+                ("Camera AR", "K",   IconKind.CameraAR, OpenLiveAR),
                 ("Kho đồ",    "I",   IconKind.Backpack, () => OpenShopTab(1)),
                 ("Nâng cấp",  "B",   IconKind.Upgrade,  () => OpenShopTab(0)),
                 ("Tủ đồ",     "R",   IconKind.Wardrobe, OpenWardrobe),
@@ -135,6 +136,11 @@ namespace IUHCampus.Guardian
             bool hidden = ShouldHide();
             if (m_RootGroup.activeSelf == hidden) m_RootGroup.SetActive(!hidden);
 
+            if (!hidden && IsKeyKPressed())
+            {
+                OpenLiveAR();
+            }
+
             if (!hidden && Time.unscaledTime >= m_NextRefresh)
             {
                 m_NextRefresh = Time.unscaledTime + .35f;
@@ -147,6 +153,36 @@ namespace IUHCampus.Guardian
             m_DemoOpen = !m_DemoOpen;
             if (m_DemoDrawer != null) m_DemoDrawer.SetActive(m_DemoOpen);
             RefreshVisualState();
+        }
+
+        static void OpenLiveAR()
+        {
+            var arCtrl = IUHCampus.Guardian.AR.IUHLiveARController.Instance;
+            if (arCtrl == null)
+            {
+                var liveObj = new GameObject("IUH_LIVE_AR_CONTROLLER", typeof(IUHCampus.Guardian.AR.IUHLiveARController));
+                arCtrl = liveObj.GetComponent<IUHCampus.Guardian.AR.IUHLiveARController>();
+            }
+            if (arCtrl != null && !arCtrl.IsARActive)
+            {
+                arCtrl.OpenARMode();
+            }
+        }
+
+        static bool IsKeyKPressed()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null &&
+                UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject != null &&
+                UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<InputField>() != null)
+                return false;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame) return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.K);
+#else
+            return false;
+#endif
         }
 
         static void OpenShopTab(int tab)
@@ -423,6 +459,15 @@ namespace IUHCampus.Guardian
         {
             switch (kind)
             {
+                case IconKind.CameraAR:
+                {
+                    // Clean camera body + top viewfinder hump + circular lens ring
+                    bool body = SdRoundBox(u, v + .10f, .68f, .44f, .14f) <= 0f;
+                    bool hump = SdRoundBox(u, v - .44f, .28f, .14f, .06f) <= 0f;
+                    float lensD = Mathf.Sqrt(u * u + (v + .10f) * (v + .10f));
+                    bool lensCut = lensD <= .26f && lensD >= .13f;
+                    return ((body || hump) && !lensCut) ? 1f : 0f;
+                }
                 case IconKind.Backpack:
                 {
                     // Rounded backpack body + top handle loop + front pocket cutout + clasp dot

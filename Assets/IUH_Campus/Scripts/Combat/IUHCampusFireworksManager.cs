@@ -283,6 +283,7 @@ namespace IUHCampus.Combat
         {
             GameObject rocket = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             rocket.name = "Firework_Rocket";
+            Destroy(rocket, 6f);
             rocket.transform.position = start;
             rocket.transform.localScale = Vector3.one * 0.35f;
             if (rocket.GetComponent<Collider>() != null) Destroy(rocket.GetComponent<Collider>());
@@ -315,6 +316,7 @@ namespace IUHCampus.Combat
         {
             IUHCombatAudio.PlayFireworkBurst();
             GameObject burstRoot = new GameObject("Firework_Burst_FX");
+            Destroy(burstRoot, 4f);
             burstRoot.transform.position = pos;
 
             GameObject flash = CreateBurstFlash(burstRoot.transform, out Material fMat);

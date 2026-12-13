@@ -188,6 +188,8 @@ namespace IUHCampus.World
                 return true;
             if (IUHCampus.Guardian.IUHBackendSettingsPanel.IsAnyOpen)
                 return true;
+            if (IUHCampus.Guardian.AR.IUHLiveARController.Instance != null && IUHCampus.Guardian.AR.IUHLiveARController.Instance.IsARActive)
+                return true;
             if (IUHCampus.Guardian.Match3.Match3CombatManager.Instance != null && IUHCampus.Guardian.Match3.Match3CombatManager.Instance.BlocksExplorationInput)
                 return true;
             if (IUHCampus.Guardian.Basketball.IUHBasketballCourt.BlocksExplorationInput)
