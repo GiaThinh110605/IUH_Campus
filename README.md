@@ -8,7 +8,8 @@
 **Giảng viên hướng dẫn:** ThS. Nguyễn Ngọc Lễ  
 **Nhóm sinh viên thực hiện:**
 - **Lâm Gia Thịnh** — Unity Client 3D URP, Luồng game & Kho đồ (`IUHGuardianInventory`), Võ thuật 360°, Match-3 RPG, Live AR, HUD Mobile, 3 Minigames (Đá Penalty, Câu cá & Vớt rác, Máy gắp thú), Build Mac/iPhone 12.
-- **Khưu Minh Nhật** — Backend Flask/Gunicorn, YOLOv8n ONNX, Docker Compose, Adafruit IO Cloud, Prometheus/Grafana; Tích hợp Unity–Backend (`GuardianEventOutbox`), Cốt truyện & Sky Raid, Hệ thống VRoid/Tủ đồ & Minigame Bóng rổ, Kiểm thử tự động (`140 pytest` & NUnit).
+- **Khưu Minh Nhật** — Backend Flask/Gunicorn, YOLOv8n ONNX, Docker Compose, Adafruit IO Cloud, Prometheus/Grafana; Tích hợp Unity–Backend (`GuardianEventOutbox`), Cốt truyện & Sky Raid, Hệ thống VRoid/Tủ đồ & Minigame Bóng rổ,
+ Kiểm thử tự động (`140 pytest` & NUnit).
 
 ---
 
@@ -79,6 +80,7 @@ Mở **Docker Desktop**, sau đó chạy:
 cd Server
 cp .env.example .env   # Điền ADAFRUIT_AIO_USERNAME, ADAFRUIT_AIO_KEY nếu chưa có
 docker compose up -d --build
+docker compose -f Server/docker-compose.yml up -d --build
 docker compose ps      # Đảm bảo 5 container đều Up / Healthy
 ```
 
@@ -173,5 +175,13 @@ Hồ sơ kiểm thử chi tiết tại [Docs/Kiem_Thu_Backend.md](Docs/Kiem_Thu_
 
 # Build app
 - Build xcode: open ../Builds/iOS/IUH_Campus/Unity-iPhone.xcodeproj
+
+cd "/Users/mac/copilot-worktrees/IUH_Campus/giathinh110605-animated-train"
+xcodebuild -project "Builds/iOS/IUH_Campus_ARTargets/Unity-iPhone.xcodeproj" -scheme Unity-iPhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "Builds/iOS/DerivedData" CODE_SIGNING_ALLOWED=NO build
+
 - docker ps --format "table {{.Names}}\t{{.Ports}}"
 - Xem ip: ipconfig getifaddr en0
+docker compose up -d --build
+docker compose -f Server/docker-compose.yml up -d --build
+docker compose ps      # Đảm bảo 5 container đều Up / Healthy
+build bản mới nhất 
