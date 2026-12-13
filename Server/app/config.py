@@ -27,7 +27,7 @@ def load_config():
         "ORT_INTRA_THREADS": runtime_threads(os.getenv("ORT_INTRA_THREADS", ""), available_cpus(), workers),
         "PORT": int(os.getenv("PORT", "5001")),
         "MODEL_PATH": os.getenv("MODEL_PATH", "/app/models/yolov8n.onnx"),
-        "CONFIDENCE_THRESHOLD": float(os.getenv("CONFIDENCE_THRESHOLD", "0.70")),
+        "CONFIDENCE_THRESHOLD": float(os.getenv("CONFIDENCE_THRESHOLD", "0.55")),
         "LOG_LEVEL": os.getenv("LOG_LEVEL", "INFO").upper(),
         "ADAFRUIT_AIO_USERNAME": os.getenv("ADAFRUIT_AIO_USERNAME", ""),
         "ADAFRUIT_AIO_KEY": os.getenv("ADAFRUIT_AIO_KEY", ""),

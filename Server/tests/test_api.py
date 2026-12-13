@@ -77,6 +77,12 @@ def test_config_reads_environment(monkeypatch):
     assert config["ADAFRUIT_AIO_KEY"] == ""
 
 
+def test_default_confidence_threshold_is_055(monkeypatch):
+    monkeypatch.delenv("CONFIDENCE_THRESHOLD", raising=False)
+    monkeypatch.setattr("app.config.load_dotenv", lambda *args, **kwargs: None)
+    assert load_config()["CONFIDENCE_THRESHOLD"] == 0.55
+
+
 def test_no_configured_model_is_distinct_from_missing_file():
     app = create_app({"TESTING": True, "MODEL_PATH": ""})
     assert app.test_client().get("/health").get_json()["model_path_configured"] is False

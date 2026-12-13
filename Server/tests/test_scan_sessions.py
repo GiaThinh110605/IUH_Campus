@@ -91,7 +91,7 @@ def test_infested_clean_none_idempotence_and_limit(app, monkeypatch):
     clean = predict(app, monkeypatch, scan, "chair").json["scan"]
     assert clean["result"] == "clean" and clean["monster_token"] is None
     assert predict(app, monkeypatch, scan, None).json["scan"]["result"] == "none"
-    assert predict(app, monkeypatch, scan, "book", .69).json["scan"]["result"] == "none"
+    assert predict(app, monkeypatch, scan, "book", .54).json["scan"]["result"] == "none"
     second = predict(app, monkeypatch, scan, "bottle").json["scan"]
     assert second["monsters_remaining"] == 0 and second["monster_token"] != first["monster_token"]
     assert predict(app, monkeypatch, scan).json["scan"]["monster_token"] == first["monster_token"]

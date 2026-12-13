@@ -12,7 +12,7 @@ namespace IUHCampus.Guardian.AR
     /// Điều khiển toàn diện Chế độ Thực tế Tăng cường AR bằng Camera thật của iPhone:
     /// - Hiển thị feed Camera thật từ iPhone làm nền thế giới thực thông qua 3D Background Quad không che khuất vật thể 3D.
     /// - Nhận diện vật thể thực tế bằng mô hình Deep Learning (YOLOv8) kết nối Backend hoặc Smart On-Device Analyzer.
-    /// - Triệu hồi Quái vật 3D Cyber Demon và Balo IUH nhiễm độc nổi sừng sững giữa căn phòng thật của người chơi.
+    /// - Triệu hồi Quái vật 3D Cyber Demon cùng laptop, chai và ghế nhiễm độc trong căn phòng thật.
     /// - Khóa mục tiêu Bounding Box phát quang, đếm ngược 5 giây khi ngắm vào quái vật để tự động mở trận đấu Match-3.
     /// - Cảm biến Con quay hồi chuyển (Gyroscope) xoay góc nhìn 360 độ ngắm quái vật quanh phòng.
     /// </summary>
@@ -35,10 +35,12 @@ namespace IUHCampus.Guardian.AR
         // 3D Monsters & Props in AR
         private GameObject m_MonsterAnchor;
         private GameObject m_MonsterVisual;
-        private GameObject m_CorruptedBackpack;
         private GameObject m_CorruptedLaptop;
-        private GameObject m_CorruptedTextbook;
-        private int m_CurrentPropIndex = 1; // Mặc định 1: Laptop / Máy tính để nhận diện chuẩn xác theo thực tế người dùng
+        private GameObject m_CorruptedBottle;
+        private GameObject m_CorruptedChair;
+        private int m_CurrentPropIndex;
+        private static readonly string[] TARGET_CLASSES = { "laptop", "bottle", "chair" };
+        private static readonly string[] TARGET_DISPLAY_NAMES = { "Laptop / Máy Tính", "Chai nước / Bottle", "Ghế / Chair" };
 
         // Deep Learning AI Scanner UI & State
         private GameObject m_ScannerReticleRoot;
@@ -242,13 +244,6 @@ namespace IUHCampus.Guardian.AR
 
         private void SpawnCorruptedProps()
         {
-            m_CorruptedBackpack = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            m_CorruptedBackpack.name = "AR_Prop_Backpack";
-            m_CorruptedBackpack.transform.SetParent(m_MonsterAnchor.transform, false);
-            m_CorruptedBackpack.transform.localPosition = new Vector3(0f, 0.12f, 0.35f);
-            m_CorruptedBackpack.transform.localScale = new Vector3(0.35f, 0.42f, 0.22f);
-            m_CorruptedBackpack.SetActive(false);
-
             m_CorruptedLaptop = new GameObject("AR_Prop_Laptop");
             m_CorruptedLaptop.transform.SetParent(m_MonsterAnchor.transform, false);
             m_CorruptedLaptop.transform.localPosition = new Vector3(0f, 0.04f, 0.35f);
@@ -271,12 +266,47 @@ namespace IUHCampus.Guardian.AR
             if (screenRend != null) screenRend.material.color = new Color(0.08f, 0.85f, 1f);
             m_CorruptedLaptop.SetActive(true);
 
-            m_CorruptedTextbook = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            m_CorruptedTextbook.name = "AR_Prop_Textbook";
-            m_CorruptedTextbook.transform.SetParent(m_MonsterAnchor.transform, false);
-            m_CorruptedTextbook.transform.localPosition = new Vector3(0f, 0.05f, 0.35f);
-            m_CorruptedTextbook.transform.localScale = new Vector3(0.35f, 0.06f, 0.28f);
-            m_CorruptedTextbook.SetActive(false);
+            m_CorruptedBottle = new GameObject("AR_Prop_Bottle");
+            m_CorruptedBottle.transform.SetParent(m_MonsterAnchor.transform, false);
+            m_CorruptedBottle.transform.localPosition = new Vector3(0f, 0.02f, 0.35f);
+            CreatePropPart(m_CorruptedBottle.transform, "Bottle_Body", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.15f, 0f), new Vector3(0.14f, 0.15f, 0.14f), new Color(0.08f, 0.75f, 0.85f));
+            CreatePropPart(m_CorruptedBottle.transform, "Bottle_Neck", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.34f, 0f), new Vector3(0.065f, 0.045f, 0.065f), new Color(0.08f, 0.75f, 0.85f));
+            CreatePropPart(m_CorruptedBottle.transform, "Bottle_Cap", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.42f, 0f), new Vector3(0.07f, 0.025f, 0.07f), new Color(0.06f, 0.2f, 0.28f));
+            m_CorruptedBottle.SetActive(false);
+
+            m_CorruptedChair = new GameObject("AR_Prop_Chair");
+            m_CorruptedChair.transform.SetParent(m_MonsterAnchor.transform, false);
+            m_CorruptedChair.transform.localPosition = new Vector3(0f, 0.02f, 0.35f);
+            Color chairColor = new Color(0.08f, 0.75f, 0.85f);
+            CreatePropPart(m_CorruptedChair.transform, "Chair_Seat", PrimitiveType.Cube,
+                new Vector3(0f, 0.22f, 0f), new Vector3(0.38f, 0.06f, 0.34f), chairColor);
+            CreatePropPart(m_CorruptedChair.transform, "Chair_Back", PrimitiveType.Cube,
+                new Vector3(0f, 0.46f, -0.14f), new Vector3(0.38f, 0.42f, 0.06f), chairColor);
+            for (int x = -1; x <= 1; x += 2)
+            {
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    CreatePropPart(m_CorruptedChair.transform, $"Chair_Leg_{x}_{z}", PrimitiveType.Cube,
+                        new Vector3(x * 0.15f, 0.10f, z * 0.13f), new Vector3(0.04f, 0.22f, 0.04f), chairColor);
+                }
+            }
+            m_CorruptedChair.SetActive(false);
+        }
+
+        private static GameObject CreatePropPart(
+            Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            Renderer partRenderer = part.GetComponent<Renderer>();
+            if (partRenderer != null) partRenderer.material.color = color;
+            return part;
         }
 
         private void BuildAIDeepLearningHUD()
@@ -354,13 +384,12 @@ namespace IUHCampus.Guardian.AR
             tabsRt.anchoredPosition = new Vector2(0f, -100f);
             tabsRt.sizeDelta = new Vector2(760f, 44f);
 
-            string[] tabLabels = { "💻 LAPTOP / MÁY TÍNH", "🎒 BALO", "📚 SÁCH GIÁO TRÌNH" };
-            int[] propIndices = { 1, 0, 2 };
+            string[] tabLabels = { "💻 LAPTOP", "🧴 CHAI / BOTTLE", "🪑 GHẾ / CHAIR" };
             m_TargetTabButtons.Clear();
 
             for (int i = 0; i < tabLabels.Length; i++)
             {
-                int targetIdx = propIndices[i];
+                int targetIdx = i;
                 GameObject tabBtnGO = new GameObject($"Tab_{i}", typeof(RectTransform), typeof(Image), typeof(Button));
                 tabBtnGO.transform.SetParent(tabsBarGO.transform, false);
                 var trt = tabBtnGO.GetComponent<RectTransform>();
@@ -550,7 +579,7 @@ namespace IUHCampus.Guardian.AR
 
             if (m_AiScanStatusText != null)
             {
-                m_AiScanStatusText.text = "🔍 Hướng camera vào Balo, Laptop hoặc Sách rồi bấm QUÉT...";
+                m_AiScanStatusText.text = "🔍 Hướng camera vào Laptop, Chai hoặc Ghế rồi bấm QUÉT...";
                 m_AiScanStatusText.color = new Color(1f, 0.9f, 0.4f);
             }
 
@@ -815,22 +844,22 @@ namespace IUHCampus.Guardian.AR
 
         public void SelectTargetCategory(int propIndex)
         {
+            if (propIndex < 0 || propIndex >= TARGET_CLASSES.Length) return;
             m_CurrentPropIndex = propIndex;
 
             // Cập nhật giao diện màu sắc của các tab
-            int[] propIndices = { 1, 0, 2 };
             for (int i = 0; i < m_TargetTabButtons.Count; i++)
             {
                 if (m_TargetTabButtons[i] == null) continue;
                 var img = m_TargetTabButtons[i].GetComponent<Image>();
                 if (img != null)
                 {
-                    bool isSel = (propIndices[i] == propIndex);
+                    bool isSel = i == propIndex;
                     img.color = isSel ? new Color(0.1f, 0.65f, 0.95f, 0.95f) : new Color(0.12f, 0.16f, 0.22f, 0.85f);
                 }
             }
 
-            string name = m_CurrentPropIndex == 1 ? "Laptop / Máy Tính" : (m_CurrentPropIndex == 0 ? "Balo" : "Sách Giáo Trình");
+            string name = GetPropDisplayName(m_CurrentPropIndex);
             if (m_AiScanStatusText != null)
             {
                 m_AiScanStatusText.text = $"🔍 Đã chọn mục tiêu: [{name}] - Hướng camera và bấm QUÉT...";
@@ -902,9 +931,7 @@ namespace IUHCampus.Guardian.AR
 
         private static string GetBackendTargetClass(int propIndex)
         {
-            if (propIndex == 0) return "backpack";
-            if (propIndex == 1) return "laptop";
-            return "book";
+            return TARGET_CLASSES[Mathf.Clamp(propIndex, 0, TARGET_CLASSES.Length - 1)];
         }
 
         private byte[] CaptureCameraJpg()
@@ -1071,7 +1098,7 @@ namespace IUHCampus.Guardian.AR
         }
 
         private static string GetPropDisplayName(int propIndex) =>
-            propIndex == 1 ? "Laptop / Máy Tính" : (propIndex == 0 ? "Balo" : "Sách Giáo Trình");
+            TARGET_DISPLAY_NAMES[Mathf.Clamp(propIndex, 0, TARGET_DISPLAY_NAMES.Length - 1)];
 
         private IEnumerator DeepLearningInferenceRoutine()
         {
@@ -1081,7 +1108,7 @@ namespace IUHCampus.Guardian.AR
 
                 if (m_WebCamTexture != null && m_WebCamTexture.isPlaying)
                 {
-                    string promptName = m_CurrentPropIndex == 1 ? "MÁY TÍNH / LAPTOP" : (m_CurrentPropIndex == 0 ? "BALO" : "SÁCH GIÁO TRÌNH");
+                    string promptName = GetPropDisplayName(m_CurrentPropIndex).ToUpper();
                     if (m_AiConfidenceText != null && !m_IsScanningActive && !m_TargetDetected)
                     {
                         m_AiConfidenceText.text = $"📡 HƯỚNG CAMERA VÀO [{promptName}] & BẤM [QUÉT]";
@@ -1101,7 +1128,7 @@ namespace IUHCampus.Guardian.AR
             ActivateTargetProp(m_CurrentPropIndex);
 
             string propName = GetPropDisplayName(m_CurrentPropIndex);
-            string propClass = m_CurrentPropIndex == 1 ? "laptop" : (m_CurrentPropIndex == 0 ? "backpack" : "book");
+            string propClass = GetBackendTargetClass(m_CurrentPropIndex);
             float conf = result.confidence > 0f ? (result.confidence / 100f) : 0.85f;
             string sourceTag = fromBackend ? "YOLOv8" : "On-Device AI";
             m_DetectedLabel = propClass;
@@ -1173,9 +1200,9 @@ namespace IUHCampus.Guardian.AR
 
         private void ActivateTargetProp(int propIndex)
         {
-            if (m_CorruptedLaptop != null) m_CorruptedLaptop.SetActive(propIndex == 1);
-            if (m_CorruptedBackpack != null) m_CorruptedBackpack.SetActive(propIndex == 0);
-            if (m_CorruptedTextbook != null) m_CorruptedTextbook.SetActive(propIndex != 0 && propIndex != 1);
+            if (m_CorruptedLaptop != null) m_CorruptedLaptop.SetActive(propIndex == 0);
+            if (m_CorruptedBottle != null) m_CorruptedBottle.SetActive(propIndex == 1);
+            if (m_CorruptedChair != null) m_CorruptedChair.SetActive(propIndex == 2);
         }
 
         private IEnumerator AnimateMonsterSpawnRoutine()
@@ -1202,9 +1229,9 @@ namespace IUHCampus.Guardian.AR
             if (m_MonsterAnchor != null) m_MonsterAnchor.SetActive(false);
 
             m_CurrentPropIndex = (m_CurrentPropIndex + 1) % 3;
-            if (m_CorruptedBackpack != null) m_CorruptedBackpack.SetActive(false);
             if (m_CorruptedLaptop != null) m_CorruptedLaptop.SetActive(false);
-            if (m_CorruptedTextbook != null) m_CorruptedTextbook.SetActive(false);
+            if (m_CorruptedBottle != null) m_CorruptedBottle.SetActive(false);
+            if (m_CorruptedChair != null) m_CorruptedChair.SetActive(false);
 
             UpdateTabButtonColors();
             ResetScanControlsForNextTarget();
@@ -1230,13 +1257,12 @@ namespace IUHCampus.Guardian.AR
 
         private void UpdateTabButtonColors()
         {
-            int[] propIndices = { 1, 0, 2 };
             for (int i = 0; i < m_TargetTabButtons.Count; i++)
             {
                 if (m_TargetTabButtons[i] == null) continue;
                 var img = m_TargetTabButtons[i].GetComponent<Image>();
                 if (img == null) continue;
-                bool isSel = propIndices[i] == m_CurrentPropIndex;
+                bool isSel = i == m_CurrentPropIndex;
                 img.color = isSel ? new Color(0.1f, 0.65f, 0.95f, 0.95f) : new Color(0.12f, 0.16f, 0.22f, 0.85f);
             }
         }
@@ -1259,11 +1285,11 @@ namespace IUHCampus.Guardian.AR
         public void CycleCorruptedProp()
         {
             m_CurrentPropIndex = (m_CurrentPropIndex + 1) % 3;
-            if (m_CorruptedBackpack != null) m_CorruptedBackpack.SetActive(false);
             if (m_CorruptedLaptop != null) m_CorruptedLaptop.SetActive(false);
-            if (m_CorruptedTextbook != null) m_CorruptedTextbook.SetActive(false);
+            if (m_CorruptedBottle != null) m_CorruptedBottle.SetActive(false);
+            if (m_CorruptedChair != null) m_CorruptedChair.SetActive(false);
 
-            string name = m_CurrentPropIndex == 0 ? "Balo" : (m_CurrentPropIndex == 1 ? "Laptop Đồ Án" : "Sách Giáo Trình");
+            string name = GetPropDisplayName(m_CurrentPropIndex);
 
             m_TargetDetected = false;
             m_IsScanningActive = false;

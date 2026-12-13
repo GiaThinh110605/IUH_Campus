@@ -26,5 +26,5 @@ Re-export using requirements-export.txt in Server/.venv-export. Original .pt/cac
 
 ## B2.7 — Model decision (2026-11-04)
 
-YOLOv8n 640: API total p50 ≤ 150 ms, p95 ≤ 220 ms trên CPU (Ryzen 7 6800H, Docker, Gunicorn 2 worker); confidence ≥ 0.70. Ưu tiên độ chính xác; 416 nhanh hơn nhưng trượt nhiều hơn trên mẫu thử B2.
+YOLOv8n 640: API total p50 ≤ 150 ms, p95 ≤ 220 ms trên CPU (Ryzen 7 6800H, Docker, Gunicorn 2 worker); production confidence default/minimum 0.55. Ngưỡng thấp hơn có thể tăng recall nhưng cũng tăng false positive; so sánh trên ảnh thật có nhãn trước khi kết luận độ chính xác. 416 nhanh hơn nhưng trượt nhiều hơn trên mẫu thử B2.
 Model/default inference code and checksum unchanged. Chưa đánh giá trên ảnh thật — sẽ bổ sung. See Docs/Evidence/CampusGuardian/B2/model-decision.md.

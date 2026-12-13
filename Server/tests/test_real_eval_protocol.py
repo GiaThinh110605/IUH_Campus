@@ -1,6 +1,7 @@
 from PIL import Image
 
-from tools.real_eval import build_labels, prepare_image, summarize, image_metadata
+from eval_real import _failure_lines
+from tools.real_eval import REPORT_THRESHOLD, build_labels, prepare_image, summarize, image_metadata
 
 
 def test_folder_label_overrides_filename_and_preserves_original(tmp_path):
@@ -48,3 +49,21 @@ def test_source_inference_exports_only_safe_metadata(tmp_path):
     result = image_metadata(path)
     assert result['source'] == 'self_inferred'
     assert set(result) == {'make', 'device_model', 'source', 'original_size', 'original_bytes', 'sha256'}
+
+
+def test_failure_report_uses_production_threshold():
+    report = {'results': [
+        {'threshold': .50, 'images': []},
+        {'threshold': REPORT_THRESHOLD, 'images': [{
+            'target_class': 'book', 'target_found': False, 'false_positive': False,
+            'file': 'book-at-055.jpg', 'diagnostic_at_0_01': [],
+        }]},
+        {'threshold': .70, 'images': [{
+            'target_class': 'chair', 'target_found': False, 'false_positive': False,
+            'file': 'chair-at-070.jpg', 'diagnostic_at_0_01': [],
+        }]},
+    ]}
+    lines = _failure_lines(report)
+    assert f"## Ảnh trượt tại {REPORT_THRESHOLD:.2f}" in lines
+    assert any('book-at-055.jpg' in line for line in lines)
+    assert not any('chair-at-070.jpg' in line for line in lines)

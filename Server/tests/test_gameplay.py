@@ -20,7 +20,8 @@ def event(kind="combat_won"):
 
 @pytest.fixture
 def app(tmp_path):
-    return create_app({"TESTING": True, "MODEL_PATH": "", "DATABASE_PATH": str(tmp_path / "events.db")})
+    return create_app({"TESTING": True, "MODEL_PATH": "", "DATABASE_PATH": str(tmp_path / "events.db"),
+                       "CONFIDENCE_THRESHOLD": 0.55})
 
 
 def test_record_duplicate_conflict_and_get(app):
@@ -91,7 +92,7 @@ def test_future_body_limit_and_non_json(app):
 
 
 @pytest.mark.parametrize("payload", [{"label": "spaceship", "confidence": .9},
-                                      {"label": "book", "confidence": .4},
+                                      {"label": "book", "confidence": .54},
                                       {"label": "book", "confidence": True},
                                       {"label": "book", "confidence": .9, "core": 10}])
 def test_scan_payload_whitelist(app, payload):
@@ -134,6 +135,13 @@ def test_health_reports_database_failure(app, monkeypatch):
 def test_non_object_json_is_400(app, body):
     response = app.test_client().post("/gameplay/events", data=__import__("json").dumps(body), content_type="application/json")
     assert response.status_code == 400 and response.json["field"] == "body"
+
+
+def test_scan_payload_accepts_configured_minimum_confidence(app):
+    body = event("scan_confirmed")
+    body["payload"] = {"label": "book", "confidence": 0.55}
+    response = app.test_client().post("/gameplay/events", json=body)
+    assert response.status_code == 201
 
 
 def test_unknown_reward_is_rejected_and_transaction_rolls_back(app):
